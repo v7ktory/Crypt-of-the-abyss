@@ -1,0 +1,135 @@
+'use strict';
+
+
+function createCombatDirector({ scene, unit, point, tempo }) {
+  const host = scene.querySelector('#sc-fx');
+  const colors = { fire: '#ff722d', cold: '#86edff', lightning: '#a1acff', thunder: '#a1acff',
+    poison: '#b3e65a', radiant: '#ffe58e', necrotic: '#8b49fb', psychic: '#ed8aea', acid: '#ade465' };
+  const forms = {
+    fighter: ['#ffcc7b', -50, 72, 'M-65 41Q-61 -52 61 -30Q-45 -30 -65 41'],
+    paladin: ['#ffef9a', -72, 94, 'M0 -76L9 -8L50 0L9 8L0 76L-9 8L-50 0L-9 -8Z'],
+    rogue: ['#ad98ff', -26, 55, 'M-78 30L64 -42L-58 31ZM-68 42L76 -30L-52 43Z'],
+    bard: ['#ef8abe', -15, 42, 'M-28 38V-35L27 -51V17a14 11 0 1 1 -6 -10V-32L-22 -19V38a14 11 0 1 1 -6 -10Z'],
+    sorcerer: ['#69edff', -34, 30, 'M0 -72L10 -10L72 0L10 10L0 72L-10 10L-72 0L-10 -10Z'],
+    enemy: ['#fa7453', 40, -74, 'M-45 -59L50 50L-42 -38ZM-19 -66L65 37L-14 -36Z'],
+  };
+  function animate(el, frames, ms, remove = false, easing = 'ease-out') {
+    if (!el || !tempo() || !el.animate) { if (remove) el?.remove(); return; }
+    const a = el.animate(frames, { duration: ms / tempo(), easing, fill: remove ? 'forwards' : 'none' });
+    if (remove) a.onfinish = a.oncancel = () => el.remove();
+  }
+  function layer(cls, p, color) {
+    const d = document.createElement('div');
+    d.className = cls;
+    d.style.cssText = `left:${p.x}px;top:${p.y}px;color:${color}`;
+    host.append(d);
+    return d;
+  }
+  // лоток d20 сверху сцены: выпавшая кость + discarded-кубы преимущества
+  function dice(ev) {
+    if (!tempo() || !ev.roll) return;
+    const tray = layer('dice-tray' + (ev.foe ? ' foe' : ''), { x: scene.clientWidth / 2, y: 12 },
+      ev.foe ? '#e8503c' : '#e8c46a');
+    let selected = false;
+    for (const n of ev.dice || [ev.roll]) {
+      const active = !selected && n === ev.roll;
+      selected ||= active;
+      const die = document.createElement('div');
+      die.className = 'v-die' + (!active ? ' discard' : n === 20 ? ' nat20' : n === 1 ? ' nat1' : '');
+      die.innerHTML = `<svg viewBox="0 0 80 84"><path d="M40 2L76 23V62L40 82L4 62V23Z" stroke-width="2"/>
+        <path d="M4 23L40 16L76 23L63 57L40 82L17 57L4 23M40 2V16L17 57H63L40 16M4 62L17 57M63 57L76 62" fill="none"/></svg><b>${Number(n)}</b>`;
+      tray.append(die);
+      animate(die, [{ transform: 'translateY(-28px) rotate(-210deg) scale(.5)' }, { transform: 'translateY(6px) rotate(15deg)' }, { transform: 'none' }], 310);
+    }
+    const lbl = ev.save ? (ev.res === 'hit' ? ['Успех!', 0, 0] : ev.res === 'miss' ? ['Провал!', 1, 0] : null)
+      : ev.roll === 1 ? ['Критический провал!', 1, 0]
+        : ev.res === 'crit' ? ['Критический успех!', 0, 1]
+          : ev.res === 'hit' ? ['Успех!', 0, 0]
+            : ev.res === 'miss' ? ['Провал!', 1, 0] : null;
+    if (lbl) {
+      const tag = document.createElement('div');
+      tag.className = 'dice-res ' + (lbl[1] ? 'fail' : 'ok') + (lbl[2] ? ' critg' : '');
+      tag.textContent = lbl[0];
+      tray.append(tag);
+    }
+    animate(tray, [{ opacity: 1 }, { opacity: 1, offset: .78 }, { opacity: 0 }], 1500, true);
+  }
+  function glow(p, color, size = 1) {
+    const light = layer('v-light', p, color);
+    animate(light, [{ opacity: 0, scale: .4 }, { opacity: .6, offset: .23 }, { opacity: 0, scale: 1.6 * size }], 390, true);
+  }
+  function scatter(p, color, count, rise = false) {
+    for (let i = 0; i < count; i++) {
+      const spark = layer('v-shard', p, color);
+      const a = 2 * Math.PI * i / count, x = Math.cos(a) * (30 + i * 3), y = rise ? -60 - i * 4 : Math.sin(a) * (44 + i * 3);
+      animate(spark, [{ opacity: 1 }, { transform: `translate(${x}px,${y}px) rotate(${i * 84}deg)`, opacity: 0 }], 310 + i * 16, true);
+    }
+  }
+  // замах: группа руки спрайта (dd-arm-r/dd-arm-l есть у всех моделей),
+  // плут — мерцание, дальний бой без заклинания — болт в цель
+  function prepare(ev, cls) {
+    if (!tempo()) return;
+    const from = ev.t === 'atk' ? 'hero' : ev.uid;
+    const [, pull, swing] = forms[from === 'hero' ? cls : 'enemy'];
+    const sp = unit(from);
+    animate(sp?.querySelector('.dd-arm-r,.dd-arm-l'), [
+      { rotate: '0deg' }, { rotate: pull + 'deg', offset: .52 }, { rotate: swing + 'deg', offset: .72 }, { rotate: '0deg' }
+    ], 510);
+    if (from === 'hero' && cls === 'rogue') animate(sp, [{ opacity: 1 }, { opacity: .2 }, { opacity: 1 }], 420);
+    if (ev.ranged && !ev.spell) {
+      const start = point(from), end = point(ev.target || 'hero');
+      const dx = end.x - start.x, dy = end.y - start.y;
+      const bolt = layer('v-bolt', start, '#ffdda4');
+      bolt.style.rotate = Math.atan2(dy, dx) + 'rad';
+      animate(bolt, [{ translate: '0px 0px', opacity: 0 }, { opacity: 1, offset: .35 }, { translate: `${dx}px ${dy}px` }], 360, true);
+    }
+  }
+  // исход: промах — откат или рассеивание о щит; попадание — дуга клинка + свечение + искры;
+  // крит — зум сцены и золотой взрыв
+  function strike(ev, cls, shield) {
+    if (!tempo()) return;
+    const target = ev.t === 'atk' ? ev.target : 'hero', p = point(target);
+    const [color, , , shape] = forms[target === 'hero' ? 'enemy' : cls];
+    if (ev.res === 'miss') {
+      const block = target === 'hero' && shield;
+      if (block) scatter(p, '#ddeeff', 8);
+      else animate(unit(target), [{ translate: '0px' }, { translate: `${target === 'hero' ? -20 : 20}px -7px` }, { translate: '0px' }], 320);
+      return;
+    }
+    if (!ev.spell) {
+      const cut = layer('v-slash', p, color);
+      cut.innerHTML = `<svg viewBox="-80 -80 160 160"><path d="${shape}" fill="currentColor"/></svg>`;
+      animate(cut, [{ opacity: .3, scale: .45, rotate: '-55deg' }, { opacity: 1, scale: 1.1, offset: .35 }, { opacity: 0, scale: 1.22 }], 300, true);
+      glow(p, color);
+      scatter(p, color, 7);
+    }
+    if (ev.res === 'crit') {
+      animate(scene, [{ scale: 1 }, { scale: 1.055, offset: .17 }, { scale: 1.055, offset: .36 }, { scale: 1 }], 470);
+      scatter(p, '#ffec93', 19);
+    }
+  }
+  // попадание: свечение стихии + вспышка + отдача (сильнее — дальше)
+  function damage(ev) {
+    if (!tempo()) return;
+    if (colors[ev.dtype]) glow(point(ev.target), colors[ev.dtype]);
+    const sp = unit(ev.target);
+    const dist = (ev.target === 'hero' ? -1 : 1) * Math.min(20, 5 + ev.amt * .6) / Math.max(1, (sp?.clientHeight || 120) / 135);
+    animate(sp, [{ filter: 'brightness(2)' }, { translate: dist + 'px', offset: .24 }, { translate: '0px' }], 285);
+  }
+  // смерть по облику: дракон/великан падает, нежить всплывает и тает, тень рассыпается,
+  // элементаль гаснет, прочие сдавливаются; босс — взрыв искр и всплеск свечения
+  function death(ev, family) {
+    if (!tempo()) return;
+    const p = point(ev.uid), shade = ev.shadow || ev.id === 'specter';
+    const fall = family === 'dragon' || family === 'giant', spirit = family === 'undead' || shade;
+    const color = spirit ? '#8df9ff' : family === 'elemental' ? '#ffa047' : '#dbb07b';
+    scatter(p, color, ev.boss ? 26 : 14, spirit);
+    if (ev.boss) glow(p, color, 1.6);
+    const frames = shade ? [{ scale: 1 }, { scale: 1.12 }, { scale: .02, rotate: '160deg' }]
+      : spirit ? [{ translate: '0px' }, { translate: '0px -65px', filter: 'blur(8px)' }]
+        : fall ? [{ rotate: '0deg' }, { rotate: '-52deg', translate: '0px 26%' }]
+          : [{ scale: '1 1' }, { scale: '1.2 .18', translate: '0px 40%' }];
+    animate(unit(ev.uid), frames, 630);
+  }
+  return { dice, prepare, strike, damage, death, glow };
+}

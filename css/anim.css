@@ -1,0 +1,45 @@
+
+
+/* Контейнер эффектов (cqw/cqh) — на всех ширинах (ранее только ≤600, v=20261216e).
+   Размер #scene задаётся флексом (flex:1), не контентом — size containment безопасен */
+#scene { container-type: size; }
+
+/* ── «Ранен» — красный пульсирующий виньет при хите ≤30% (вешает refresh()) ── */
+#scene.wounded::after {
+  position: absolute; content: ''; inset: 0; z-index: 12; pointer-events: none;
+  box-shadow: inset 0 0 74px #b51a0dcc; animation: wounded-pulse 1s infinite alternate;
+}
+/* темп «мгновенно»: виньет гаснет сам — псевдоэлемент сцены не попадает под #scene.no-anim * */
+#scene.no-anim.wounded::after { animation: none; }
+@keyframes wounded-pulse { from { opacity: .53; } to { opacity: 1; } }
+
+/* ── Лоток d20 + эффекты боя (createCombatDirector); палитра чёрно-золотая ── */
+.dice-tray { position: absolute; translate: -50% 0; display: flex; z-index: 10; gap: 3px; }
+.v-die { width: clamp(52px, 10cqw, 80px); position: relative; filter: drop-shadow(0 2px 6px #000); color: var(--gold2); }
+.v-die svg { fill: var(--bg2); stroke: currentColor; stroke-width: 1.3; width: 100%; display: block; }
+.v-die b { position: absolute; inset: 0; display: grid; place-items: center; padding-top: 5%; font: 700 clamp(18px, 3.2cqw, 26px) var(--serif); }
+.v-die.discard { opacity: .45; filter: grayscale(1); }
+.v-die.nat20 { filter: drop-shadow(0 0 12px #c98f3c); color: var(--gold2); }
+.v-die.nat20 svg { fill: #4a3410; }
+.v-die.nat1 { color: #ff8270; }
+
+.dice-tray.foe .v-die { color: #e8503c; }
+.dice-tray.foe .v-die.nat20 { color: #e8503c; filter: drop-shadow(0 0 12px #e8503c); }
+.dice-tray.foe .v-die.nat20 svg { fill: #471510; }
+/* исход под кубиком: провалы красным (.rb-res.bad), успехи золотом; крит — с свечением */
+.dice-res {
+  position: absolute; top: calc(100% + 3px); left: 50%; translate: -50% 0; white-space: nowrap;
+  font: 700 clamp(14px, 2.6cqw, 20px) var(--serif); text-shadow: 0 1px 3px #000;
+}
+.dice-res.ok { color: var(--gold2); }
+.dice-res.fail { color: #d06a5a; }
+.dice-res.critg { text-shadow: 0 0 9px #c98f3c, 0 1px 3px #000; }
+.v-light, .v-shard, .v-slash, .v-bolt { position: absolute; pointer-events: none; translate: -50% -50%; }
+.v-light { width: 80cqw; aspect-ratio: 1; background: radial-gradient(closest-side, currentColor, transparent); mix-blend-mode: screen; }
+.v-shard { width: 4px; height: 8px; background: currentColor; box-shadow: 0 0 8px currentColor; }
+.v-slash { width: min(175px, 28cqw); filter: drop-shadow(0 0 6px currentColor); }
+.v-bolt { width: 60px; height: 3px; background: linear-gradient(90deg, transparent, currentColor); box-shadow: 0 0 8px currentColor; }
+@container (max-width: 619px) {
+  .dice-tray { left: 8px !important; translate: 0; gap: 0; }
+  .v-die { width: min(15cqw, 52px); }
+}
