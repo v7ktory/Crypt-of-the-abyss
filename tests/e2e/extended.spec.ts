@@ -1,0 +1,324 @@
+import { test, expect } from '@playwright/test'
+import fighter from '../fixtures/fighter.json' with { type: 'json' }
+import { Engine } from '../../src/engine/rules'
+import type { GameState, HeroClass } from '../../src/engine/types'
+import { open, hero, watchErrors } from './helpers'
+watchErrors()
+test.describe('extended desktop coverage', () => {
+  test('all ten previews repeat without starting a run', async ({ page }) => {
+    await page.goto('./')
+    await page.locator('.slot-choice').first().click()
+    for (const gender of ['m', 'f']) {
+      await page.click('#btn-gender-' + gender)
+      for (const cls of ['fighter', 'paladin', 'rogue', 'bard', 'sorcerer']) {
+        await page.click('[data-class="' + cls + '"]')
+        await page.click('#btn-preview')
+        await page.click('#btn-preview')
+        await expect(page.locator('#cre-figure')).toHaveAttribute(
+          'data-key',
+          cls + (gender === 'f' ? '-f' : ''),
+        )
+        expect(
+          await page.locator('.ha-preview').evaluate((el) => el.getAnimations({ subtree: true }).length),
+        ).toBeGreaterThan(0)
+      }
+    }
+    await page.click('#btn-create-back')
+    await expect(page.locator('.slot-row.filled')).toHaveCount(0)
+  })
+  test('combat viewport sweep', async ({ page }) => {
+    await open(page)
+    for (const [width, height] of [
+      [320, 568],
+      [360, 800],
+      [390, 844],
+      [430, 932],
+      [531, 800],
+      [844, 390],
+      [768, 1024],
+      [901, 658],
+      [1024, 768],
+      [1101, 650],
+      [1280, 720],
+      [1366, 768],
+      [1440, 900],
+      [1920, 1080],
+      [2560, 1440],
+      [3440, 1440],
+      [3840, 2160],
+    ]) {
+      await page.setViewportSize({ width, height })
+      await page.waitForTimeout(110)
+      const errors = await page.evaluate(() => {
+        const problems: string[] = []
+        for (const node of document.querySelectorAll<HTMLElement>(
+          '#topbar button,#act-combat button,#scene,.hero-sp,.enemy-sp,#scr-game,#topbar,#act-combat',
+        )) {
+          const r = node.getBoundingClientRect()
+          if (!r.width) continue
+          if (
+            r.left < -2 ||
+            r.right > innerWidth + 2 ||
+            r.top < -2 ||
+            r.bottom > innerHeight + 2 ||
+            node.scrollWidth > node.clientWidth + 3
+          )
+            problems.push(
+              [node.id || node.tagName, r.left, r.right, r.bottom, node.scrollWidth, node.clientWidth].join(
+                '/',
+              ),
+            )
+        }
+        return problems
+      })
+      expect.soft(errors, String(width)).toEqual([])
+    }
+  })
+  test('vault victory and return to town', async ({ page }) => {
+    const run = hero()
+    run.room = 149
+    run.dragonSlain = true
+    Engine.enterRoom(run)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await open(page, run)
+    for (let i = 0; i < 3; i++) await page.locator('#ctx-row button').first().click()
+    await expect(page.locator('#modal-victory')).toBeVisible()
+    await page.locator('#victory-body button').first().click()
+    await expect(page.locator('#tv-next')).toBeVisible()
+  })
+  test('lethal enemy initiative clears only the fallen class', async ({ page }) => {
+    const run = structuredClone(fighter) as GameState
+    run.hp = 1
+    run.turnIdx = 1
+    run.enemies[0].atkAdd = 100
+    run.enemies[0].dmgAdd = 100
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.addInitScript((data) => localStorage.setItem('dnd-crypt-save-v1', JSON.stringify(data)), run)
+    await page.goto('./')
+    await page.locator('.filled .slot-choice').click()
+    await expect(page.locator('#scr-death')).toBeVisible()
+    await page.click('#btn-death-menu')
+    await expect(page.locator('.filled.slot-row')).toHaveCount(0)
+  })
+})
+function encounter(cls: HeroClass) {
+  const run = hero(cls)
+  Object.assign(run, {
+    phase: 'combat',
+    room: 1,
+    roomType: 'combat',
+    uidSeq: 6,
+    turnQueue: fighter.turnQueue.slice(0, 2),
+    enemies: [{ ...fighter.enemies[0], maxHp: 500, hp: 500 }],
+    hp: 500,
+    maxHp: 500,
+  })
+  return run
+}
+for (const cls of ['fighter', 'paladin', 'bard', 'sorcerer', 'rogue'] as const) {
+  test(cls + ' melee and enemy response at fast tempo', async ({ page }) => {
+    const run = encounter(cls)
+    run.enemies[0].id = 'rat'
+    await open(page, run)
+    await page.click('#btn-speed')
+    await page.waitForTimeout(500)
+    await page.evaluate(() => {
+      for (const node of document.querySelectorAll<SVGElement>('.hero-sp,.enemy-sp')) {
+        new MutationObserver(() => {
+          if (Math.abs(Number(node.dataset.offset)) > 5) node.dataset.moved = 'yes'
+        }).observe(node, { attributes: true, attributeFilter: ['data-offset'] })
+      }
+    })
+    await page.click('#btn-attack')
+    for (const key of ['.hero-sp', '.enemy-sp']) {
+      await expect(page.locator(key)).toHaveAttribute('data-moved', 'yes')
+      await expect(page.locator(key)).toHaveAttribute('data-offset', '0')
+    }
+    await expect(page.locator('#btn-attack')).toBeEnabled()
+  })
+}
+test('a shortbow fires a projectile without closing the gap', async ({ page }) => {
+  const run = encounter('rogue')
+  run.eq.weapon = run.inv.find((it) => it.id === 'shortbow')!.uid
+  await open(page, run)
+  await page.click('#btn-attack')
+  await expect(page.locator('.v-bolt')).toBeAttached()
+  await expect(page.locator('.hero-sp')).not.toHaveAttribute('data-layer', /./)
+  await page.click('#skip')
+  await expect(page.locator('#btn-attack')).toBeEnabled()
+})
+test('spell projectile, area effect and declining the second cast', async ({ page }) => {
+  const run = encounter('sorcerer')
+  run.level = 4
+  run.sorcPts = run.sorcPtsMax = 4
+  await open(page, run)
+  await page.click('#btn-spells')
+  await page.click('[data-cast=firebolt]')
+  await expect(page.locator('.fx-proj')).toBeAttached()
+  await expect(page.locator('#btn-spells')).toBeEnabled()
+  await page.click('#btn-spells')
+  await page.click('[data-cast=burninghands]')
+  await expect(page.locator('#btn-endturn')).toBeEnabled()
+  await page.click('#btn-endturn')
+  await expect(page.locator('#btn-attack')).toBeEnabled()
+})
+test('the floor 20 tavern merchant opens the shop and can hold a purchase', async ({ page }) => {
+  const run = hero()
+  run.room = 199
+  Engine.enterRoom(run)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await open(page, run)
+  await page.locator('#ctx-row button').filter({ hasText: 'В таверну' }).click()
+  await page.locator('.tavern-npc[role=button]').click()
+  await expect(page.locator('#shop-body [data-buy]').first()).toBeVisible()
+  await page.locator('#shop-body [data-hold]').first().click()
+  await expect(page.locator('#shop-body [data-hold]:enabled')).toHaveCount(0)
+})
+test('instant attacks clear the encounter and rewards survive reload', async ({ page }) => {
+  const run = encounter('fighter')
+  run.enemies[0].hp = 1
+  run.enemies[0].ac = 1
+  await open(page, run)
+  await page.click('#btn-speed')
+  await page.click('#btn-speed')
+  for (let i = 0; i < 4 && (await page.isVisible('#btn-attack')); i++) await page.click('#btn-attack')
+  await expect(page.locator('#btn-advance')).toBeEnabled()
+  const log = await page.locator('#log').innerText()
+  await page.reload()
+  await page.locator('.slot-row.filled .slot-choice').click()
+  await expect(page.locator('#btn-advance')).toBeEnabled()
+  expect(await page.locator('#log').innerText()).toEqual(log)
+})
+test('compact hero and journal panels support keyboard dismissal', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await open(page)
+  await page.locator('.drawer-tabs button').last().click()
+  await expect(page.locator('#details')).toContainText('Nara')
+  await page.keyboard.press('Escape')
+  await page.locator('.drawer-tabs button').first().click()
+  await expect(page.locator('#details')).toContainText('Инициатива')
+  await page.locator('#details .modal-close').click()
+  await expect(page.locator('#btn-attack')).toBeEnabled()
+})
+
+// Exercise the actual director independently of enemy AI choosing an attack.
+// Bundle only the public module for this test, leaving the game build untouched.
+test('all 36 models articulate and die at 1x and 2.2x and stay still in instant mode', async ({ page }) => {
+  const { build } = await import('vite')
+  const { Sprites } = await import('../../src/renderer/sprites')
+  const { ENEMIES, ETYPES } = await import('../../src/engine/data')
+  const sprites = new Map(
+    Object.entries(ENEMIES).map(([id, e]) => [
+      e.sprite,
+      { id, family: e.etype || ETYPES[id], art: Sprites.svg(e.sprite, 'enemy-sp', {}) },
+    ]),
+  )
+  expect(sprites.size).toBe(36)
+  const output = await build({
+    configFile: false,
+    logLevel: 'error',
+    build: {
+      write: false,
+      lib: { entry: 'src/renderer/presentation.js', name: 'Director', formats: ['iife'] },
+    },
+  })
+  const bundle = Array.isArray(output) ? output[0] : output
+  if (!('output' in bundle)) throw Error('Missing test bundle')
+  const code = bundle.output.find((c) => c.type === 'chunk')!.code
+  await page.goto('./')
+  await expect(page.locator('.slot-choice')).toHaveCount(5)
+  await page.addScriptTag({ content: code })
+  const problems = await page.evaluate(
+    (models) => {
+      const create = (window as unknown as { Director: typeof import('../../src/renderer/presentation') })
+        .Director.createCombatDirector
+      const scene = document.createElement('section')
+      document.body.append(scene)
+      const problems: string[] = []
+      for (const { id, family, art } of models) {
+        scene.innerHTML = '<div id="sc-fx"></div>' + art
+        const sp = scene.querySelector('svg')!
+        const model = sp.querySelector('.be-model')!
+        const part =
+          model.querySelector<SVGGraphicsElement>('[data-attack]') ||
+          model.querySelector<SVGGraphicsElement>('.dd-arm-l') ||
+          model.querySelector<SVGGraphicsElement>('.dd-head')!
+        if (!part.getBBox().height || !part.getScreenCTM()) problems.push(id + ' pivot')
+        for (const speed of [1, 2.2, 0]) {
+          const director = create({
+            scene,
+            unit: () => sp,
+            point: () => ({ x: 50, y: 50 }),
+            tempo: () => speed,
+          })
+          director.prepare({ t: 'eatk', uid: 1 }, 'fighter')
+          director.death({ id, uid: 1 }, family)
+          for (const [node, base] of [
+            [part, 510],
+            [sp, 630],
+          ] as const) {
+            const anim = node.getAnimations().find((a) => !('animationName' in a))
+            if (
+              !speed
+                ? !!anim
+                : !anim || Math.abs(Number(anim.effect?.getTiming().duration) - base / speed) > 0.1
+            )
+              problems.push(id + ' @' + speed + ' ' + base)
+          }
+          for (const a of scene.getAnimations({ subtree: true })) a.cancel()
+        }
+      }
+      scene.remove()
+      return problems
+    },
+    [...sprites.values()],
+  )
+  expect(problems).toEqual([])
+})
+test('a new expedition reaches rewards, resumes and advances without replay', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('./')
+  await page.locator('.slot-choice').first().click()
+  await page.fill('#inp-name', 'Ira')
+  await page.locator('#btn-start-run').evaluate((button) => {
+    const now = Date.now,
+      rand = Math.random
+    try {
+      Date.now = () => 208
+      Math.random = () => 0
+      ;(button as HTMLButtonElement).click()
+    } finally {
+      Date.now = now
+      Math.random = rand
+    }
+  })
+  await page.click('#tv-go')
+  await expect(page.locator('#btn-attack')).toBeEnabled()
+  for (let n = 0; n < 10 && (await page.isVisible('#btn-attack')); n++) await page.click('#btn-attack')
+  await expect(page.locator('#btn-advance')).toBeEnabled()
+  const log = await page.locator('#log').innerText()
+  await page.click('#btn-menu')
+  await page.click('#menu-save-exit')
+  await page.reload()
+  await page.locator('.slot-row.filled .slot-choice').click()
+  await expect(page.locator('#btn-advance')).toBeEnabled()
+  expect(await page.locator('#log').innerText()).toBe(log)
+  await page.click('#btn-advance')
+  await expect(page.locator('#tb-room')).toContainText('комната 2')
+})
+test('room nine guardian and second wind leave the main action available', async ({ page }) => {
+  const run = hero()
+  run.room = 8
+  run.hp = 400
+  run.maxHp = 500
+  Engine.enterRoom(run)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await open(page, run)
+  await expect(page.locator('.enemy-unit.boss')).toBeVisible()
+  await page.click('#btn-abilities')
+  await page.locator('.pp-item').filter({ hasText: 'Второе дыхание' }).click()
+  await expect(page.locator('#log')).toContainText('Второе дыхание')
+  await expect(page.locator('#btn-attack')).toBeEnabled()
+  await page.click('#btn-abilities')
+  await expect(page.locator('.pp-item').filter({ hasText: 'Второе дыхание' })).toBeDisabled()
+})

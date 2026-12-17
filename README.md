@@ -1,49 +1,67 @@
-# Склеп Бездны (Crypt of the Abyss)
+# Склеп Бездны · Crypt of the Abyss 3.0
 
-Браузерный данжнкроллер по мотивам D&D 5e: спускайся в склеп, сражайся с монстрами,
-ищи сокровища и постарайся продержаться как можно глубже.
+A single-player, turn-based dungeon crawler in Russian and English. Choose one of five heroes, fight through fifteen named floors, and decide whether to return to the city or venture deeper into the Abyss. The portraits, articulated figures, scenery, music and sound are generated locally.
 
-## ▶ Играть онлайн
+![Living Heroes combat](docs/screenshots/desktop-combat.webp)
 
-**[671games.github.io/Crypt-of-the-abyss](https://671games.github.io/Crypt-of-the-abyss/)** — открой ссылку в браузере:
-никаких установок, вся игра — это HTML, CSS, JavaScript и процедурная SVG-графика.
+## Quick start
 
-## Как играть
+Use Node.js 22.12 or newer and npm. The Cloud verification used Node 24.22.3. From the repository root run
 
-Открой игру по ссылке выше или запусти `index.html` из скачанного репозитория в любом
-современном браузере. Зависимостей и сборки нет: чистый JavaScript, CSS и SVG.
+```sh
+npm ci
+npm run dev
+```
 
-## Что внутри
+Open the URL Vite prints, normally [the local game](http://localhost:5173/Crypt-of-the-abyss/). For the static release run
 
-- **5 классов:** воин, паладин, плут, бард, чародей — прогрессия до 99 уровня,
-  классовые умения и заклинания.
-- **Бой по правилам D&D 5e:** d20, проверки характеристик, спасброски, критические
-  попадания, иммунитеты и сопротивления монстров.
-- **Процедурная графика и звук:** все спрайты — SVG, музыка — WebAudio.
-- **Сохранения** — в localStorage, 5 слотов на класс.
-- **Русский / English:** переключатель языка RU | EN в правом верхнем углу титульного
-  экрана; выбор запоминается браузером.
+```sh
+npm run build
+npm run preview
+```
 
-## English
+Open [the production preview](http://localhost:4173/Crypt-of-the-abyss/). Serve the **contents** of `dist/` under `/Crypt-of-the-abyss/`. The hosted build uses an internal screen switcher, hashed assets and no service worker, remote assets, account or backend. Development and preview ports have separate saves.
 
-**Crypt of the Abyss** — a browser dungeon crawler inspired by D&D 5e: descend into the
-crypt, fight monsters, hunt treasure and survive as deep as you can.
+For a separate local copy, run `npm run build:portable` and open **portable/index.html** directly. This inlines the scripts and styles in one file. The repository entry point and hosted build need a server. File storage policies vary between browsers and moving the file may change its storage origin. Make a backup before moving or replacing it. The original double-click edition remains available at [the source revision](https://github.com/v7ktory/Crypt-of-the-abyss/tree/b23cf0b8a5bc2c1afe245c3f24f6f8a99de53fda).
 
-- **5 classes:** fighter, paladin, rogue, bard, sorcerer — progression to level 99,
-  class abilities and spells.
-- **D&D 5e combat:** d20 rolls, ability checks, saving throws, critical hits, monster
-  immunities and resistances.
-- **Procedural graphics and sound:** every sprite is SVG, all music is WebAudio.
-- **Saves** live in localStorage — 5 slots, one per class.
-- **RU | EN language toggle** in the top-right corner of the title screen; the choice is
-  remembered by your browser.
+## How to play
 
-Play online: **[671games.github.io/Crypt-of-the-abyss](https://671games.github.io/Crypt-of-the-abyss/)**
+1. Switch **RU / EN** on the title screen. Choose an empty class slot or continue a saved expedition. The circular arrow starts a replacement with confirmation at launch.
+2. Choose the class and appearance, assign 27 points or use the suggested scores, and try the attack preview. Start the expedition and leave Bran's tavern.
+3. Select an enemy by clicking or tapping it. Choose an attack, spell, skill or item. Most actions advance initiative automatically. A sorcerer can decline the extra cast with End Turn. The journal shows the rolls and outcomes.
+4. Equip gear outside combat. Check the merchant, rest when possible and use the contextual room controls. Defeat the dragon and open all three vault chests for victory. Death clears only the fallen class slot. Records survive.
+5. The speed button cycles through 1×, 2.2× and instant. Skip finishes playback. Settings include motion, quality and sound. Try low graphics on slow devices. The game follows reduced motion by default.
+
+On the keyboard, use Tab to focus controls, Enter or Space to activate them, I or Ш for inventory and Escape to dismiss ordinary dialogs. Enter or Space attacks when the battlefield has focus. Use **Menu → Save and exit** before closing. Some progression choices require an answer. On small screens the hero and journal controls expand into scrollable dialogs.
+
+## Saves and backups
+
+- Five slots share an IndexedDB archive with settings and per-class statistics. The first visit reads same-origin Living Heroes localStorage data without deleting it. A class-specific save wins over the older single slot. The original edition does not read later progress back.
+- On the title screen, use **Settings → Export JSON** before changing devices, origins, browser profiles or file paths. Import accepts a single v1 run or a complete v2 backup up to 8 MiB. Confirming a full import replaces all slots, records and preferences. A single run replaces only its class.
+- A different GitHub Pages host, browser or local file cannot read the old origin. If only the original edition is available, copy the JSON value of `dnd-crypt-save-v1-<class>` from that origin's browser storage into a local JSON file. Import each class separately. Keep the originals.
+- Use one tab per game. If another tab saves first, the stale tab stops writing. Export any changes before reloading. A storage warning means the current session may be temporary. Export before leaving. For unreadable data, the warning also offers the original values for recovery.
+
+## Verification and release
+
+```sh
+npm run typecheck
+npm run lint
+npm test
+npx playwright install --with-deps chromium firefox webkit
+npm run build
+npm run test:e2e
+```
+
+See [test results and screenshots](docs/testing.md), [architecture](docs/architecture.md), [source parity](docs/legacy-parity.md) and [implementation status](docs/implementation-status.md).
+
+GitHub Actions verifies pull requests targeting `feature/living-heroes-vctr`. Download the **living-heroes** artifact from the workflow run. Pages is optional. Only after review and permission to redistribute, configure Settings → Pages → GitHub Actions, protect the github-pages environment and make the workflow available on the default branch for manual dispatch. Select the reviewed `feature/living-heroes-vctr` branch in the Living Heroes workflow and opt into deployment. Only that ref in `v7ktory/Crypt-of-the-abyss` can deploy, after all checks pass. No automatic publication on push.
+
+## Dependencies and assets
+
+The procedural art, game data, translated text and synthesized music come from the Living Heroes branch. The gate illustration is local SVG. No third-party game artwork or recorded music is included. React, PixiJS, Zustand, Tailwind CSS, Vite and Zod use MIT terms. Dexie and TypeScript use Apache-2.0. GSAP uses its [Standard License](https://gsap.com/standard-license/). See the lockfile and installed package notices for exact versions and terms. Dependency licenses grant no rights to the game itself.
 
 ## Права / Rights
 
 © 2026 671Games. Все права защищены. Копирование, переиздание и распространение без разрешения автора не допускаются.
 
 © 2026 671Games. All rights reserved. Copying, republication or distribution without the author's permission is not allowed.
-
-Version: v=20261216ae (2026-12-16).

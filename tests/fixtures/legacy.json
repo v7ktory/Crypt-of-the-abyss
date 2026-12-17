@@ -1,0 +1,4447 @@
+[
+ {
+  "cls": "fighter",
+  "seed": 208,
+  "room": 0,
+  "gender": "m",
+  "steps": [
+   [
+    1831566021,
+    "",
+    "15f80ba856d3e3d805fb99c0e714fed978bff339e966393278e1725ec65074ba"
+   ],
+   [
+    -1959447999,
+    "room combatStart turn",
+    "0202ea30689229ab0ddbb1a218e15f07237d0af3ff4eeb44abf1eca6e432b6ac"
+   ],
+   [
+    440012287,
+    "atk dmg die xp gold turn",
+    "5945e84bc5a1f38ba41dd6098746f0cd637f703ac85cbe66ec70d1b455d9725e"
+   ],
+   [
+    440012287,
+    "turn",
+    "34a1cbb3ad7dbe6dbbafd6b67f7b13dce57455fad7e4d9614fb9f200ca1bc303"
+   ],
+   [
+    -823659053,
+    "enemyAct eatk dmg round turn",
+    "12d5b31b6f43859994b759e99ddf21246ff151d786af012a0fc6d790db87f5cf"
+   ],
+   [
+    1575801233,
+    "atk dmg die xp gold victory",
+    "439c3538ff92f7992ff43a55d3532f80a34d678dc1d9889977d6e595caec7544"
+   ],
+   [
+    880024366,
+    "room combatStart turn",
+    "7bd0b8de60a667911b5fe6b3e617eb0371bcf86ee5538a6f63c7215ebdb7c19d"
+   ]
+  ]
+ },
+ {
+  "cls": "fighter",
+  "seed": 1872,
+  "room": 8,
+  "gender": "m",
+  "steps": [
+   [
+    1831567685,
+    "",
+    "ba1991ae7bf74ea2e6e0d89d0365340f1759917074faad45c19e35e7d8c748e6"
+   ],
+   [
+    1767626488,
+    "room bossTaunt combatStart turn",
+    "d6110c7fb78daee13240686388e0ac76a468a22e170377a4b5d4d0e1d4599034"
+   ],
+   [
+    503955148,
+    "enemyAct eatk dmg turn",
+    "29b086a6b78b294520dbf61251ea37b35f7c0a1bf658395d51a61591a8f3c0fe"
+   ],
+   [
+    -127880522,
+    "atk round turn",
+    "fa1789cc53ddded88d9927c589fdeaca9c8fc288308f51ea4c98b0ec4c1fc7c5"
+   ],
+   [
+    1071849621,
+    "enemyAct eatk turn",
+    "3b5389fa8cb33bc6f4804b3efb2efe17b175d87344da2a12b6ea45ab2d00bc0b"
+   ],
+   [
+    440013951,
+    "atk round turn",
+    "0d16aa88a069dcf86a412461ae4fe6be9547c10306b524ceb4785cbc8beded85"
+   ],
+   [
+    -823657389,
+    "enemyAct eatk dmg turn",
+    "eb9b858ce5eab60b94d17dc87a11edfdd9ccf04ea383b5437ee0bd19d60a216b"
+   ],
+   [
+    -1455493059,
+    "atk round turn",
+    "aa9fc2534e10f8153c2feaaae74ee0792f4b4099405a41b47c25744647f4856e"
+   ],
+   [
+    -255762916,
+    "enemyAct eatk turn",
+    "05cbaf6a4a743a09b89a5d8690a8523940b81ae27b5c5d900c9ef2d3e2c4a9cf"
+   ],
+   [
+    -887598586,
+    "atk round turn",
+    "5b8adf859a3279f54cacd5910a5cf804437281955dd53a8f91f19e7c1caf13b6"
+   ],
+   [
+    2143697370,
+    "enemyAct eatk dmg turn",
+    "a877442a7dd34b7df76d41c2d43036f036a89bd2d1f1e3bd30aada2e2c7e6435"
+   ],
+   [
+    -951539783,
+    "atk dmg round turn",
+    "8a257a5dec23669c968f06cbceb5bbde8a925b3da4caea54189bf6c00b12c2c0"
+   ],
+   [
+    2079756173,
+    "enemyAct eatk dmg turn",
+    "7ff175c3e869c52b3c8fb2cbc8372bad9f358102ae1808a07cc262d2f59dc1c5"
+   ],
+   [
+    -1015480980,
+    "atk dmg round turn",
+    "b595110dba2f9b64e5bea13cc19686ebc244b4e930185c121f470a298abaaa63"
+   ],
+   [
+    184249163,
+    "enemyAct eatk turn",
+    "fe1983ba0472761f2dcc09fbf2b82935089433b7ac5a177183c32e7386cf2e72"
+   ],
+   [
+    1951873779,
+    "atk dmg die xp gold gold victory",
+    "37db8cdbea0e17b8fb2acb0f22f88166baa01f9ef0ee688eb6f58235d7f1fbe4"
+   ],
+   [
+    -1335186965,
+    "room merchantTalk",
+    "d622a73253d149fd6f036fa7249d863fbcbb69fd463af46ae9ca80e057585187"
+   ]
+  ]
+ },
+ {
+  "cls": "fighter",
+  "seed": 12272,
+  "room": 58,
+  "gender": "m",
+  "steps": [
+   [
+    1831578085,
+    "",
+    "127e4bdc6654264e32b0f32ab268a588b5ca62d9fc969d1675d1a76139af69ea"
+   ],
+   [
+    -759705792,
+    "room bossTaunt combatStart turn",
+    "c7ae8cfecf4b4ccf868d28cc18577c7cb76176c91c59c77ca9a4efc09b53ff44"
+   ],
+   [
+    -823646989,
+    "enemyAct eatk dmg save eatk turn",
+    "94d1b11a14a88fa0cb32ab8e902ba5cbdf39ccb2f3697201eb6e57460159c07a"
+   ],
+   [
+    943977627,
+    "atk atk dmg turn",
+    "6553948f3f35abee09020a38ba253861bee2a1613c84dc42e000a106e6ad09bf"
+   ],
+   [
+    1511872100,
+    "enemyAct eatk eatk turn",
+    "875766a5cac02a999ac1c75ec6eb5c8e608d9a681651123ac784df011686f1b8"
+   ],
+   [
+    2079766573,
+    "enemyAct eatk dmg round turn",
+    "69fc52a2b6dfa8f0ae90d79d089d9ad432558ba3a4d004ef6bba28528211c4e6"
+   ],
+   [
+    1383989706,
+    "enemyAct eatk dmg save eatk dmg save turn",
+    "17c64ce4e19dcae961e9d98bd3b13761780488c3c78d948b1477d113a9cdec43"
+   ],
+   [
+    120318366,
+    "atk atk turn",
+    "765c95fe5dbcc184fa8982e06335ebb27e6d725a550d4f8821c4ee618f75288e"
+   ],
+   [
+    1887942982,
+    "enemyAct eatk eatk dmg turn",
+    "115a326b651876840bf29e6a24b01a3a25c35c851cb2b9e48434676955bbba01"
+   ],
+   [
+    -1207294171,
+    "enemyAct eatk round turn",
+    "971b2d08c9a04d1788bc68dca57818455967ea5f760b13a518841a46cdc40be6"
+   ],
+   [
+    -639399698,
+    "enemyAct eatk eatk turn",
+    "4aab0c75a593895152cd11588320ebba6de444cd9de6634ac69463e2e7644871"
+   ],
+   [
+    1128224918,
+    "atk dmg atk turn",
+    "fd6c40cd86337546ea18b8b9856d2e26db047da49fb177ddd6881ba004b57564"
+   ],
+   [
+    -1399117762,
+    "enemyAct eatk dmg eatk turn",
+    "282bb56f820a3a80816b242225deb14c2d3f204bc23699c03993ab65e39b04a9"
+   ],
+   [
+    -831223289,
+    "enemyAct eatk dmg round turn",
+    "81af65687d8e88d17a358cb17d7aa6c92d007141544f031f6249e00d59da5a11"
+   ],
+   [
+    1568236997,
+    "enemyAct eatk eatk dmg dead",
+    "1ae8dac3a35d60c78149bd2d3cb0987f43283289f0af751569965c0dacb62d5e"
+   ]
+  ]
+ },
+ {
+  "cls": "fighter",
+  "seed": 30992,
+  "room": 148,
+  "gender": "m",
+  "steps": [
+   [
+    1831596805,
+    "",
+    "1fea02991f66e03651f2f876a1e745673d8507ed47f4a0fd1a4e0fa06f729349"
+   ],
+   [
+    1071878741,
+    "room bossTaunt combatStart turn",
+    "ba385c3957b8f15c085ef30603323fa3b5b965e6ac9f0bdc7fa1fd4cd33f58bc"
+   ],
+   [
+    -191792599,
+    "atk atk turn",
+    "84fe02e40162b8daf33ac275e4437c3d326f40a4b745d2ff8b19e7faf82ec8ec"
+   ],
+   [
+    2143726490,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "0f48a64bd6d7bb967797f49fe619df3c13cb497de83f59146a2cf2072742037e"
+   ],
+   [
+    -447557387,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "6c0a8fb1e7670f2bb4ef1fd4752119e5ae79d43b5326f6dc9a3e09e1ced08bb3"
+   ],
+   [
+    1887961702,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "96c5abcdaf3bb1fdee46867b1edc013309993e97503960f8f6fd5a6a9e82b292"
+   ],
+   [
+    1000361244,
+    "atk dmg atk dmg turn",
+    "7235fec95e20c07aa85d654774a8667b2b08e6bd37b689b70a390e00fa0396be"
+   ],
+   [
+    -959086963,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "921f4e5d3f8c43a8009db1ec402ae1d7aff4f45b796211d887e92e6081f3adf5"
+   ],
+   [
+    -1023028160,
+    "enemyAct eatk dmg eatk dmg turn",
+    "5d65e65d5efbd6ce3acac5b16bb80f099da0334550ee1906893670880ee5b979"
+   ],
+   [
+    1312490929,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "5ae47af96a42a503c6600fd2f23f814453fb6c81381b3bc1cc56b0d3a48ec560"
+   ],
+   [
+    48819589,
+    "atk atk turn",
+    "5c9871931b557766904a03ad85127171cfd518c900c3c3a4e5c3c7b77dd213dd"
+   ],
+   [
+    -1910628618,
+    "enemyAct fxnote save spellDmg dmg dead",
+    "ffe75eb77697f3cadaeff2f1624137d236b89ffe60c14263416235174998231f"
+   ]
+  ]
+ },
+ {
+  "cls": "fighter",
+  "seed": 72592,
+  "room": 348,
+  "gender": "m",
+  "steps": [
+   [
+    1831638405,
+    "",
+    "92ff2e506b7dc7b5bb57c805c1898fb27bbc55c19be530a84756e185dc7e4eeb"
+   ],
+   [
+    -1391481142,
+    "room bossTaunt combatStart turn",
+    "25d9dc8875b42f95d6f9c0f24a8fff62078998f7ca4c503c2f85d0611ef0d06c"
+   ],
+   [
+    -1583304733,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "4510c020c8adc3e95205cbcbf32c0242acef5785e5d1209a09efbf940a0f8d32"
+   ],
+   [
+    1384050026,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "c400e028910b70f442e5fe8844047f6168f68b5fc181d1366ecfd6bf2c94110c"
+   ],
+   [
+    1192226435,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "dd7fb130ca49a076fbec1cb4600e9847961a5efe52696a63b9635580c8e37fb6"
+   ],
+   [
+    552814465,
+    "atk dmg atk dmg round turn",
+    "b956e28feb42cf74e7b57220f984437da76743c6d43ada49424339f666cefc45"
+   ],
+   [
+    360990874,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "2611380003e5c13a0cd7e782b88a140f5c9a6aa2c03e97e92bdff0c614e29a42"
+   ],
+   [
+    1560721017,
+    "enemyAct eatk turn",
+    "804c048c718e306c103b1ba1f438d246e91f61346a98fdc351098f9e74bbf4c5"
+   ],
+   [
+    1368897426,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "4237f4cb763785c6df2b88ba92e0eb2561b5c06ee14f33f00ea091579f4cafc1"
+   ],
+   [
+    417355771,
+    "atk dmg atk round turn",
+    "8537de764749f34a2a2b1e8edacfcb8c6c456c6bf556222f31da3ab7a1647316"
+   ],
+   [
+    225532180,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "5a8e202844aedecc9a5935765b5e0adf3666130ecae9ef43d45e41192d77523c"
+   ],
+   [
+    -1669974830,
+    "enemyAct eatk dmg eatk turn",
+    "9c981d809cc0eba3000127b582d6a453c6d8bdc177ebe42261f6168b2be4f7a0"
+   ],
+   [
+    -1861798421,
+    "enemyAct fxnote save spellDmg dmg dead",
+    "74983d874d2ceff6be473e1a5b18126bbefde2600e1e0e366838e5d562e8aa5b"
+   ]
+  ]
+ },
+ {
+  "cls": "fighter",
+  "seed": 205712,
+  "room": 988,
+  "gender": "m",
+  "steps": [
+   [
+    1831771525,
+    "",
+    "ebbfba0291eb7cc69efc173a013753f9c50cc85a1874e0a2efe2bf3bdc2f91f7"
+   ],
+   [
+    -1391348022,
+    "room bossTaunt combatStart turn",
+    "8ecacdc2e7848d9dabc882621e12ce3827c0e07d94a99acd5c524d3c968aebae"
+   ],
+   [
+    -1583171613,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "9bd97c6612689b7d576befe3d08fb3148ec875f1dc3aa777e870c8a31541cda8"
+   ],
+   [
+    -1774995204,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "f618fdac2ae5a24f74b5ac44ecda64be99407b8958cbebb1ab1289040f406f27"
+   ],
+   [
+    -838606149,
+    "atk dmg atk turn",
+    "5408d52d708c6d19d383ec38b21b12f2ae44c8c3bffa47ae9179193fd6cfdd5e"
+   ],
+   [
+    297182797,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "d96f3b0fc0721c7d82230961c2bea1e5f1491edc30c0642683aa70b2d38c87ab"
+   ],
+   [
+    105359206,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "e31e8c463fb3e4d52d80ad1ef35e2688b0248b6d48666fb319325860f4285df4"
+   ],
+   [
+    -86464385,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "4f85925b71f1f55f158b995a2c0f1ca04b6376f50a8c5c8399e2cd928ceb3f9f"
+   ],
+   [
+    -1244982231,
+    "atk atk dmg turn",
+    "36f792c735d9d1409d4a955b74de59bc9e45b3145f49bb4aeac2005b15161fab"
+   ],
+   [
+    -677087758,
+    "enemyAct eatk dmg round turn",
+    "46fa2c295791783d78fe81938ea18b63070cf88b8413bbb557219945e956b827"
+   ],
+   [
+    -868911349,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "058db60ee40035bc062b5c016519e66343f3df47b88a54afc3694e16008d2e3a"
+   ],
+   [
+    -1060734940,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "c0a4263f42fe1c38a5ca32f522a97b6b208f6901c4c16c7d57e5596491944a67"
+   ],
+   [
+    -124345885,
+    "atk dmg atk turn",
+    "57f5d1218ae8b8ecb53dce6db1c6d1b46a319e6c9020c78a5fe802fb45d241c2"
+   ],
+   [
+    -820122752,
+    "enemyAct eatk dmg eatk dmg round turn",
+    "9a170daba5d252d7ff8b3b6f1476fe19fa5e0fbde120a1ecbec04bad828e150d"
+   ],
+   [
+    -1011946343,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "bc67265d85a7a63dee8daa0339138a65f1d6896486c3e37bfc91a3ab99556987"
+   ],
+   [
+    -1203769934,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "a9f69b04aab055bc79ab2636d788dc74003e3cf5e38a8d4242a9bee3e009258f"
+   ],
+   [
+    -899216549,
+    "atk dmg die xp gold gold turn",
+    "b7878a85128b58c04d9344f2d32463370998f351ce3332ff7ce4f436a5d6a3ff"
+   ],
+   [
+    -1594993416,
+    "enemyAct eatk dmg eatk dmg round turn",
+    "5f6f1c05ccf4382e4d2466b2dc03ce2b935cee40eaaadc9e6610c2b64fc4cffc"
+   ]
+  ]
+ },
+ {
+  "cls": "fighter",
+  "seed": 73,
+  "room": 0,
+  "gender": "f",
+  "steps": [
+   [
+    1831565886,
+    "",
+    "b0ea724fbea4a80438b6e4c20a5512faa38d5741b6ce655b187fa7368f5df50e"
+   ],
+   [
+    -695776794,
+    "room combatStart turn",
+    "abd6b2006d3753c238b9261353ae908f1e9baad7271339330b76c95de3955df6"
+   ],
+   [
+    503953349,
+    "enemyAct eatk turn",
+    "c1d9a8987d42daf661d13653a07f0383e28c8bb1db2ccacf49416c16e62de115"
+   ],
+   [
+    -1391553661,
+    "atk dmg die xp gold victory",
+    "7fd243b86a627f5a3dd3e474c584063713cb28f69ba5ede9113c92e20ae64629"
+   ],
+   [
+    440012152,
+    "room",
+    "182546ffa4a5f40997b2a6cf88afe3bb4bc28a713112b9c4ecd8233f438a66e8"
+   ]
+  ]
+ },
+ {
+  "cls": "fighter",
+  "seed": 657,
+  "room": 8,
+  "gender": "f",
+  "steps": [
+   [
+    1831566470,
+    "",
+    "0969c1b1639193147cdf2c5d0101dee1a9bd46cdaa35c1be5a9797ef80d3801f"
+   ],
+   [
+    -695776210,
+    "room bossTaunt combatStart turn",
+    "a38a79f1faeee012d310e666d7d8d4cd60e597f1aa423e66764a6578a050edc1"
+   ],
+   [
+    503953933,
+    "atk dmg turn",
+    "005ce5a483a76f526395c9df0a33a88fe680dfd09b988256c7cac1d79777ad26"
+   ],
+   [
+    -127881737,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "ffbe135c3d00c6596989b8d8c723b08fc4746b5123c2c0daace42b93ed624b64"
+   ],
+   [
+    -759717407,
+    "atk turn",
+    "b4308a62fbd9e49c11775fea3724560196c9e668b5b74561b66cb4448f53ceea"
+   ],
+   [
+    -1391553077,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "54919570c67dd17bff09c8cd16f3a9806b18de0f1d7bc3e73d66e57100d4242e"
+   ],
+   [
+    -191822934,
+    "atk dmg turn",
+    "79528b92f2c6d620eb5554d15cced80be1d0f43c1297b5f5349532ce04c7481b"
+   ],
+   [
+    -823658604,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "040678a603518ede8c7c5fd5eacc29d021e0a210eef82aef92eb03437f9951ef"
+   ],
+   [
+    -1455494274,
+    "atk turn",
+    "a3f8db1e2b84d49af64fdb3ce52ab3f2823be38f92d5515f75953e0c31e25d64"
+   ],
+   [
+    -2087329944,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "ec3148a9b08b85bcb54dca5a98a35f19cee75b7b1a3899d6867d40bbae4f79d0"
+   ],
+   [
+    -887599801,
+    "atk dmg turn",
+    "dd92f6a014a01e5c737edcc8f7e5926521e450eb51e544bc042a9a1cc963e11e"
+   ],
+   [
+    -1519435471,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "2347089e0ba1697af3a2f7ee7d42222bfd8ea78fc401e13780914f28d6195b09"
+   ],
+   [
+    -1583376668,
+    "atk dmg die xp gold gold victory",
+    "4a4eddd495c39ff5501f29b51ca2e6335fd32e197ff3fc3e682d0aa6d34f9a2a"
+   ],
+   [
+    120306751,
+    "room merchantTalk",
+    "550d4125211f4b7be58dd0916e4f72208474c9e1eb85dda8ba11a463cf3b87d7"
+   ]
+  ]
+ },
+ {
+  "cls": "fighter",
+  "seed": 4307,
+  "room": 58,
+  "gender": "f",
+  "steps": [
+   [
+    1831570120,
+    "",
+    "413beed5ed80085ddfa366c163e2a5ea8c7f91fecab2f0d7fc56c59de324faf0"
+   ],
+   [
+    -759713757,
+    "room bossTaunt combatStart turn",
+    "d9eec33bfb29649497ec0ba5284acf955c849ae599da93fb2055ccf22580d7b1"
+   ],
+   [
+    1007910859,
+    "atk dmg atk turn",
+    "497d7bd94b74949ff28f0adaee0e059c280de42428f361928119c5166cd422dd"
+   ],
+   [
+    -2087326294,
+    "enemyAct eatk turn",
+    "1a74a973e5d8fa05205f375f0ae0cc3ff3c8b6fcf3dc9bfb49e2129dd3b85860"
+   ],
+   [
+    -887596151,
+    "enemyAct eatk turn",
+    "7f69385550012cd56799fd1126753710f773fe14e34addf5aedb741b8a34bd05"
+   ],
+   [
+    -319701678,
+    "enemyAct eatk dmg save status round skip turn",
+    "b3e5b92cb779d07f06f46b3e541f76cfaa45b75faa29ae0674c37782e8e7d1af"
+   ],
+   [
+    248192795,
+    "enemyAct eatk dmg turn",
+    "b1e06b79c1f1ca68bcf3b174c077eb601d804884053f62d7463012543bc3bdb0"
+   ],
+   [
+    816087268,
+    "enemyAct eatk dmg save turn",
+    "e9811348cae72c6c0b62835a37bac374e88b7bd39dd870fefbe87a75f5932e71"
+   ],
+   [
+    1383981741,
+    "enemyAct eatk dmg save round turn",
+    "8d0fb196ed5b6cd60943dc2137c655eaa121cbfe6b5d23619ae10a2c135150bb"
+   ],
+   [
+    624263677,
+    "atk dmg atk dmg turn",
+    "2d5b6644bf2cdd9416358588f6b5d990d650492498b5fe1addfd44454a2164e2"
+   ],
+   [
+    1823993820,
+    "enemyAct eatk turn",
+    "25a36bf8af6be2f979576e530e1f6711e5e9c0208300b6adda52d2e6a18bd8ba"
+   ],
+   [
+    -1903079003,
+    "enemyAct eatk dmg save turn",
+    "e801b6998718e6ab6b9cc7b7e03bac283de32c21d9fc6c44f2033b2d5cc212ea"
+   ],
+   [
+    -703348860,
+    "enemyAct eatk round turn",
+    "b455ec02eea9050b16e9e4dad3c332224f9c421f33387947bc6b3343ef894c25"
+   ],
+   [
+    432440086,
+    "atk dmg die xp gold turn",
+    "7579009d69da80e06e1a650b5fd91122cfc82749e0825919e3e8e68792ddb9e9"
+   ],
+   [
+    432440086,
+    "turn",
+    "8a5ab4e4d157770f34ea8d2d139d37c919f97da0ca12518deb50e727caee6bca"
+   ],
+   [
+    1000334559,
+    "enemyAct eatk dmg save turn",
+    "5b8c8f2b2678d9b373923a66c8d3c863c8f49f60002897b82363f1642ebc1ea1"
+   ],
+   [
+    -2094902594,
+    "enemyAct eatk round turn",
+    "0c5c3da4d07e9d7bc34c686cadc6203c57141af34d504afef36c10d393884286"
+   ],
+   [
+    936393362,
+    "atk atk turn",
+    "704ad32daa183e24b20e6060c65851bde5cd14d22e563c7e44f70979ddf8f2aa"
+   ]
+  ]
+ },
+ {
+  "cls": "fighter",
+  "seed": 10877,
+  "room": 148,
+  "gender": "f",
+  "steps": [
+   [
+    1831576690,
+    "",
+    "90c32a5c53c1f4fc79705824b3337622e921d4f0d41e6112beb49b7d35110019"
+   ],
+   [
+    1071858626,
+    "room bossTaunt combatStart turn",
+    "53720a660b0997bb9a328be42466c28ae77a44ebe669f5f77eb9d20486f5c09d"
+   ],
+   [
+    -887589581,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "c36f4dae3143ae4ac78bbab63ec76bff67f7750e368c0d959bb2bf11938ada03"
+   ],
+   [
+    -1583366448,
+    "enemyAct eatk dmg save eatk dmg save turn",
+    "775b0860eb733833ca261ea08f3a31e98ef847976c53802e1368bd032b9609ec"
+   ],
+   [
+    752152641,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "7749ec7bb7bee993f260f2c722e13637634a5c92903e28a4be37d33781b57ce8"
+   ],
+   [
+    -135447817,
+    "atk dmg atk dmg round turn",
+    "64335fffd1695ee58632a25cab914c574459702eee5e549b7baf8f2034d1b694"
+   ],
+   [
+    -2094896024,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "127535fadce3a2c84870b0caf423d058453b1cf2ad71bae1ed1bb8a5bad01ed9"
+   ],
+   [
+    2136130075,
+    "enemyAct eatk eatk dmg save turn",
+    "4315a30de4ff8921633c365296d6910319d6c8051ea0c2cb782cd2ce887f8874"
+   ],
+   [
+    176681868,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "e9f9a007821b5e299543e355b6d0b857adba2b2540bcf2102564978426d7f1b9"
+   ],
+   [
+    -710918590,
+    "atk dmg atk dmg round turn",
+    "474e7493d535ba94416004c919aaa807974bafbe3be95feb5fce63a6e60d7291"
+   ],
+   [
+    1624600499,
+    "enemyAct fxnote save spellDmg dmg dead",
+    "8babbb69f1929700553f3b7855b61e5f6f5ebe375b4c30751b50bb9230cfdae9"
+   ]
+  ]
+ },
+ {
+  "cls": "fighter",
+  "seed": 25477,
+  "room": 348,
+  "gender": "f",
+  "steps": [
+   [
+    1831591290,
+    "",
+    "2253a7b558c0f881e7f9042b7f1b3ec48d1aa0a483e957c4465a031df7e04f3b"
+   ],
+   [
+    -759692587,
+    "room bossTaunt combatStart turn",
+    "d158784776e02bcd3c242b08494e9985048773ad117a7937cda7d51692ffb218"
+   ],
+   [
+    -1391528257,
+    "enemyAct fxnote save turn",
+    "1d1f725444d30a14892a90bf2f0c719ac1f837b0f9347b3d0c00cbaeb281621c"
+   ],
+   [
+    1639767699,
+    "enemyAct eatk dmg turn",
+    "416939840a5e444d2acb2c3442ebee5b512bd6127c28a27de27b500c69315db2"
+   ],
+   [
+    688226044,
+    "atk dmg atk turn",
+    "09db460a4738d80fa14a77ddbe4db8ac17154c83b8a48855376f3867a007c75c"
+   ],
+   [
+    -639386493,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "ea2bee990a3113fe9393cfc7fc8298f9061b43a3240a7352687857742a0f2680"
+   ],
+   [
+    -1335163360,
+    "enemyAct eatk dmg save eatk dmg save turn",
+    "6b069a79b2a16b0baa7fbc38561ae95ac558ef69e6dd6722b9d7aed9d04b5cca"
+   ],
+   [
+    1696132596,
+    "enemyAct eatk dmg turn",
+    "5e6508baaba8242ecc49df4563ac70a0807a974d1f75e95365d27971bcc85a0a"
+   ],
+   [
+    744590941,
+    "atk atk dmg turn",
+    "c118879c35fd70912293c2fed1e20a246c89895fb925fea37d7d3fe9533d67ae"
+   ],
+   [
+    -519080399,
+    "enemyAct eatk dmg round turn",
+    "1ab02dc0acf2028c4cdb32f771d3f1cfc5e14378aa0478d4cc305247c63ad8ff"
+   ],
+   [
+    616708547,
+    "enemyAct eatk dmg save eatk dmg save status turn",
+    "0d745d0b3f20cf1de952604ba4e1a7481d656247785d2f55af7e0f7aa9d0e4f7"
+   ],
+   [
+    -646962793,
+    "enemyAct eatk dmg turn",
+    "12cb0674a060ebea6598f906231274c50a4b91b0403fe4e05b39793762152e0b"
+   ],
+   [
+    -1910634133,
+    "atk atk turn",
+    "def2c46748d8db648ae7459aaaec53d7ba779846ffadfa376dad17263c3f41ed"
+   ],
+   [
+    -1974575330,
+    "enemyAct eatk dmg eatk dmg round turn",
+    "7b20e489a5eff1700c589a0e113dc5ba8b48c7723cd1626360b42dc699020e21"
+   ],
+   [
+    -2038516527,
+    "enemyAct eatk eatk dmg save status turn",
+    "2268bbf293587c5f94b2b686ca55fa020ae87a21062d92bed65bbd02a9172343"
+   ],
+   [
+    992779429,
+    "enemyAct eatk dmg turn",
+    "2c68f7f912905d6af284adf769334307ac2e6a4fdea72268ccaed307ceaec4cb"
+   ],
+   [
+    -270891911,
+    "atk atk turn",
+    "b275affbcec9a972fbb83b41cbda28865b98f65f5f18849afc64012790cd9f84"
+   ],
+   [
+    928838232,
+    "enemyAct eatk round turn",
+    "d67ebcb6132a6c96a2e0babab03cf21cef9e5047b413768ed41f50b9d19eb0d2"
+   ]
+  ]
+ },
+ {
+  "cls": "fighter",
+  "seed": 72197,
+  "room": 988,
+  "gender": "f",
+  "steps": [
+   [
+    1831638010,
+    "",
+    "558d30bdd04cdf007aae21817f807c66caaf7bae073803ae50e9f778b9fe6e31"
+   ],
+   [
+    1071919946,
+    "room bossTaunt combatStart turn",
+    "9d8d95f046cde91742e80b78026cfdca27e27439351db005fd4e702071b3a7c8"
+   ],
+   [
+    -86597900,
+    "atk atk dmg turn",
+    "2b4ecc62ba5a31dbb6e94058b225e92dfa98e4379244307151c93c3d99566dfd"
+   ],
+   [
+    -782374767,
+    "enemyAct eatk dmg eatk dmg turn",
+    "982049f29ac630006998cd21892b839281ed27d31137253e9efded73f2f78cde"
+   ],
+   [
+    -2109987304,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "70c0f1641960de377a1d03636d14be9a6cd17022036fdca06190e3e9d725a7eb"
+   ],
+   [
+    1993156401,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "6c7d0da12bef601089d7707aa11444eeaca4a02da56c81c5dd66e089ceba6abb"
+   ],
+   [
+    834638555,
+    "atk dmg atk dmg turn",
+    "33dd5664cb03dc637d8a0bf314c6fd88496a192fc9b7bd0625f7bbebb5ab62dc"
+   ],
+   [
+    138861688,
+    "enemyAct eatk dmg eatk dmg turn",
+    "144961df41227b6cebe9450b6920d1668afe11b58678ed2ff939b7d54efbf08a"
+   ],
+   [
+    74920491,
+    "enemyAct eatk dmg eatk dmg turn",
+    "90c0413cbff4e32712cf9ff120c840ca561984ba568e096718502e8435000b52"
+   ],
+   [
+    -116903100,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "26f70a073673e2581bbed997d0ba9955354ae3cae4b61a7c97d5c70b3f15545d"
+   ],
+   [
+    187650285,
+    "atk dmg die xp gold gold turn",
+    "f2a2931101284410b73e3468b99a5402c93aa0924e6cbbe9dbb4ce1fe730988b"
+   ],
+   [
+    -1707856725,
+    "enemyAct eatk dmg save turn",
+    "08579e6516cc0f2fb3343248a28df3a9350d3dd1232dbbf12e009eac6395b17b"
+   ],
+   [
+    -1707856725,
+    "turn",
+    "2ca78dd4ed4f35154c2e3172659a448c97ac23e05fa69c05c51f9950fd8585a3"
+   ],
+   [
+    -1899680316,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "ad4d83de9c2bbf110a438c3455bd3e70e7a4aadd44f34db1c8b304c6e21dd227"
+   ],
+   [
+    108556488,
+    "atk atk dmg die xp gold loot turn",
+    "fa036912bbba1ebff2e8af650916a94e544cff93ac08bff2b8978072885d74e0"
+   ],
+   [
+    -587220379,
+    "enemyAct eatk dmg eatk dmg turn",
+    "8de99d2a4df3136c2b3bf92207974a36dfc0c9d7a0377ad5420e28074c9c07db"
+   ],
+   [
+    -587220379,
+    "turn",
+    "984123663584e855d7dc9ec8cc8808e3d8c0e1476e3e78af24e212780379d311"
+   ],
+   [
+    -587220379,
+    "round turn",
+    "42dd18402ec83f87b142d97f76c0d4f7000a69a4143dd2b608428c503bdd80ab"
+   ]
+  ]
+ },
+ {
+  "cls": "paladin",
+  "seed": 208,
+  "room": 0,
+  "gender": "m",
+  "steps": [
+   [
+    1831566021,
+    "",
+    "e8e62724f58fb67749cfb683901c8b5fada96068b401ef0044254d5ee959edad"
+   ],
+   [
+    -1959447999,
+    "room combatStart turn",
+    "b4b22b2fb680648463873290c05179e07ae3903b0cb7b4cbc7f29e5e2923cc43"
+   ],
+   [
+    440012287,
+    "atk dmg die xp gold turn",
+    "8f7a2fc1878c6235e776586f4dceae88aa55bb8ad0b2cc39bdf187402d14d4af"
+   ],
+   [
+    440012287,
+    "turn",
+    "47f9988c131a02b0bfdd6605a089df6c467ba9459a61e5993886a3e0e37ad260"
+   ],
+   [
+    -823659053,
+    "enemyAct eatk dmg round turn",
+    "af4204204b4b3d28ab97b229bca3bb83fb05da5e8ee8012f0993bca507c28f92"
+   ],
+   [
+    1575801233,
+    "atk dmg die xp gold victory",
+    "897a1fa08ad62aacff2e36a49dd9728d6e98b8702e391377f253b260e92ff2a1"
+   ],
+   [
+    880024366,
+    "room combatStart turn",
+    "f1e7380231c4839ab9fb1f3bb67b323804ab09b7a666c7f8d117368aa7b5a46b"
+   ]
+  ]
+ },
+ {
+  "cls": "paladin",
+  "seed": 1872,
+  "room": 8,
+  "gender": "m",
+  "steps": [
+   [
+    1831567685,
+    "",
+    "d78557c1f674cda818b37d8e1d04fc8b1aa9314f1d3743120bd0bfade8c809eb"
+   ],
+   [
+    1767626488,
+    "room bossTaunt combatStart turn",
+    "5275f0372d7a993ea1ec811d74cbcbd6f2301e35fb50e96e94aec2de189a471c"
+   ],
+   [
+    503955148,
+    "enemyAct eatk dmg turn",
+    "b092fa2fe6d954645f68dcfccbce4f680181ddda3635ba401f1936311190f714"
+   ],
+   [
+    -127880522,
+    "atk round turn",
+    "1d3f304605a10357b1adb4bab0c6eefaf3a4e0cbc1e1ec6633df685552069e65"
+   ],
+   [
+    1071849621,
+    "enemyAct eatk turn",
+    "0286b8728db7e1c73a564c3a27cc99860b8d13c66f6e77273f642894606eaf34"
+   ],
+   [
+    440013951,
+    "atk round turn",
+    "f5baa3ef843cc0b179c4f5f09385fd41196dc0a475784c8fe314045c0740b297"
+   ],
+   [
+    -823657389,
+    "enemyAct eatk dmg turn",
+    "08f6c47ed0f4f2f06b8dd1473f3a845681ca42c4f7dce32662fa27a9096f3f88"
+   ],
+   [
+    -1455493059,
+    "atk round turn",
+    "6b0836594fd3a9ac3b5586709d041fb0b3c3f59bb953def8620c0ef4d6dd4d98"
+   ],
+   [
+    -255762916,
+    "enemyAct eatk turn",
+    "b5dac4d649c4ae9ad4866dbec984ddf11bcff31891c5b9c0973395050d7050e6"
+   ],
+   [
+    -887598586,
+    "atk round turn",
+    "677d36349239684f12bd8f70423d2912df60a4bf6d9f70b1ee426e7183478ccd"
+   ],
+   [
+    2143697370,
+    "enemyAct eatk dmg turn",
+    "1bcf7c5c8a8ca413a65d7796ae5fefb86c4c7b92c8021b7383ff7bcb11cb2c46"
+   ],
+   [
+    -951539783,
+    "atk dmg round turn",
+    "d313c9ae2c8f816407b3e9181fd58321e99ca327a344f17ae77460ccee05c3d2"
+   ],
+   [
+    2079756173,
+    "enemyAct eatk dmg turn",
+    "4bbf2f521088ba65b2c8b1bf3b00e328d0fd424f2b10bf3e31ceeb1abafe6b6f"
+   ],
+   [
+    2015814976,
+    "atk dmg die xp gold gold victory",
+    "3f70d226879803543e4ed019fb7360d527668edbe2ddaa990c060fe66743892f"
+   ],
+   [
+    -1839140241,
+    "room merchantTalk",
+    "bc6a66d546c90b8cf1006ab808c1d19ab807f3d11933b5393ab114c21bc95bb9"
+   ]
+  ]
+ },
+ {
+  "cls": "paladin",
+  "seed": 12272,
+  "room": 58,
+  "gender": "m",
+  "steps": [
+   [
+    1831578085,
+    "",
+    "ec065f8181dbf1360194bb53518cd2f3bbd6eefe9f28d84369c4a59ddafd783f"
+   ],
+   [
+    -759705792,
+    "room bossTaunt combatStart turn",
+    "df8cd1843282d73b869e2d242d93f146e118c5d647e9a6aee84d8682c882103f"
+   ],
+   [
+    -823646989,
+    "enemyAct eatk dmg save eatk turn",
+    "a27924f865ee8cae90f34754791759e1c047618f1c06295c81b41964cad6f70d"
+   ],
+   [
+    943977627,
+    "atk atk dmg turn",
+    "56f2777146bce7a0b550fc1cff6a0364bd9b47879734560b814ffa06ced55a2b"
+   ],
+   [
+    1511872100,
+    "enemyAct eatk eatk turn",
+    "2dbfbad584025a1024f86c12391e48212f02f37dcd7c3916e5aee15904db5e30"
+   ],
+   [
+    2079766573,
+    "enemyAct eatk dmg round turn",
+    "a0f6fbeb016bdfa6d545871d9fef389245de1947b675a79694f9b124839d4acc"
+   ],
+   [
+    1383989706,
+    "enemyAct eatk dmg save eatk dmg save turn",
+    "b763d5b5a131fc9463a252f7e577b9b5913f00691fabc54e1840d3cc7dd4313f"
+   ],
+   [
+    120318366,
+    "atk atk turn",
+    "877ac163142cd3e22f642aedb924f5e24c564dec9440041291b5bf3a4bc25a3e"
+   ],
+   [
+    1887942982,
+    "enemyAct eatk eatk dmg turn",
+    "5b2bbb750e9f0ca37f1e4398bb3826ab360ede75dac23111eec21fb51d8551ee"
+   ],
+   [
+    -1207294171,
+    "enemyAct eatk round turn",
+    "a53c0f57d9289d0a364baae0fe3e32995c0fe5a03b972fdf205d962e0a52682d"
+   ],
+   [
+    -639399698,
+    "enemyAct eatk eatk turn",
+    "1851148e69a65f202ebf81d20b6634e85df1476d585926f13a5d48865e2e6f28"
+   ],
+   [
+    1128224918,
+    "atk dmg atk turn",
+    "8c42b747cf302dcad8eba2c7b7b7b65e043a52d79df046fa4b4436affbaffbed"
+   ],
+   [
+    -1399117762,
+    "enemyAct eatk dmg eatk turn",
+    "29125a36eb27bac4a0392bb74c8b3553c0fa68c117f18392a9370e2d21f948a9"
+   ],
+   [
+    -831223289,
+    "enemyAct eatk dmg round turn",
+    "83881f3c670e499692c774b3b827ef53052d04d90704c64929c2b125edbc9bcb"
+   ],
+   [
+    1568236997,
+    "enemyAct eatk eatk dmg dead",
+    "8c84addf386ba771b6799c18216a8c300ce5e7d268a29e6ca30da8fbb7171935"
+   ]
+  ]
+ },
+ {
+  "cls": "paladin",
+  "seed": 30992,
+  "room": 148,
+  "gender": "m",
+  "steps": [
+   [
+    1831596805,
+    "",
+    "63264c69392f746e1f555b28d40bdb5789f80c55b33f14a5067ff6c17512e2bc"
+   ],
+   [
+    1071878741,
+    "room bossTaunt combatStart turn",
+    "8e3899e57692227a17a4b0b7d4fb8b08bf58aa09b0572b15061af1e56a79e33d"
+   ],
+   [
+    -191792599,
+    "atk atk turn",
+    "67acdf44c64e3d55bf51720eeb6d2b7a02900737f24922484e1f8d1dc296b1de"
+   ],
+   [
+    2143726490,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "69e1e6c8f09ab3a69984d6f2f54cdf261d49f8a434dd57b2f7f062fab4491501"
+   ],
+   [
+    -447557387,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "58bd3a9d66b3594c9bc72a3347b52bddd696b12c1341342421059ec3d9dfeeb1"
+   ],
+   [
+    1887961702,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "c733154f836c96522065f25c1756f0e004bbb262ef7433f8ed54e7f9b18601ed"
+   ],
+   [
+    1000361244,
+    "atk dmg atk dmg turn",
+    "a8d39e9c15f2524bb22264c432d0fd989aeb8e54e2eb863fc1eefda92ce13f9b"
+   ],
+   [
+    -959086963,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "b97306de1192dd1fe744374645710d6791d8f8464da2d042fdacfdabaffe9e27"
+   ],
+   [
+    -1023028160,
+    "enemyAct eatk dmg eatk dmg turn",
+    "de557be630779090b7319e845c5b4a7579467765885a203908fcb34ceaa8eb6e"
+   ],
+   [
+    1312490929,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "534884589425480af4a89d0b6c3c71267b51790cc1e050c271d91285d65f15d3"
+   ],
+   [
+    48819589,
+    "atk atk turn",
+    "f2d61d8150dd7d5a0a2761b4e24125a320d13f082386d0092814c123ff1a5196"
+   ],
+   [
+    -1910628618,
+    "enemyAct fxnote save spellDmg dmg dead",
+    "afde2f3cb9278118174a7129fbb3e529ce9dc01d7914e6c620fc4f1a1f371c62"
+   ]
+  ]
+ },
+ {
+  "cls": "paladin",
+  "seed": 72592,
+  "room": 348,
+  "gender": "m",
+  "steps": [
+   [
+    1831638405,
+    "",
+    "075459801d78fdabd0acd4d167cc15dd9db8a30d75575a5136df2299da6035af"
+   ],
+   [
+    -1391481142,
+    "room bossTaunt combatStart turn",
+    "5e1f57aca44c670dc4d6dc813efc5e485210389358cba47a7e81849d33d5e02e"
+   ],
+   [
+    -1583304733,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "7d2ca5b0830ba3703957896a92bb59fa85d1f3924df88d06128b144aabb6829b"
+   ],
+   [
+    1384050026,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "cf69f98ffaa28b18b1ade2646ad63ee29743c031e49b50f05e674c0e92cb53f7"
+   ],
+   [
+    1192226435,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "afa8335a112a13c46a858d54b841dba833b7df487163aedc05d3d035463a671f"
+   ],
+   [
+    552814465,
+    "atk dmg atk dmg round turn",
+    "a86e24519c245429d45fb3380440218589d148535ce6c29bf3d61ecefb266d1e"
+   ],
+   [
+    360990874,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "bb46eb2b01d635baba6468acd616ccc6cd91240d5e5c19d61ce1f5ed08125856"
+   ],
+   [
+    1560721017,
+    "enemyAct eatk turn",
+    "1bd2b2dec5c566ed0e1a49e22653e31c0ca97444d2da151b5e4a9ca5ed4ee16f"
+   ],
+   [
+    1368897426,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "e4bfcc0a50d2d723c8d0f88c86278950a52a9b459dba51da4961ebb4604b60db"
+   ],
+   [
+    417355771,
+    "atk dmg atk round turn",
+    "123c0255d9e3f68b98b4cd86fe90b8d8c3caf0fdccc649f332ba0a884141dbb7"
+   ],
+   [
+    225532180,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "392cbda0b84c2ade4f8de4793d7de807515e4073b99f63e1c36ae39c466376df"
+   ],
+   [
+    -1669974830,
+    "enemyAct eatk dmg eatk turn",
+    "2a0b6cf98c4dcecee420f6e7a33e532a05e44275ac923e21480178e59dd3b900"
+   ],
+   [
+    -1861798421,
+    "enemyAct fxnote save spellDmg dmg dead",
+    "8fc92f84d7aa52bee087e18ffb73490cd741c22e9db97a8ff7af13cdbfb7e40a"
+   ]
+  ]
+ },
+ {
+  "cls": "paladin",
+  "seed": 205712,
+  "room": 988,
+  "gender": "m",
+  "steps": [
+   [
+    1831771525,
+    "",
+    "1747b50b11317200bed137e27af616236f9f6b11771d53a4a6777068e4961e36"
+   ],
+   [
+    -1391348022,
+    "room bossTaunt combatStart turn",
+    "d1d08048219879019530a6791c24b7c818f90b55285152a573752c5dc092051e"
+   ],
+   [
+    -1583171613,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "1aac7a723a8cebe9ff0e3ca90164e1e8cfcc7a45d6a0ad0230dea26d37a34962"
+   ],
+   [
+    -1774995204,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "dc64d8fbd56f7751bc5fa3637b7ab8a46aa1cb120b847d8d1bc1b05a9870e2a8"
+   ],
+   [
+    -838606149,
+    "atk dmg atk turn",
+    "07ccc43df1537c68be47311187ce27866a591a0b7127248838ce8075c8cc13f8"
+   ],
+   [
+    297182797,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "e0107515aaf978b5904d03eeeb8e7b4baa734d9fe1429a0dd24540c44bcb4d4d"
+   ],
+   [
+    105359206,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "b7d48ae7ab4147b9cf5ff422c2ef89dab57e4142235f416a034308cf6f4aa5ea"
+   ],
+   [
+    -86464385,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "4a6e611510f103b5edc30f25eefe52f661ef07fb31f1274498abc97b0b8ba57c"
+   ],
+   [
+    -1244982231,
+    "atk atk dmg turn",
+    "30045d18d9c4b5049a79a4fd3225656609d8e898373acaddd7135f915a9032ac"
+   ],
+   [
+    -677087758,
+    "enemyAct eatk dmg round turn",
+    "759d7412ccab30272e360342463f5b38b71daaec2e7265a641cb97895e923a40"
+   ],
+   [
+    -868911349,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "1a31553b4c518cb5735241c7d782631579b8b52b71dedfa6c31f73ae5e6b8450"
+   ],
+   [
+    -1060734940,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "741a12d3beaeb564aafc258750d17e98ca3afcc5692bd330b9cfc807491df262"
+   ],
+   [
+    -756181555,
+    "atk dmg die xp gold gold turn",
+    "d94c097e5ed057de69dcde9d74340102197794a19fa2ed42114d32a9a2a18f12"
+   ],
+   [
+    -188287082,
+    "enemyAct eatk dmg round turn",
+    "1c08761de571df976abd1a72ed1466657cd8e33b2ee667a6122d09bf49a8b0c1"
+   ],
+   [
+    -188287082,
+    "turn",
+    "be734a0909430f9e899061fb30a006e4b89f31ddc75fbfc991926b4332a6a985"
+   ],
+   [
+    -380110673,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "c0789e40fdeb0ed434fd95ff7f968db0f712b94104f80e6723d28e114f21bbf3"
+   ],
+   [
+    -338898376,
+    "atk dmg atk dmg die xp gold turn",
+    "d779446c8cefaf8317a67d0c4e905a35b2283bef7721a1f1dd6bcb61b880ef15"
+   ],
+   [
+    228996097,
+    "enemyAct eatk dmg round turn",
+    "5e41a758fe055620d21b1738c6a7ebd25bde0e7247977bf6d33636c10b4ad3ce"
+   ]
+  ]
+ },
+ {
+  "cls": "paladin",
+  "seed": 73,
+  "room": 0,
+  "gender": "f",
+  "steps": [
+   [
+    1831565886,
+    "",
+    "1158108b213e0f65690639980e5eaafadef864da3b5e989ef6e1619366118e05"
+   ],
+   [
+    -695776794,
+    "room combatStart turn",
+    "93783d15585f593f2fc8118069a07b7cf008b8b1d2dafeeb1b5c1e236a06edb3"
+   ],
+   [
+    503953349,
+    "enemyAct eatk turn",
+    "78d6ca80a303f94cfa42ea25bbdacd85bc17cc2297b847a8cf3a46afe7689d83"
+   ],
+   [
+    -1391553661,
+    "atk dmg die xp gold victory",
+    "6d9e0d02886167cce42aa31947d2c4d57ebf9205f587bf4db1027d64dcb190e1"
+   ],
+   [
+    440012152,
+    "room",
+    "94c4e22ef2c171a09e4737e5d15a990be9b54c5932b9a5b7150765346646d96d"
+   ]
+  ]
+ },
+ {
+  "cls": "paladin",
+  "seed": 657,
+  "room": 8,
+  "gender": "f",
+  "steps": [
+   [
+    1831566470,
+    "",
+    "3ab8f6ef58dc3bb92230d874ab91033615222c769a6291295ef692fa1a5d219c"
+   ],
+   [
+    -695776210,
+    "room bossTaunt combatStart turn",
+    "e5ff31cd0915b53c6ddba57c77d58b2cca7b296375d28d26cf82e08a14363c2b"
+   ],
+   [
+    503953933,
+    "atk dmg turn",
+    "a0fb57079296d3f8bef7f7d4ae737ff48a6a7faecd236bb4641440ac02be15db"
+   ],
+   [
+    -127881737,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "20b3a9a23429929e7602a789981adad1c8b5fc393f9369dec047e6231071a504"
+   ],
+   [
+    -759717407,
+    "atk turn",
+    "cb4c45aa7536ebb1a4520fed66de839b5ae547afa3de8eb58d948063526bdd16"
+   ],
+   [
+    -1391553077,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "d95dc90fceea2402ba17c363c6c76e1785c79afe6daf8ba0da8c059e4ccd443a"
+   ],
+   [
+    -191822934,
+    "atk dmg turn",
+    "66193e201f313e52fa2655c334f6dc003fd8b6388ac56dff5d21188ac1b3bc1c"
+   ],
+   [
+    -823658604,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "b022bd7da91d0439de8a2fdb821ae51bc0c8f1cca7e2ebd3f6a0b67c33167ab2"
+   ],
+   [
+    -1455494274,
+    "atk turn",
+    "d9b54c379398ddec428fd9f9bdc4436829fc5f94f0a51ae9450be5343b2a0e99"
+   ],
+   [
+    -2087329944,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "ece06d5bc8c40c1fd66af0b821e27f74646d023d60d6bd45f19b300e5f8b833d"
+   ],
+   [
+    -887599801,
+    "atk dmg turn",
+    "d28263a5bdb0d962531dc1e68fc9d6d761a5acb81bc0e23671625b0d56bbd36a"
+   ],
+   [
+    -1519435471,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "1de3b9300c29fc0155f15a04b28ee65200f4c92a76cfe78c64b782d0156bdb21"
+   ],
+   [
+    -1583376668,
+    "atk dmg die xp gold gold victory",
+    "1915b776eb51d582cc53fb9ff7c851066d8f465f0870f9f9f981fdf58056d223"
+   ],
+   [
+    120306751,
+    "room merchantTalk",
+    "970cb2ac2debf55cd47192b651a074dcb881e726e4a8ab688856fcfdcecc1184"
+   ]
+  ]
+ },
+ {
+  "cls": "paladin",
+  "seed": 4307,
+  "room": 58,
+  "gender": "f",
+  "steps": [
+   [
+    1831570120,
+    "",
+    "6f145c0a116854eab54481d7a28da7df70ff59140cc6aa3506caa5fa45d1292d"
+   ],
+   [
+    -759713757,
+    "room bossTaunt combatStart turn",
+    "1fe4c3e44f8fa15cd5fd2375a13f938002d6ae9f0dfe1752c3c37ae58693e458"
+   ],
+   [
+    1007910859,
+    "atk dmg atk turn",
+    "b7a580610dda85206be5d15d732a3eb548b2908a17942e77b37a8b438071d00d"
+   ],
+   [
+    -2087326294,
+    "enemyAct eatk turn",
+    "625709808be7356ae12314d1ed17529b35db747e036f7804aff48b4abfcce229"
+   ],
+   [
+    1575805332,
+    "enemyAct fxnote save status turn",
+    "fe62757c89cef831be37fc09ca99f871b0f55fede61131f0b332d9cd5857aa76"
+   ],
+   [
+    -1519431821,
+    "enemyAct eatk round skip turn",
+    "544eb0635bd899c0025ae3b10061f0403216fe716a5f1c213aa635af2b4a9de2"
+   ],
+   [
+    -951537348,
+    "enemyAct eatk dmg turn",
+    "46dc2bd567a0c1f100f047c5952dfb92a366b6e3e8aa3ee378468451c77d0a70"
+   ],
+   [
+    248192795,
+    "enemyAct eatk turn",
+    "b6788a545bfb85f6a160fb04e68279aec1e4e5061a50d40fd501cfc48b22b3ff"
+   ],
+   [
+    816087268,
+    "enemyAct eatk dmg save round turn",
+    "704e20addd073f070a1d3b5bd39ebc796d2fa51cb2ca45e2f75c82f1bc566437"
+   ],
+   [
+    -1711255412,
+    "atk atk dmg turn",
+    "35f683d91199b6ef9b12087bfd9a58224986b230021e0f5f75be0426d5e36597"
+   ],
+   [
+    -1143360939,
+    "enemyAct eatk dmg turn",
+    "a19ccb1861f75a372fa1719f48763399d535312be22307cbafd1328b23a087d8"
+   ],
+   [
+    -575466466,
+    "enemyAct eatk dmg save turn",
+    "7bf882aef14196d8d933c52f23a6d01fd346fe475579b0b47c316802d6beb966"
+   ],
+   [
+    -7571993,
+    "enemyAct eatk dmg save status round turn",
+    "2acfd7156a338ef7e4d69aa27ecd07e685aa5f23cb0f181cacf7184cbb3db5aa"
+   ],
+   [
+    1760052623,
+    "atk dmg atk turn",
+    "138b49632179d0917372548420866bd16934220f2bc09c996ac98affd34827a1"
+   ],
+   [
+    -1967020200,
+    "enemyAct eatk dmg turn",
+    "766f64a603af08485545c91824442ff9688d68eebd354ef9e1335784d989184a"
+   ],
+   [
+    1064275756,
+    "enemyAct eatk dmg dead",
+    "d61e77890bf5f9f5bd5f8e659ed5cd6acd385eb1fb4c520e9ea4d4b5b888cded"
+   ]
+  ]
+ },
+ {
+  "cls": "paladin",
+  "seed": 10877,
+  "room": 148,
+  "gender": "f",
+  "steps": [
+   [
+    1831576690,
+    "",
+    "881ef62504feac41822fc04792f7f1a273c76999c9318dcdee191f9dee015f60"
+   ],
+   [
+    1071858626,
+    "room bossTaunt combatStart turn",
+    "7e0ccec0e10eb2ed1345e847cad0a7e40ff97010548ecc046a91f9a296ec8605"
+   ],
+   [
+    -887589581,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "8a9e98f75c522c1cec85be3303f5ebdd58241f83946131fd2d139c57125610e7"
+   ],
+   [
+    -1583366448,
+    "enemyAct eatk dmg save eatk dmg save status turn",
+    "abea921863c25b935e5afb57a373f4832aef3170e34de601fce3a918b7823c7b"
+   ],
+   [
+    752152641,
+    "enemyAct fxnote save spellDmg dmg skip round turn",
+    "607b8f7d2c72f242cebb0b14d5954f3f300f4b60be6ec5906dfde590a57f0ae6"
+   ],
+   [
+    -1207295566,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "b899e4dd2bd9a78628e7d8d874513809340b61b46240a5530ae9fa24cb931b56"
+   ],
+   [
+    -1271236763,
+    "enemyAct eatk eatk dmg save turn",
+    "b1c68ccfbc7d361027119d9c3d020d67fdf494b03754105aa3fa09367f0276dc"
+   ],
+   [
+    1064282326,
+    "enemyAct fxnote save spellDmg dmg dead",
+    "21e923d5a0e6acfa0a4d049d458a0c8243ec2469bae4253c93f5eb9aace7a1e7"
+   ]
+  ]
+ },
+ {
+  "cls": "paladin",
+  "seed": 25477,
+  "room": 348,
+  "gender": "f",
+  "steps": [
+   [
+    1831591290,
+    "",
+    "66a5efae9006a7df90705fcc37598a6db12e8928143080f4229f649483a5f679"
+   ],
+   [
+    -759692587,
+    "room bossTaunt combatStart turn",
+    "6e6812c1fba9efeb00831dd0a69ae15a80229a120e6ae7748d70bc0a59cba87d"
+   ],
+   [
+    -1391528257,
+    "enemyAct fxnote save status turn",
+    "66bfe7714afaf202358e693da9b933060831dbd7b828a52d2a157aece8df98af"
+   ],
+   [
+    1639767699,
+    "enemyAct eatk dmg skip turn",
+    "ef5932dc4480f5e26ef99cb85ee583f786b86148451570a9ca2b8298b7a5a1f2"
+   ],
+   [
+    312155162,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "7991004dd7b2e18cd2d0ebee13b08604306462944ff140ca16b09139ab2319bd"
+   ],
+   [
+    -383621705,
+    "enemyAct eatk dmg save eatk dmg save turn",
+    "71d3d3fc34824a7ab6a4a1c166774dff458bec446af9c631b20cf41af2d91818"
+   ],
+   [
+    -1647293045,
+    "enemyAct eatk dmg turn",
+    "9a40b876d4540f6d93e1cc6c0b71d8538b3a0a7200fab414fae3fb215bca1571"
+   ],
+   [
+    1696132596,
+    "atk atk dmg turn",
+    "c9eb3b6b582b9e8dd129266ad1296b54c2cb64a79514ed5b3afe9ca8a770f300"
+   ],
+   [
+    432461256,
+    "enemyAct eatk dmg round turn",
+    "95c121c00f75cfb7f260ad8e88e9788adf5a30d5cba09f9571243a0f6e6d2442"
+   ],
+   [
+    -263315611,
+    "enemyAct eatk dmg save status eatk dmg save status turn",
+    "b74e7e2552ba0f79df91b5ac881ef67075da3a8d8b9b203f2edc47b24cfc4f31"
+   ],
+   [
+    -1526986951,
+    "enemyAct eatk dmg turn",
+    "92d6914c594e64046ea60e0c7b50bf578513f7f2f3c878c345c16548e5401d17"
+   ],
+   [
+    1816438690,
+    "atk dmg atk turn",
+    "052d58cd8f4980d44bc65a828a962efa8281bca06ba849c0a643d0b24e8437bf"
+   ],
+   [
+    -1278798463,
+    "enemyAct eatk round turn",
+    "0f42bafe25b02ab87a8e9f7984d06b57b4ba6959eb26ec1b5aa37c5d2c6d9a38"
+   ],
+   [
+    -1974575330,
+    "enemyAct eatk dmg save status eatk dmg save turn",
+    "b8b9cd85cab3a5e08ff31d658cf703ecf1b85579b055dabdd944d36756a9f4b3"
+   ],
+   [
+    -774845187,
+    "enemyAct eatk turn",
+    "b422c58855fb4c40b0e1a769faea308a0639bd777133da7ac7d7f35a199c6e1d"
+   ],
+   [
+    -2038516527,
+    "atk atk turn",
+    "4e916593ceb28ba14e390d90cf29f658ff18ad8f1bc22d9557e12e92fa88a9e5"
+   ],
+   [
+    360943759,
+    "enemyAct eatk dmg eatk round turn",
+    "063b64b56f00c780d7d5179f80d44f47a0aa026bbcafe2410656603c876c0631"
+   ],
+   [
+    -334833108,
+    "enemyAct eatk dmg save status eatk dmg save turn",
+    "f761140caf3f5b13163f4898a4bfa2db9306924b66459912f78d1e9de9963f21"
+   ]
+  ]
+ },
+ {
+  "cls": "paladin",
+  "seed": 72197,
+  "room": 988,
+  "gender": "f",
+  "steps": [
+   [
+    1831638010,
+    "",
+    "b49f82e9c5caa688b8bfa95301a84c3a93ad75ae7dfecb7c17182ebd7cfc4bca"
+   ],
+   [
+    1071919946,
+    "room bossTaunt combatStart turn",
+    "718d5a865b114ad1406a55d7e30c254540b389751068a9130156f0f75d225236"
+   ],
+   [
+    -86597900,
+    "atk atk dmg turn",
+    "26e600f73b5820e9e42902afdbf5e70010eed67c6a32cb7c0176cfcc83cd460f"
+   ],
+   [
+    -782374767,
+    "enemyAct eatk dmg eatk dmg turn",
+    "ead79641edc715ea71610591e1bdb5033ba9304038c2ded3136222304fe652ba"
+   ],
+   [
+    -2109987304,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "339af217582aed84cf644045c71f02174fd3f95a6594c077b5977068a846b040"
+   ],
+   [
+    1993156401,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "30434ee2212045e881c1c726f19d241ae00f654388d1ebb44fc3ec802165551a"
+   ],
+   [
+    -429032785,
+    "atk dmg atk dmg die xp gold gold turn",
+    "377e7a46d762d81adf635a3a5e4f7d2c0f880d7437e112c52c7b149a6375a6c8"
+   ],
+   [
+    1970427501,
+    "enemyAct eatk dmg save turn",
+    "008a1b115c7667d98f562d016d70900713aebb90a3f24d9fde3b7760326bd381"
+   ],
+   [
+    1970427501,
+    "turn",
+    "889a0779738bc07d5831e928a8f749df032e2f0a09afdbcf75f681bff44071c8"
+   ],
+   [
+    1778603910,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "61feac52afb10b29e53f38112e4ae2eec0db45bde1f4f25dc79df316e1bea89b"
+   ],
+   [
+    251591482,
+    "atk dmg die xp gold turn",
+    "0db9d95bc57d4a69e0556f68722760c88c8e34384209069ab492479e1ef2be1e"
+   ],
+   [
+    1451321625,
+    "enemyAct eatk turn",
+    "70f88f12f56939546bb3b941ea1db10d6c44d9b2d6d106b264f6af32f471cc41"
+   ],
+   [
+    1451321625,
+    "turn",
+    "15f22114e8e70614a179cc4e0245824fded505fa861786e903517f5786fee76a"
+   ],
+   [
+    1451321625,
+    "round turn",
+    "707fc65a41e8d73083dc4232add986167eab10958bc2da799355372a65fc03e2"
+   ],
+   [
+    187650285,
+    "atk atk turn",
+    "b86870fcaab2e3856df1c8e0a7ee3eb6f75a93ceb6cf24cdc052f3be6cab2db3"
+   ],
+   [
+    -1707856725,
+    "enemyAct eatk dmg save status turn",
+    "6f899b2b333dabb5b5fa35589ce1ffcce0a1d4dadf90f462e6b3cc0383ccc8a7"
+   ],
+   [
+    -1707856725,
+    "turn",
+    "ff8310dceb2a339ed8dc7789b2bdb86ed095124345f7d805c58d628e94e45a26"
+   ],
+   [
+    -1707856725,
+    "round turn",
+    "0f8f58764280a0a54224ab33ffa5113af2d6fbe068a3aee2f4eb6aa280a2f420"
+   ]
+  ]
+ },
+ {
+  "cls": "rogue",
+  "seed": 208,
+  "room": 0,
+  "gender": "m",
+  "steps": [
+   [
+    1831566021,
+    "",
+    "47dae6870d7faa59340f6a236a636b0b4f1ca08fc448c33ed59f11a66ea45c05"
+   ],
+   [
+    -1959447999,
+    "room combatStart turn",
+    "19dae17cba5176a6df6d22ff4910d185eb7db6f622620195cba4dc76fbccd64b"
+   ],
+   [
+    -2023389196,
+    "atk dmg die xp gold turn",
+    "9f42a1eb03b2fe75a034d4b56600940fc70c2f9a1d6f30ae07884aca13df1af3"
+   ],
+   [
+    -2023389196,
+    "turn",
+    "eeb3976c9c393dd61b9e7d7c2cfea3597c0274f9aeddb9e5fbd34e19e36d6a3c"
+   ],
+   [
+    -823659053,
+    "enemyAct eatk round turn",
+    "b0b20f434a292a98cadc5594098bb804495e518ab6d5875b937d515542bd65d1"
+   ],
+   [
+    -887600250,
+    "atk dmg die xp gold victory",
+    "5ff5f6fee95ca2acf7e11bc4387a31e76bf3f8aa72f3e7a064083a88788f9c58"
+   ],
+   [
+    -383646974,
+    "room combatStart turn",
+    "55a201ac2912826722eb646bef9c6e0e096c6d0b67e3cd5211f8a28962401d7e"
+   ]
+  ]
+ },
+ {
+  "cls": "rogue",
+  "seed": 1872,
+  "room": 8,
+  "gender": "m",
+  "steps": [
+   [
+    1831567685,
+    "",
+    "24c0c7b69e40c383246b7b33c6ada8e83b87593990165c4431c64eee7df9bb68"
+   ],
+   [
+    1767626488,
+    "room bossTaunt combatStart turn",
+    "e74ad3f126fdd59c0936c4da75f14a5217068e97a799dbc8f4a1dddecbb004a7"
+   ],
+   [
+    503955148,
+    "enemyAct eatk dmg turn",
+    "c5da7632a92a446187e900bebec9d45af1b0adef74e3a15867c21d7379a01cb7"
+   ],
+   [
+    -127880522,
+    "atk round turn",
+    "b476ff62ce8d0d257e435e1cc7694e8a864966749800bfbd6cb299ae02963f9d"
+   ],
+   [
+    1071849621,
+    "enemyAct eatk turn",
+    "135641ce3c633aee9c1421c1a9b4203369fd14fb9911d2fa21a9aa3bd4a23250"
+   ],
+   [
+    440013951,
+    "atk round turn",
+    "c3f91365846acc9f21bf655c11beafdd713558f8953f61a779014d8385a7d7ec"
+   ],
+   [
+    -823657389,
+    "enemyAct eatk dmg turn",
+    "b93cdf4c3ec7f402bc8b041482dc0e0127cbd8ae47ff9ad5ab761ea48525421e"
+   ],
+   [
+    -1455493059,
+    "atk round turn",
+    "ca4c61090bf29da3247d6eb9bded787cc946d065a2fa4ef6b02f273ea87450ac"
+   ],
+   [
+    -255762916,
+    "enemyAct eatk turn",
+    "1d17ec9851b1ac38c8aa9f7608285f4d42cb349cea31b6353781e1923ad28a39"
+   ],
+   [
+    -887598586,
+    "atk round turn",
+    "4a2da2698b27af817bd538c453737af246290ae728b2617040976878ddff7641"
+   ],
+   [
+    2143697370,
+    "enemyAct eatk dmg turn",
+    "17f7e5af5514c34744e65a6eb488e10b0b83a713d4c3d71974c4cae6d061be7d"
+   ],
+   [
+    1447920503,
+    "atk dmg die xp gold gold loot victory",
+    "d6717513b57bfa66c8ec43f8c29ecf77a49234d2cf3e48208fd7a3f485375373"
+   ],
+   [
+    -1143363374,
+    "room merchantTalk",
+    "504a2d714d714ab9664c0f9056efa82741800018f682f3c76c0911baa116f66d"
+   ]
+  ]
+ },
+ {
+  "cls": "rogue",
+  "seed": 12272,
+  "room": 58,
+  "gender": "m",
+  "steps": [
+   [
+    1831578085,
+    "",
+    "a0db5443aa8047314e4ce954e465c37c5494b53469f2491fcebf297fc697a3ed"
+   ],
+   [
+    -759705792,
+    "room bossTaunt combatStart turn",
+    "65f0a8203167a77acb6f6b50424eb05728d10998f2a72fb80506fb6ebf4fe16d"
+   ],
+   [
+    -823646989,
+    "enemyAct eatk react dmg save eatk turn",
+    "58401a305b147bfc60b5be8c1e5d984343dff96899ff0658faa91031825606eb"
+   ],
+   [
+    -951529383,
+    "atk atk dmg turn",
+    "ec982e48e19f452142c9d68661b9588a62174527c6ae7c7c3128d89998dbb4e2"
+   ],
+   [
+    -1079411777,
+    "enemyAct eatk react dmg eatk dmg turn",
+    "352607776b0a3fea7529d1c59ae723403a11a541d91353eff7ff061d7da744a7"
+   ],
+   [
+    120318366,
+    "enemyAct eatk round turn",
+    "e61380ebb997b0d011b698fdd0768e2e09ae09ef7444040ddb435d47130fbefc"
+   ],
+   [
+    56377169,
+    "enemyAct eatk dmg save eatk turn",
+    "de26bbe78a9a330c2bd770cf388452e29b7bc0680f4a1660d7992bb9283ad587"
+   ],
+   [
+    -71505225,
+    "atk atk dmg turn",
+    "18ec97f3e1e76edfa97cc3903ec7c8488dd88289f99e0144ff61d522ac0f9fdf"
+   ],
+   [
+    496389248,
+    "enemyAct eatk eatk turn",
+    "9db99f198f96c2828787aff9e7b512d2db29da3a98199f18671530bf44e63b05"
+   ],
+   [
+    1696119391,
+    "enemyAct eatk round turn",
+    "e3191fc28c9cd18b845d4defee6b24ccc8c07bbf5234511d01cee898ce9568f1"
+   ],
+   [
+    1000342524,
+    "enemyAct eatk react dmg save eatk dmg save status turn",
+    "eea51d7c878965f7fcb544c2d21117902b30866a9cd3d4af1a133bef91800c10"
+   ],
+   [
+    -391211210,
+    "atk atk dmg die xp gold turn",
+    "a00f06d4649d15681dc835e68d3a9d013780c7de68a90742c072061c8795af3f"
+   ],
+   [
+    1376413406,
+    "enemyAct eatk react dmg eatk turn",
+    "42942602c578944faf41be3aafe8d23ea1bfaae252cd4b4d3ef40994069cd624"
+   ],
+   [
+    1376413406,
+    "round turn",
+    "ebb2660bcc723c936e7ed81bf32efafdca2abcd18ba16baa37148e5b5fc38860"
+   ],
+   [
+    -519093604,
+    "enemyAct eatk eatk dmg dead",
+    "e575f2d671cf2cc00e303fcac6a475188ba386a8dcdc534bc590124f52299640"
+   ]
+  ]
+ },
+ {
+  "cls": "rogue",
+  "seed": 30992,
+  "room": 148,
+  "gender": "m",
+  "steps": [
+   [
+    1831596805,
+    "",
+    "7b11fe5f5802dea32be3ddf71e50e52f5b032ce1c54dc7a8dd00aa5a1324a962"
+   ],
+   [
+    1071878741,
+    "room bossTaunt combatStart turn",
+    "9b16668942762d6a808ed04454c498a30dfd849327a1bc4e48324fb784ba25fd"
+   ],
+   [
+    -191792599,
+    "atk atk turn",
+    "4e6bfc626fb5a1d073e3ff5cf3a8cf2f05d4e86985fa033186888b1906c9f88b"
+   ],
+   [
+    2143726490,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "43087eaf5915369b126f951530bdc26d24727b408bd5153bcd84af3943afd075"
+   ],
+   [
+    -447557387,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "f03bd120267de456bb50e9f4f9746438af6742ba4b6815ad9dfa97832e02c6ee"
+   ],
+   [
+    1887961702,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "a55ccd37472b5f9fd6eb1413420c7f6706bfb9dc868a5d71784aca32fc4243f6"
+   ],
+   [
+    -1590922633,
+    "atk dmg atk dmg turn",
+    "9c69f678432ea269b96b6cc15111df4555a759b3c78d5790b39bca1cee75b44e"
+   ],
+   [
+    744596456,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "3b7567a8405e683f43e3806017c4e83489b41653c4b555e06c5ce843f2ec48c1"
+   ],
+   [
+    680655259,
+    "enemyAct eatk react dmg eatk dmg turn",
+    "33c0af4992e09648f95fc181152fada0aa63e2e947ebc3bc437fa665832b5903"
+   ],
+   [
+    -1278792948,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "c0716159c663ea7aecc24e9c698e09f50b364d3b9c167a3726b5c1f63f9365db"
+   ],
+   [
+    1496738220,
+    "atk dmg atk turn",
+    "98880b7b1da1a8d5e19a056bd288982af9f6633d588c04f7ef7245308f52c3f3"
+   ],
+   [
+    -462709987,
+    "enemyAct fxnote save spellDmg dmg dead",
+    "aecfbc456f5c41e89395ac5706442387c6569977093e83e1af48a49a8941e379"
+   ]
+  ]
+ },
+ {
+  "cls": "rogue",
+  "seed": 72592,
+  "room": 348,
+  "gender": "m",
+  "steps": [
+   [
+    1831638405,
+    "",
+    "b999382f7905ca6bd4841be0be3f31b34a8ad5dc4d54276d101677416e4747fd"
+   ],
+   [
+    -1391481142,
+    "room bossTaunt combatStart turn",
+    "dcc2e1b59ca371910c31cce062c3527b045e04afd18f9a97e06c5ad370b49aa9"
+   ],
+   [
+    -1583304733,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "01c16473d4c529dab1c4b3b87b49234b6bd8a5586112e027b973e73968440cda"
+   ],
+   [
+    1384050026,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "8cdc6dfd3ce0ee3f4dc8b55e9d29c901fe414051c57b9e88d957be652060ac42"
+   ],
+   [
+    1192226435,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "4adf2374e7c275484d3e70287fe5b92f5477ba54c14b03f057156b4ee51c22d9"
+   ],
+   [
+    -79021205,
+    "atk dmg atk round turn",
+    "7f8c0a780814275d275e2b1e2b07244e2a18e0524a239763739d23198a63c891"
+   ],
+   [
+    -270844796,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "04728f78dc6594dc692b680686081b7bb7076d3783b49d0c73ecc16c97622868"
+   ],
+   [
+    1496779820,
+    "enemyAct eatk react dmg eatk dmg turn",
+    "89f6b3919ef3c88337d32bfffe301705e00cc2b754a83784d99a7d38a23f9567"
+   ],
+   [
+    1304956229,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "aa3749f2e6cb54934cf14116ed115a65f85f6db4075f3872ab8d1b3c5bfaa838"
+   ],
+   [
+    41284889,
+    "atk atk round turn",
+    "1929259c7227c251fa8fbb073580641dd0d4274538b9450da44e7238e02be0a2"
+   ],
+   [
+    -150538702,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "adf12e1619392beb1d262a2ef62f53dc98449b4c5a25c7660e3f0acc4e2861a2"
+   ],
+   [
+    417355771,
+    "enemyAct eatk react dmg turn",
+    "6cb803fc9d4823b5b0df877ece4988f2f33673f5f33823291580544de956d5de"
+   ],
+   [
+    225532180,
+    "enemyAct fxnote save spellDmg dmg dead",
+    "3d97006ea80d40927c8efdafab6f3122aefa6fb14e8b2ab63d3cb1d5c16c56b2"
+   ]
+  ]
+ },
+ {
+  "cls": "rogue",
+  "seed": 205712,
+  "room": 988,
+  "gender": "m",
+  "steps": [
+   [
+    1831771525,
+    "",
+    "d6d191b321352a8246183dcc6c1d984db87d7ff276764ccce406e7cea13bf672"
+   ],
+   [
+    -1391348022,
+    "room bossTaunt combatStart turn",
+    "24a716d63477cb871c4753c83c147cfd2bb0df1f849e27580f374c5bc09c8d6c"
+   ],
+   [
+    -1583171613,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "4534e49fd01c3a31fd0cb6e018f946e69870845995c13db8faa6b1e706aa0763"
+   ],
+   [
+    -1774995204,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "5020a4873a424258aa21b4cbf93394c3e9db7617863a13b9849e83f13f5b001d"
+   ],
+   [
+    729618576,
+    "atk dmg atk turn",
+    "2ee7f1f15b982a2f19c0468b2fb7d224dd34cedceb9fd22b86b0367dc42db075"
+   ],
+   [
+    1865407522,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "0f7d60cc20fad073afe02840f8d1ba23de9e1f262706c046d5779a9417317548"
+   ],
+   [
+    1673583931,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "0de4470ac7b4a6cb86e4387d93256d7bc8608786e642faa63113ba2b104a68a6"
+   ],
+   [
+    1481760340,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "b9be7e8c3957e1b4545e288c540f563dc18eecd89aa69fbbd2435696ac397997"
+   ],
+   [
+    -308593176,
+    "atk atk dmg turn",
+    "daae08a8ffa5b22ad6c061d87275d6f6b2312598d9c8e85767e857428d0174b2"
+   ],
+   [
+    -1004370043,
+    "enemyAct eatk react dmg eatk dmg round turn",
+    "efa092140cde34690b27d12f73f20a203f219e4b7ccba9711cedad4f03864f89"
+   ],
+   [
+    -1196193634,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "aab9b2bdac1f2e88c2b48fdd24d840252ea5e514270da5d678e5dd3dd0d937ea"
+   ],
+   [
+    -1388017225,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "f768c00b0230282fcab0788224130483971d28c2517ac151a746075aefccef65"
+   ],
+   [
+    1684491028,
+    "atk dmg die xp gold gold loot turn",
+    "b363610e55995424e018c420b76b12925b220c54fed6b2cdc1bde9044fb603f5"
+   ],
+   [
+    1620549831,
+    "enemyAct eatk eatk react dmg round turn",
+    "e3b5078b27140fea488b2b233d3ac9e5f683949008d09f1eea5595591bb61cb2"
+   ],
+   [
+    1620549831,
+    "turn",
+    "17bf7d3844375f7bb9ac139ac086a7da96f9baaa2b8519509a7ba5e8d3354d47"
+   ],
+   [
+    1428726240,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "0c8c30c59b7cf227a4060e119d4075760b168966aa0574189436d0dbb8dd8e21"
+   ],
+   [
+    -361627276,
+    "atk atk dmg turn",
+    "c49010742a958f98ffdaa07bf6b5e7c9da71b8fea2b06aba772c01d96e699521"
+   ],
+   [
+    206267197,
+    "enemyAct eatk react dmg round turn",
+    "753c3237af687e5fa5b3c40e395c170cca5b5bf72a8e2d520daf22583e0b45fa"
+   ]
+  ]
+ },
+ {
+  "cls": "rogue",
+  "seed": 73,
+  "room": 0,
+  "gender": "f",
+  "steps": [
+   [
+    1831565886,
+    "",
+    "65db208672663954546e40134fb4df2c0c4bdcf9a114f4d3ee70d1a69deedbbc"
+   ],
+   [
+    -695776794,
+    "room combatStart turn",
+    "9b92b85ce75a8f0e629a2f4a3f2e13048e115fea479fb4d3a3e3928986580fc4"
+   ],
+   [
+    503953349,
+    "enemyAct eatk turn",
+    "373738e204a3c8c6357d8db0da7ec5dd6bd8322340c0261851fb6ca58c54e9d6"
+   ],
+   [
+    -1455494858,
+    "atk dmg die xp gold loot victory",
+    "6d502818be62d7373e872e87d39a7ae174c07552af9c3fb35d54f7a23b88720f"
+   ],
+   [
+    -255764715,
+    "room",
+    "53a62a9a1830cadf339afea8e0d183150e2c702f1dbf65671de8f902995ffed2"
+   ]
+  ]
+ },
+ {
+  "cls": "rogue",
+  "seed": 657,
+  "room": 8,
+  "gender": "f",
+  "steps": [
+   [
+    1831566470,
+    "",
+    "4d1e946e511695203e56ee5fab706060ebb50581307a42deedc2b8788ade68ab"
+   ],
+   [
+    -695776210,
+    "room bossTaunt combatStart turn",
+    "d93c7575cc275003efb90b9cf0255e0c95a99204be90ec674783b08b819a1255"
+   ],
+   [
+    -127881737,
+    "atk dmg turn",
+    "f615820b5a29a37a4bebeeefcaf6de1aeb8e27ad89e9fc161861abb88a729f75"
+   ],
+   [
+    -759717407,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "e22c7d53e9f61ebdd5993d24cbe507c9493756eed3ffe3a016503ad2f8d25fc8"
+   ],
+   [
+    -1391553077,
+    "atk turn",
+    "4237ab4f6b1f408a9903ff7f277036b6000ede74484d05a77f78bf438dbd1764"
+   ],
+   [
+    -2023388747,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "80960582ef67c431f60f5d0f031ab1fd76ff9f6ffd35912c69b1582be4ac150b"
+   ],
+   [
+    1639742879,
+    "atk turn",
+    "c243c51aa38125d72dedf08461da4c004bf3b88ec2807e0d5dff8c0c08ff9e32"
+   ],
+   [
+    1007907209,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "a7f7ec33ee48a6a27106e24c6236522b05a34a71c4f78cfa35a0b3eeb2b94708"
+   ],
+   [
+    312130342,
+    "atk dmg die xp gold gold victory",
+    "b93a3ae624faf185739984feabdc3341e112a526831198bd28fae9990e27bb01"
+   ],
+   [
+    2015813761,
+    "room merchantTalk",
+    "db799e3c68cbd7a36ed0f0acec706670fed0f41b3444f50de0c764f203e1f3d1"
+   ]
+  ]
+ },
+ {
+  "cls": "rogue",
+  "seed": 4307,
+  "room": 58,
+  "gender": "f",
+  "steps": [
+   [
+    1831570120,
+    "",
+    "d39bc7c6240e7c39d10b77be4a53429ad6074f11f4163c93235bfff9f80d58b4"
+   ],
+   [
+    -759713757,
+    "room bossTaunt combatStart turn",
+    "440fd5a5324417663287b59337f6409fdb76e12077ee0d831852ae8fe3452351"
+   ],
+   [
+    -887596151,
+    "atk dmg atk turn",
+    "aa76c5fd163757e9a11e9d11ef2018bd9a722bef2f2e3e37b654fadeeaa55f29"
+   ],
+   [
+    -319701678,
+    "enemyAct eatk react dmg turn",
+    "77cf42d05fa70c78a23eb314348020afd09190884f991ad83c4c51f9cbffd4f6"
+   ],
+   [
+    -1583373018,
+    "enemyAct eatk dmg turn",
+    "e7d5e6f56d74fd6a00dbc5ab0181f54103e827cc542624e6c1d6216b179625a5"
+   ],
+   [
+    1447922938,
+    "enemyAct eatk dmg round turn",
+    "656a53a7b58c1f9e7482227fcdde90351d12e91fcc4bbd9e9b3d1520531c210a"
+   ],
+   [
+    184251598,
+    "atk atk turn",
+    "eb09215ac2c70d8efbfc474f360b0354d3bac912b69302c90196fc1336a6a839"
+   ],
+   [
+    1383981741,
+    "enemyAct eatk turn",
+    "2776317bd69e41ea3c5dd66f00be16d2604bd65c67a7586bd331be2232603127"
+   ],
+   [
+    -1711255412,
+    "enemyAct eatk turn",
+    "52459a20f7f0bff4876fb5e103f8551097a270cea5e121afffd51d6d0fa2f151"
+   ],
+   [
+    1320040544,
+    "enemyAct eatk react dmg round turn",
+    "fbfa62325ae222a2f501929fded9c5626d4738da5eccd89144695b77da0ddb3d"
+   ],
+   [
+    -71513190,
+    "atk atk dmg die xp gold turn",
+    "20043dbd34e61c636443867849ea809de711cf40537f3183d1e7db4c0a7eb028"
+   ],
+   [
+    -71513190,
+    "turn",
+    "65c72a086c556b607787df7d96d6e406fc9fab15da9c68b07e0e68c7aaed7c6d"
+   ],
+   [
+    -1335184530,
+    "enemyAct eatk react dmg turn",
+    "da313b1be7d1e705380b4bdcd718c036996879ecfc9c18b6ba711e5dfd2bfbb6"
+   ],
+   [
+    1696111426,
+    "enemyAct eatk dmg round turn",
+    "88fbf68a00ae67e325e1de3b93753e0f8a6cd6c4a4d889d1b34375838c57fe31"
+   ],
+   [
+    432440086,
+    "atk atk turn",
+    "139aa71d5f610b2c0eec0506be0093925af27034a7870ab846085e316ec5053c"
+   ],
+   [
+    432440086,
+    "turn",
+    "5913db3d23c1b199231b3c10a75668767fcdc1f0146ae893a4fb900212e5faa4"
+   ],
+   [
+    -831231254,
+    "enemyAct eatk react dmg turn",
+    "163b3155f9693647332dd0d1286c3f303382dbff09329d36e7c7651723146439"
+   ],
+   [
+    -2094902594,
+    "enemyAct eatk dmg round turn",
+    "46a53621e11e5e7609444745f69f101f3ee59180634d1c08c73b85832e2fd2ac"
+   ]
+  ]
+ },
+ {
+  "cls": "rogue",
+  "seed": 10877,
+  "room": 148,
+  "gender": "f",
+  "steps": [
+   [
+    1831576690,
+    "",
+    "f2fbbb5d55efb5d41306cd5bfbf8ed4430294f40806b0c976576b943caeaa8de"
+   ],
+   [
+    1071858626,
+    "room bossTaunt combatStart turn",
+    "1d145994b1e7db8203d194554fd91c543d8ca9e5d3afee5bd7029db206832bcc"
+   ],
+   [
+    -887589581,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "1532eb759b9c11320110c3d3e9dbad81ee6a06c4e378a496373010abd8d4151a"
+   ],
+   [
+    -1583366448,
+    "enemyAct eatk react dmg save eatk dmg save status turn",
+    "8c16cc14443355dd4063ffad27b419cf416aa44095b0155e72c542e41602f3a9"
+   ],
+   [
+    752152641,
+    "enemyAct fxnote save spellDmg dmg skip round turn",
+    "9a4220075f6dd180404e2d192e52344ab70e8b9a104eb34900317ff802307485"
+   ],
+   [
+    -1207295566,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "19e7ffb5532ddd8dc0696ea24027a7ce22da34201a29a6753535284c0605cabb"
+   ],
+   [
+    -1271236763,
+    "enemyAct eatk dmg save eatk turn",
+    "76d5dc9057f7d6d2ba2bac0e4179df9a12689822e22f9dad45be2b0a8fc670f1"
+   ],
+   [
+    1064282326,
+    "enemyAct fxnote save spellDmg dmg dead",
+    "80d5122383b94cdeb60c53014f52e2885e670e88f658260df8396ab836ecf5b7"
+   ]
+  ]
+ },
+ {
+  "cls": "rogue",
+  "seed": 25477,
+  "room": 348,
+  "gender": "f",
+  "steps": [
+   [
+    1831591290,
+    "",
+    "9704d35bb395f46d5ad9ca83b22736191d87ffe10d71169206b815c02834f24f"
+   ],
+   [
+    -759692587,
+    "room bossTaunt combatStart turn",
+    "500fe7b1f1102112217c302f9a3b69e47fae614a7b162eafb9adabc51f4c591e"
+   ],
+   [
+    -1391528257,
+    "enemyAct fxnote save status turn",
+    "d176d63d493f4259b05acfd23709a96fada5909cadc2e919f58a697cc68a7e46"
+   ],
+   [
+    1639767699,
+    "enemyAct eatk react dmg skip turn",
+    "eecff59f500eed6f3aa8c0c95a67c381952cc87fef2cf0d9f07a3f2b55033aea"
+   ],
+   [
+    312155162,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "95e965e687d836e5b3bda1c3c62cc9c1488e093dac7004fec495c587ea570e8d"
+   ],
+   [
+    -383621705,
+    "enemyAct eatk dmg save eatk dmg save turn",
+    "91826a06057d466516c954c3074f49b85f5005562bda459df557845ec8effb35"
+   ],
+   [
+    -1647293045,
+    "enemyAct eatk dmg turn",
+    "807095ebf9ef983dc9dbc9d4ad79b03ab0a2c505a1f6d458508aad59c3a2490b"
+   ],
+   [
+    1376426611,
+    "atk atk dmg turn",
+    "f0a9a5d9b1f0ba50f9c4cd54bfe7cf8d68e5267a2b75f3754087a5d4963cd5e4"
+   ],
+   [
+    1312485414,
+    "enemyAct eatk react dmg eatk dmg round turn",
+    "a24a79843ffbc07470877487b07bafafd2f50ce5ffd9ca1b9e592964b190ca79"
+   ],
+   [
+    616708547,
+    "enemyAct eatk dmg save eatk dmg save status turn",
+    "b916970a118cb878bf6a4ce395fd79cca9364a2ee7750f34308b4d8858d5474d"
+   ],
+   [
+    -646962793,
+    "enemyAct eatk dmg turn",
+    "24552ea4773360fa5080b9b91ed14d7485765a662c002d8199d9269d0e3c45a3"
+   ],
+   [
+    -1910634133,
+    "atk atk turn",
+    "6e226a40cee826724b702daf5cdbd6605215f7e7f5810826393cf51ce015e4fd"
+   ],
+   [
+    -1974575330,
+    "enemyAct eatk react dmg eatk dmg round turn",
+    "c282278d907a328483d1f9ed388f9f2ab953898de70d6b3b8078bf4d8c620856"
+   ],
+   [
+    -2038516527,
+    "enemyAct eatk eatk dmg save status turn",
+    "fd9e0b92b574879bc87838669bc85141d6be8ceb372617edae9cf908cc343bb7"
+   ],
+   [
+    992779429,
+    "enemyAct eatk dmg turn",
+    "657fda8445ac249a869be0403dd5161d9372111cc5b1b2eafcbcd30b43b847d7"
+   ],
+   [
+    -270891911,
+    "atk atk turn",
+    "2ec975c2cfb04916d10194c454180226842e1a4cb2ab89f72dfa9fddae891714"
+   ],
+   [
+    928838232,
+    "enemyAct eatk round turn",
+    "55a7b1ae9fb740622807a4b933dec7cd2a43f7176c468244efdc0457cff7a3c6"
+   ],
+   [
+    233061365,
+    "enemyAct eatk react dmg save status eatk dmg save turn",
+    "e8614b0c618029da3909daf200e6602c709396d355676e349eb671cf59f2f01e"
+   ]
+  ]
+ },
+ {
+  "cls": "rogue",
+  "seed": 72197,
+  "room": 988,
+  "gender": "f",
+  "steps": [
+   [
+    1831638010,
+    "",
+    "accb987bdf3673f004fd2cad3292066731154a819116e27d3834b1c3e47c7d21"
+   ],
+   [
+    1071919946,
+    "room bossTaunt combatStart turn",
+    "756d8e11a04f767d7be45ed91922703dee3fd969066d7ddf98fc3077e0e38b1f"
+   ],
+   [
+    1481626825,
+    "atk atk dmg turn",
+    "266f0b2b616385fc4a36c5822691a197ae750178e4689b4d4ada7fc32b06253b"
+   ],
+   [
+    -413880185,
+    "enemyAct eatk react dmg save status turn",
+    "f55d3759b9c8e651604c39d45787761af1add81054e07ced951c7cd56d7a96ec"
+   ],
+   [
+    -1741492722,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "73c677a34183ff1d3c0c3894fcd0491cd8267704f163201e670908d3a266b53e"
+   ],
+   [
+    -1933316313,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "4a44c7f43f9c85019f4fd11d76b02b3b3289245777df954546721b6aac7bc664"
+   ],
+   [
+    -60538203,
+    "atk dmg die xp gold gold turn",
+    "811a7ebbcc7638ecfe808976788263cc0777c837d6ffcead799dc57783b4031e"
+   ],
+   [
+    -756315070,
+    "enemyAct eatk react dmg eatk dmg turn",
+    "d9862d1ccf43a8073bcd25e5322eaebfbb3046b564bf50561af4dc73a0fb38fa"
+   ],
+   [
+    -756315070,
+    "turn",
+    "626228e356196ec713f442ff0a3c2962afd2f908a6565af7dcc047dfde00e4d0"
+   ],
+   [
+    -948138661,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "eb185d85047d2b4e15322be95e8ee254be23e9517309f2b63c080bc492ac8cc9"
+   ],
+   [
+    2083157295,
+    "atk atk turn",
+    "4f1044005610e940217443281c97a2804f1b4adeccf88a3e72a1ab32b249138d"
+   ],
+   [
+    187650285,
+    "enemyAct eatk react dmg save turn",
+    "5abd6a63b6ed6d33537f17f95f1843e52ba0ecb7f8c4a35fecff22ade44b7a2c"
+   ],
+   [
+    187650285,
+    "turn",
+    "09e82fb1336682abad5b713d85e56fa198a65ef2edab6094d8f9e875708a0390"
+   ],
+   [
+    -4173306,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "c4428b14dabe75b00359d035a6b10397d1bd3b65d604404a380bf0ad8e00ad93"
+   ],
+   [
+    -1858468019,
+    "atk dmg die xp gold loot turn",
+    "3a57e8a4b00c59d748f40cd6667044473363bee5a9a3da0978a0ed7a4caf2db7"
+   ],
+   [
+    540992267,
+    "enemyAct eatk react dmg save turn",
+    "eb0a8abdfe5e7b1bdd1ae71c3f47c6cf6a17d2d6b2a717bd77fcdad16ca78919"
+   ],
+   [
+    540992267,
+    "turn",
+    "d7c3cf63fc60ae8ff0055ca74d660cfeabdc58c819f2a2b99c73d19672e1e635"
+   ],
+   [
+    540992267,
+    "round turn",
+    "c18d396c15cf8c7df6580f7ec0574521e82d7de6bfaca7bbbebbf9e4aeec3263"
+   ]
+  ]
+ },
+ {
+  "cls": "bard",
+  "seed": 208,
+  "room": 0,
+  "gender": "m",
+  "steps": [
+   [
+    1831566021,
+    "",
+    "13d615799ff034e9dbd3ec482113e2084d7ab845fed238e92337a5ea4cc254fd"
+   ],
+   [
+    -1959447999,
+    "room combatStart turn",
+    "a105c812e24d265b553049c447c8a1eda99112b863f0dd6364e42426fcc130fb"
+   ],
+   [
+    440012287,
+    "atk dmg die xp gold turn",
+    "7937d68c3782f5052b41970e7f0130111e3602f960145755aff0dea214d7d5f0"
+   ],
+   [
+    440012287,
+    "turn",
+    "e1cf36ee25a5169c6670a258c2e75d898a01b1a08ae5df4b0b45028866c5ee3e"
+   ],
+   [
+    -823659053,
+    "enemyAct eatk dmg round turn",
+    "5c0a214eaa650252e94fc8c3d613173ae412f858723a6340d0f962a2a03c6ed0"
+   ],
+   [
+    1575801233,
+    "atk dmg die xp gold victory",
+    "d1fa0518932fcb4adc8c1a3401cf284f9dd208d0d14be80eb9c1319a769d443d"
+   ],
+   [
+    880024366,
+    "room combatStart turn",
+    "65941ac8befa25a77b8cad57cf0299f4e7abea4b7107edccef694124ebb9d37c"
+   ]
+  ]
+ },
+ {
+  "cls": "bard",
+  "seed": 1872,
+  "room": 8,
+  "gender": "m",
+  "steps": [
+   [
+    1831567685,
+    "",
+    "a1fe774450de74d2540d4fa167cca39b0316fa4ddbada404d038e8f810fd9891"
+   ],
+   [
+    1767626488,
+    "room bossTaunt combatStart turn",
+    "1bfc18088691facaea0061f4d207ebef3c93cb5e768c6c3fcd35378bfca9bd20"
+   ],
+   [
+    -1959446335,
+    "enemyAct react eatk dmg turn",
+    "27f0147a663b61e46d4fe63c81baee83895504a0c029305789ce9be7975b17ff"
+   ],
+   [
+    -759716192,
+    "atk dmg round turn",
+    "53ffffc69cc815dc1d3ad8403b251da1bc16f780dc465228a5c58861309cf554"
+   ],
+   [
+    -2023387532,
+    "enemyAct react eatk turn",
+    "ac7492bdc40deb6a88c4d6f5ffcbe89455e1b7587d9f324a8f12c6bdddec7297"
+   ],
+   [
+    -823657389,
+    "atk dmg round turn",
+    "2bbc4b7152765764a787516a6bf54778fc85c2db09b2c9131031d9e057bc62b6"
+   ],
+   [
+    1575802897,
+    "enemyAct react eatk dmg turn",
+    "09bb89d51cfb0c58f551b1e85a2d2bc0034c22c8b3364800c1fdbbca97e4e8f5"
+   ],
+   [
+    -1583375453,
+    "atk dmg die xp gold gold loot victory",
+    "372c17057648f89ef71449bda1beed8008507ddf439c232dba00cd3d75566b0e"
+   ],
+   [
+    -1839140241,
+    "room merchantTalk",
+    "2cd457e410b0bffdb5a4dc4f52ca048658b4d0aadda6495817742e2ab979fd6a"
+   ]
+  ]
+ },
+ {
+  "cls": "bard",
+  "seed": 12272,
+  "room": 58,
+  "gender": "m",
+  "steps": [
+   [
+    1831578085,
+    "",
+    "4f4051e1343dd0a9f4a0c7c1d3b58796e36c11e8ff72f1a8305b1dea8775528c"
+   ],
+   [
+    -759705792,
+    "room bossTaunt combatStart turn",
+    "b9c7b44f689dcd4638be39a60e44d877d490fbeaa76e1a23c163448c8b9eb1cd"
+   ],
+   [
+    1007918824,
+    "enemyAct react eatk dmg save status eatk turn",
+    "a5800c266b6647e665a72fa108644c0e61341d2d5ad9260ae817e42fd4ce5b0f"
+   ],
+   [
+    1511872100,
+    "atk dmg atk dmg turn",
+    "854c17f8bef5c4543ac7ea8939390607ace899ba2898d202d9d2d2be11132bc0"
+   ],
+   [
+    816095233,
+    "enemyAct react eatk dmg eatk turn",
+    "ccc9dc1e0a88b08348f982e8d8ef557a4e13b248319ebb22b7bb11a423f97d34"
+   ],
+   [
+    1383989706,
+    "enemyAct eatk dmg round turn",
+    "a3043e8b8a68234fff0e3bf83a7db283c61e7f7376827f64c5d02ef73f3c3769"
+   ],
+   [
+    1320048509,
+    "enemyAct eatk eatk dmg save turn",
+    "60b18071097b214616361f12220314b94ecbccc009f20b9e1bc9a1e90d3b1739"
+   ],
+   [
+    1824001785,
+    "atk dmg atk dmg turn",
+    "41d335d00708357ba37f8e03aa16fff184c6f89402536fc987d5d6b25486c3c1"
+   ],
+   [
+    1128224918,
+    "enemyAct react eatk dmg eatk turn",
+    "f649908eb2057388be3e89fdffe773b69e742ad2084bf606ef4b1b3d670698eb"
+   ],
+   [
+    1696119391,
+    "enemyAct eatk dmg round turn",
+    "37b7835cd4480be1d3620f1d989089c5f012f6caf63c8e4f62f120a3ac48e3f4"
+   ],
+   [
+    432448051,
+    "enemyAct eatk dmg dead",
+    "7eb1e5afcc2ccbb437a0960c821c1707d839ee4ceb5c35fcfb21c3cd0f2dfc3f"
+   ]
+  ]
+ },
+ {
+  "cls": "bard",
+  "seed": 30992,
+  "room": 148,
+  "gender": "m",
+  "steps": [
+   [
+    1831596805,
+    "",
+    "aa6b615d93fc68b50a7df2c66cada5a986675a78dc33d329b4a57bb565e5291a"
+   ],
+   [
+    1071878741,
+    "room bossTaunt combatStart turn",
+    "072d20a5c34c774a013f2b08515d214c4fa5019d8fa99d00c6bccaf04ef55e12"
+   ],
+   [
+    -191792599,
+    "atk atk turn",
+    "57237605c19dd442b3044dcd71cb1b9b5d83e349c692be1ae7f4964e6352469d"
+   ],
+   [
+    2143726490,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "f99322e543c407caf135c88a0598bd8eb3888503b087ee67b4ddda3c7ccc1713"
+   ],
+   [
+    -447557387,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "e0cbe106f8029d0e2db890222673899ea0da994127a895aa302cf64d42acb5ba"
+   ],
+   [
+    1887961702,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "4b2b04608553fb7d1c02dec0f070cd61ce5c17d518eee643e59790a5f22f6c2c"
+   ],
+   [
+    1000361244,
+    "atk dmg atk dmg turn",
+    "adb11288b8f9ac4bc3c12125a3bca1ac0796b0b9c5f5f4c4c775f97c3b6a24a2"
+   ],
+   [
+    -959086963,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "8705e107ef8531514fc1b64a2131bf06568c746ac31f4d16dc9663bb4e2a825f"
+   ],
+   [
+    808537653,
+    "enemyAct react eatk dmg eatk dmg turn",
+    "08166ca8c116ba10bec23a93aab689b90b6433228e2dd78fb166e380ec0876e2"
+   ],
+   [
+    -1150910554,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "6f60ae1fd9e5523c66456a1715962eaf8e26919b8885f693f8eabe674a21a2d9"
+   ],
+   [
+    1880385402,
+    "atk atk turn",
+    "328b7796a93a95c12cd8688ba5aeeadc6f5cb5d22ac4946a472eb12a25676843"
+   ],
+   [
+    -79062805,
+    "enemyAct fxnote save spellDmg dmg dead",
+    "5368c5261930da3b7a2018e5fa8ba65d803a62bf5d7c7e735489c43f226de577"
+   ]
+  ]
+ },
+ {
+  "cls": "bard",
+  "seed": 72592,
+  "room": 348,
+  "gender": "m",
+  "steps": [
+   [
+    1831638405,
+    "",
+    "f02f4579933e4478cd57f172dbb14b3b63f4155740de882bb69cd62cc9a8f496"
+   ],
+   [
+    -1391481142,
+    "room bossTaunt combatStart turn",
+    "0113326dfa776c08c9d28909ddadef5faf96639a25064d83eaf7bf8ea5e8f6e4"
+   ],
+   [
+    -1583304733,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "1a4d60e789df090ab35b2dad887a5b2679f94f95b8a4d91b52d9af408d7bfc31"
+   ],
+   [
+    1384050026,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "eeb851373346f1c407e3e9385649ab9c93ab0996bc36a3cb8242dfab0124624a"
+   ],
+   [
+    1192226435,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "454a176d083f846e4de22bf3b4fbb07d06944474b805ea0fcf72349db2680c91"
+   ],
+   [
+    552814465,
+    "atk dmg atk dmg round turn",
+    "45da912c74c72be4136f43a43f90719ae2c0de7fc83f3e71cafa73ea74db90db"
+   ],
+   [
+    360990874,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "d837f68e1555dfdab3e2c1f119c4b62060ba2b0005efff7ca9a45fb6556d728e"
+   ],
+   [
+    -902680466,
+    "enemyAct react eatk turn",
+    "94b917da3ca6f8324a7f8e0df8be921cad8d65419f7db9311332b14e2b98d0b4"
+   ],
+   [
+    -1094504057,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "c0e1ff2d7785014d61e3086a4f30c471c16fe059a3765f0e4b8a134c94ad5dce"
+   ],
+   [
+    -2046045712,
+    "atk dmg atk round turn",
+    "fce1133db8b16ede5aa2a31f029e3d04024b6534bfd47bdc2e71dcbe89c9f4c5"
+   ],
+   [
+    2057097993,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "94c76cebe1ab413dc0ca845b994d1dbe3c9ee88e3c62f561f69e764ac2343bfd"
+   ],
+   [
+    1993156796,
+    "enemyAct react eatk eatk dmg turn",
+    "5cae919e45319f8d8497a0847b5f3efa2ae989cafc92f41370918ffce74a1b45"
+   ],
+   [
+    1801333205,
+    "enemyAct fxnote save spellDmg dmg dead",
+    "9434f4909bdbfd9a4fe7189803e526ea3a609bb380dffd856abc3e87f74fe396"
+   ]
+  ]
+ },
+ {
+  "cls": "bard",
+  "seed": 205712,
+  "room": 988,
+  "gender": "m",
+  "steps": [
+   [
+    1831771525,
+    "",
+    "b79b76050d7a7d01895d9fbc1c5996e2cb5f18a404d0d279cc5e50b24a6206d2"
+   ],
+   [
+    -1391348022,
+    "room bossTaunt combatStart turn",
+    "4ed25b255edbbe19dbac4bb945f7cce3ea9f76416f04159dcfc5af82f5be3940"
+   ],
+   [
+    -1583171613,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "600046b732e9fcb55be6dc52031ad4884b4b388d3850a0db5f68cc1c6e49d0df"
+   ],
+   [
+    -1774995204,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "502025141a5c0a04bee4fcc9723f620673453373df4242b7af5af973cf29aaee"
+   ],
+   [
+    -838606149,
+    "atk dmg atk turn",
+    "0c896685e3829ce22ef7933c53b3133bb5e36c5ce3065c0d052dbd3b7ed590ba"
+   ],
+   [
+    297182797,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "1fc243b519a22d25a0f9c6f53d947bfb04f097918b62d483d572526ccd140706"
+   ],
+   [
+    105359206,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "1a2d76ab6735be70611d5c4318e21c443497483f63bba7dfc6c7f7f79696a234"
+   ],
+   [
+    -86464385,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "d322c31141f33f330fc22ea3e278d8280d596a2ce5702bad0ba84e55892a066f"
+   ],
+   [
+    -1244982231,
+    "atk atk dmg turn",
+    "0c6085362bf1e8945c9430da5a8d519db219bc8be3d7ab29bc44eeec45f10a2c"
+   ],
+   [
+    1154478055,
+    "enemyAct react eatk dmg round turn",
+    "e8a5d097a85ba63a648224c477257564fd7494f127029924a8240d284040b45c"
+   ],
+   [
+    962654464,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "b41a61a10e473790f834169f489a2e0c2642ce149b28025603656b73464eced1"
+   ],
+   [
+    770830873,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "2157f930e5fed348d44af9f3812e0bfc6f11b061744e42ae20f45528a7d93aef"
+   ],
+   [
+    -1651358313,
+    "atk dmg atk dmg die xp gold gold turn",
+    "5905290cabb1ae9c233142e808e07f05eeb337265cede9421295d68b2782c13b"
+   ],
+   [
+    -1147405037,
+    "enemyAct react eatk dmg eatk dmg round turn",
+    "a68a73269e1c140879b8d0586b0916fe4c3428c2ffc261d19028deb1c0b7564a"
+   ],
+   [
+    -1147405037,
+    "turn",
+    "26a7c039d118905b39bf86a888d20dfe81f70f45deb148fb880aac8bb2ed7b39"
+   ],
+   [
+    -1339228628,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "f4288252e904a9e3a07ec9aaa408a9281f22602544a905820c0b5ceabbefa99b"
+   ],
+   [
+    -402839573,
+    "atk dmg atk turn",
+    "4c131ac8071be5d1b2452fab115594c2cc400fbaddd5bfb2acd56703ad2de484"
+   ],
+   [
+    732949373,
+    "enemyAct react eatk dmg eatk dmg round turn",
+    "2b66191baf2d9ba42aadfb34082e64eb14f33c4a3b7832a34cb5232c1b3bd784"
+   ]
+  ]
+ },
+ {
+  "cls": "bard",
+  "seed": 73,
+  "room": 0,
+  "gender": "f",
+  "steps": [
+   [
+    1831565886,
+    "",
+    "4159d35e7051352f0799fb972b7a1e7dbb2643ab438b479900b106ed22147fdb"
+   ],
+   [
+    -695776794,
+    "room combatStart turn",
+    "348973e201b550200c0cd8a4f94cf0078e139768415c61f5e712001b6aa71330"
+   ],
+   [
+    503953349,
+    "enemyAct eatk turn",
+    "d3b3edcdd469b427d0cb18d55a2c1b8740b2b0920053ccca3a4786f7c85a8906"
+   ],
+   [
+    -1391553661,
+    "atk dmg die xp gold victory",
+    "61c1a9f35ae5fbc13a14c9e80459292243c69d575ab4503e7eda6b902b7431a2"
+   ],
+   [
+    440012152,
+    "room",
+    "ef23deb9c67b242d4db710a71848e5eb6df4852c498c9735faf3f148f49f09b9"
+   ]
+  ]
+ },
+ {
+  "cls": "bard",
+  "seed": 657,
+  "room": 8,
+  "gender": "f",
+  "steps": [
+   [
+    1831566470,
+    "",
+    "000a732662e35d5f10e67cddfb85248a4cbec9790f96cd7bbb9f468ee588d53b"
+   ],
+   [
+    -695776210,
+    "room bossTaunt combatStart turn",
+    "ec4c0b0c1dbd10d9bfd671fef0f4546a720aa190b5e56f4760faa50913237144"
+   ],
+   [
+    503953933,
+    "atk dmg turn",
+    "8434ffe3fb3bccbe8742710ab2d1a5677b006840e0b7f67e3523ade85c9a51dc"
+   ],
+   [
+    -127881737,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "73c7ce6068cdacf8a17fcefbaacee50109cb23d3b7b3dc511b3a1a1397a48ab0"
+   ],
+   [
+    -759717407,
+    "atk turn",
+    "d072b37bdf5e4266990ffb33746eabf8aa1fcd414532ae1e81f86c67e21682a1"
+   ],
+   [
+    -1391553077,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "6239e950ea7c8e34b685b4ce334043da5d658197e1593101fb3fbf9dcc718cb0"
+   ],
+   [
+    -191822934,
+    "atk dmg turn",
+    "7aac4311c7bf28952a975ddc4fdd814af66f1c1ac6eda80e28f283c5821babf4"
+   ],
+   [
+    -823658604,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "c10ff50fcef07c099255e4f702e0b3a8369fff1d79a6046107157b51eeaf181e"
+   ],
+   [
+    -1455494274,
+    "atk turn",
+    "cccf9bc7b4554c7ebbcff32bf007a4bb1876ca654185dfb164a66abb8051d87c"
+   ],
+   [
+    -2087329944,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "476ca0a0172b812d000c6234f0f7970af4bac5b89fd20d9c03ba126707e6f2a0"
+   ],
+   [
+    -887599801,
+    "atk dmg turn",
+    "b1584e714dccb9919e787ea13d5e7ff5ca8a5281ab018aa1b8aebe989214f992"
+   ],
+   [
+    -1519435471,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "0bba461cc900c88dadf835bdaeba8bcc94c0592f229b6586f0980c201feedaa2"
+   ],
+   [
+    -1583376668,
+    "atk dmg die xp gold gold victory",
+    "fa0406adf18f63196df7f906322aa235a8ad091656859d3c7ba798bd196679c8"
+   ],
+   [
+    120306751,
+    "room merchantTalk",
+    "709e2011ec83208b8b24f52952327f8261777dee5fdf7157a09dddddb876720b"
+   ]
+  ]
+ },
+ {
+  "cls": "bard",
+  "seed": 4307,
+  "room": 58,
+  "gender": "f",
+  "steps": [
+   [
+    1831570120,
+    "",
+    "109dc001e55a672ef9de6f340a39352587a90978ff651f592ce5172a1e9eb8cc"
+   ],
+   [
+    -759713757,
+    "room bossTaunt combatStart turn",
+    "dcd6dca03b3112fa4c90c13f74a921354414c639c414845c13d76352acc30d88"
+   ],
+   [
+    1007910859,
+    "atk dmg atk turn",
+    "813eae92030f3dbd8a784b1828ea7c3475e22614214b01c1cb24021e21c99f20"
+   ],
+   [
+    -255760481,
+    "enemyAct react eatk turn",
+    "ffdcd22c43c8808f95b9b30f72d20eef8354ea23b67b06e0a5cfe1a4e570490c"
+   ],
+   [
+    -1519431821,
+    "enemyAct eatk dmg turn",
+    "6211a256aceac97882641cb2fe943da5aa1860c86ad5a987cdbab088487cc1b3"
+   ],
+   [
+    1511864135,
+    "enemyAct eatk dmg round turn",
+    "4b35d918572156a9ec64315089ab4d347175dee7375156c529c3c870942397e8"
+   ],
+   [
+    2015817411,
+    "atk dmg atk dmg turn",
+    "c4587802ff06fa63718554af3cec25b9ca378756ea90251bc57224c8b743f01c"
+   ],
+   [
+    752146071,
+    "enemyAct react eatk turn",
+    "875fec217fcf7837e3b0f1d6de18ee3bfcb5f5593753ef74e355cc1be05b559c"
+   ],
+   [
+    1951876214,
+    "enemyAct eatk turn",
+    "b82de9b340f964e3f9812c5f273d7e5ef62be2343da16154191edc84948133c7"
+   ],
+   [
+    -1775196609,
+    "enemyAct eatk dmg round turn",
+    "356761914231b026fca6a92df4e52e1dcddb3bad602cb982b1d67be17ef1b4a5"
+   ],
+   [
+    -7571993,
+    "atk atk dmg turn",
+    "726218ad9aff9141b360832784021b6cd64f8e224a6846cf8fced2a9dd2f4526"
+   ],
+   [
+    -1903079003,
+    "enemyAct react eatk dmg turn",
+    "2b6ee267b1046f1460392aac816987e81baa6aa2a31783721de1ac6d9b95a63a"
+   ],
+   [
+    1128216953,
+    "enemyAct eatk dmg turn",
+    "6f5780f873c5a9e4b3a5339d1c4c2f9871f73d6aa5dc3fee5de53097622ef534"
+   ],
+   [
+    -135454387,
+    "enemyAct eatk dmg round turn",
+    "934c4e6616574a2a4759b340bc8c9387914b4e51ccac6f8d41623fe540cde377"
+   ],
+   [
+    1000334559,
+    "atk dmg die xp gold turn",
+    "9f28bb924668b9f188b6858cd8707588dd60d9202b12cc8b0325234ab71c16d7"
+   ],
+   [
+    1000334559,
+    "turn",
+    "9e860fdc1257b50eeda784757e9422613e2aa94198a46ef863ad32ac419d012a"
+   ],
+   [
+    -263336781,
+    "enemyAct react eatk turn",
+    "583640c3b80ead56191b07e50b295675dbad4535e4f3b4988ebdedeaee8f9bb2"
+   ],
+   [
+    -1527008121,
+    "enemyAct eatk dmg round turn",
+    "1b746d8a8d6a2c8672d578afda38058f9de6532aefc1253960d558609b4d7df5"
+   ]
+  ]
+ },
+ {
+  "cls": "bard",
+  "seed": 10877,
+  "room": 148,
+  "gender": "f",
+  "steps": [
+   [
+    1831576690,
+    "",
+    "c20648e7ae30c926d6dba389da499ffc868e52fd5c9adb553747b87921578507"
+   ],
+   [
+    1071858626,
+    "room bossTaunt combatStart turn",
+    "3b662ab4927b8670f87fe346ec5b6e04b9899241838647db5ceea8566bcecf41"
+   ],
+   [
+    -887589581,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "69af4b6b4b4d18816688bf76aa89975fe65053931500a023a8d68e61381e5758"
+   ],
+   [
+    248199365,
+    "enemyAct react eatk dmg save eatk dmg save turn",
+    "39df6268db089538f83b1e4967a5df1d2621bb7b670030b8c3af993923fcabba"
+   ],
+   [
+    -1711248842,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "92d14bfbc3745e5128c89e105ce2888c35d195d3ef1ac6a9773a57520ed42ee1"
+   ],
+   [
+    -639401093,
+    "atk dmg atk round turn",
+    "9ea4d8bb8e012176877b713573ba567abdb58306be7d8f042017e8e7f2889881"
+   ],
+   [
+    1696117996,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "fc55f9b1a003e91049f464b75949302fdde6796b0052811cee9c3907d5711a48"
+   ],
+   [
+    -1463060354,
+    "enemyAct react eatk dmg save eatk dmg save status turn",
+    "94727e0cd5b3c17f209e3cf58b3374c6bca9ef329956607709c9d36ae845039d"
+   ],
+   [
+    872458735,
+    "enemyAct fxnote save spellDmg dmg skip round turn",
+    "a30c5412d33526ae66ee0218971079ffa4e10094d9a5070dfadc240cc81c9053"
+   ],
+   [
+    -1086989472,
+    "enemyAct fxnote save spellDmg dmg dead",
+    "9ac88c10cff4f18bc2a3a4552932dd3bbf3a8b5da4337a25be8e6ef39593f025"
+   ]
+  ]
+ },
+ {
+  "cls": "bard",
+  "seed": 25477,
+  "room": 348,
+  "gender": "f",
+  "steps": [
+   [
+    1831591290,
+    "",
+    "ba82ff14e7d3e86f0381652b4b00bafb4f765eb8641b3e3b21eab168b1f0b7b7"
+   ],
+   [
+    -759692587,
+    "room bossTaunt combatStart turn",
+    "0663676f6a17c392c1e371e9d17538b2d30b05dfab7fe68192f49b910dffb7db"
+   ],
+   [
+    -1391528257,
+    "enemyAct fxnote save status turn",
+    "bf5d727c1829ddad3a9a93f3561cb94743660538ac22c0cf588cb550a341e9a6"
+   ],
+   [
+    -823633784,
+    "enemyAct react eatk dmg skip turn",
+    "66e629db12b51967deebf3e10be4f9e2ef6cd1638aa12e7a42bf8c32f3b25870"
+   ],
+   [
+    2143720975,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "029a1fa98760a0303c45dead53dad33083bd80435bb3f006c1d3c371e4a4266f"
+   ],
+   [
+    1447944108,
+    "enemyAct eatk dmg save status eatk dmg save turn",
+    "7d475742dcbcd405c716c412bf9b2f35c2b15379678cc745fb7914fd5c46694d"
+   ],
+   [
+    184272768,
+    "enemyAct eatk dmg turn",
+    "fab01ed7cb5ea4416a77d395401a7ce1491bfeb379b8ac21329369b5649a6327"
+   ],
+   [
+    -455139202,
+    "atk dmg atk dmg turn",
+    "cf6a596dc2648cd4dbd8c341b26c2238c50bfcce7178990cff670d735f9379db"
+   ],
+   [
+    112755271,
+    "enemyAct react eatk dmg round turn",
+    "d3495c5bafcaa45afb85996154b5bc7fd594cf7a052b3d4f361636d810afa151"
+   ],
+   [
+    -583021596,
+    "enemyAct eatk dmg save status eatk dmg save status turn",
+    "ddb92a3a67f8c69f2f1789332e91c713f86f34fd9ab101cf99f788b6eebeabbe"
+   ],
+   [
+    -1846692936,
+    "enemyAct eatk dmg turn",
+    "811b82b801fe1485757a09da331d7ac645caf2c1e561d79b9eb6159019305330"
+   ],
+   [
+    1184603020,
+    "atk atk turn",
+    "47a75f4e312bc575780924d495ce9aff06810ee357281ba026be78d3225d97a6"
+   ],
+   [
+    -79068320,
+    "enemyAct react eatk round turn",
+    "823675588c90bb0878cae35b57b591df0c2bd18830c55d76c224a17434a8e3dc"
+   ],
+   [
+    -774845187,
+    "enemyAct eatk dmg save eatk dmg save turn",
+    "809b6348a8e99bf59b00eb8d93756777b95fd1636f0537f0b0a3750179d855d9"
+   ],
+   [
+    -2038516527,
+    "enemyAct eatk dmg turn",
+    "cdb6ea722af86a250ea60a5ae42c830862f6bd29ca10f2eb19727a883f90823b"
+   ],
+   [
+    977626829,
+    "atk dmg atk dmg die xp gold gold turn",
+    "81c5f960ba428d35bba77785fe1092c74d642782b5b50d2a8f5027f0065b58ae"
+   ],
+   [
+    977626829,
+    "round turn",
+    "aa4749022dfd858afa2dd93a35e96651e84692a853150bc912949958d902bda0"
+   ],
+   [
+    2113415775,
+    "enemyAct react eatk dmg save eatk dmg save status turn",
+    "fc16fc2c56a9cc675456a018fabd486af88ef4cf49eac32fa9c4731fbebf5c5e"
+   ]
+  ]
+ },
+ {
+  "cls": "bard",
+  "seed": 72197,
+  "room": 988,
+  "gender": "f",
+  "steps": [
+   [
+    1831638010,
+    "",
+    "3eeb6ebe24d108e40fc4253c98ced6849d03e0eb82f483bbb051b589d6a23ebc"
+   ],
+   [
+    1071919946,
+    "room bossTaunt combatStart turn",
+    "09017f4148ee05a1eb3796fd0e1e0209006e70d1a8e648a4636e04f7202d72ec"
+   ],
+   [
+    -86597900,
+    "atk atk dmg turn",
+    "8b07c0e05585a70d091709661c50dbcf5f45c39e48a575d5779652464ee6acc2"
+   ],
+   [
+    1049191046,
+    "enemyAct react eatk dmg eatk dmg turn",
+    "6f8a014b31cf43ad99f847126aa3d8d5f24d1b9191a1139cbd207b77469eb9b2"
+   ],
+   [
+    -278421491,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "acdeeebaa432cdb4d0128d019fed7c5fc51e7e9099403cf0925dc0966da554a2"
+   ],
+   [
+    -470245082,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "25f491a2abee662b48b75a8904b798577845e61739878055defde083a32ff020"
+   ],
+   [
+    -1733916422,
+    "atk atk turn",
+    "db6e877061a715b933a0a6227fc7c868f3711d4fec1b74737ef45d07e268d0a2"
+   ],
+   [
+    -1797857619,
+    "enemyAct react eatk dmg save status turn",
+    "6af6e4989def2d9ff65f3d317b42dacf159af12c155b87fc13280043c522125f"
+   ],
+   [
+    -1861798816,
+    "enemyAct eatk dmg eatk dmg turn",
+    "f0e0f6514443efb107df0597b31311524b892f9d9b42898d56213c5a677d3399"
+   ],
+   [
+    -2053622407,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "3fa9d92f8a15bebefeed214179a7328c6c716e5495de7e2bfa735ccc12d94228"
+   ],
+   [
+    977673549,
+    "atk atk turn",
+    "331deeea91ef9c263c0062f7fa3ec328048a55b69315ea52631df3247e292a26"
+   ],
+   [
+    913732352,
+    "enemyAct react eatk dmg save status turn",
+    "6da94fb402e556101386b0a481f3401b9a786a50b8d1e553b038e5f6fe6d87a6"
+   ],
+   [
+    -349938988,
+    "enemyAct eatk dmg turn",
+    "b0d5001485e342b5a0371f457dc615befd7905be2fa7ab1c1738fc044a3e4f64"
+   ],
+   [
+    -541762579,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "e173cc2aa197687934bef7119804e518ed627c613b78cd972e4bb3848fad3522"
+   ],
+   [
+    -1805433919,
+    "atk atk turn",
+    "e404d0b7c8dc89a762f03e107de68f14a9f3f1078aa0518f4f5d5c00023e0748"
+   ],
+   [
+    -669644973,
+    "enemyAct react eatk dmg eatk dmg turn",
+    "fc183849eb770f5bc61d7b826bd7b2628c80e2b69bfa423472a62f2e3b876c77"
+   ],
+   [
+    1729815313,
+    "enemyAct eatk eatk dmg turn",
+    "255b5b1b3db18865fbf14cad389743a1c0481862c612a10bd9eb72a5d4e1f699"
+   ],
+   [
+    1537991722,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "ab641a39b2a062fafbea974447a6ed02a67f6aa651080cc0992a6d86633e2484"
+   ]
+  ]
+ },
+ {
+  "cls": "sorcerer",
+  "seed": 208,
+  "room": 0,
+  "gender": "m",
+  "steps": [
+   [
+    1831566021,
+    "",
+    "5f21a5c37f11e0c39f851ae8777b168f61969870a4821171de83f02c9461db11"
+   ],
+   [
+    -1959447999,
+    "room combatStart turn",
+    "f72d7dd4bf7c1bdf33bbf569f87feb24d28e52e64281466a16c93bd5ca33442d"
+   ],
+   [
+    1703683627,
+    "atk turn",
+    "b3c924116522d3b1bd731034251f4a2ba131e28ed4dd8ac300ae504470c043a5"
+   ],
+   [
+    -1391553526,
+    "enemyAct eatk turn",
+    "32108605d474d42b3bfc5022027b30722b50bf8e77f4696d15e0198007eb6e36"
+   ],
+   [
+    1639742430,
+    "enemyAct eatk dmg round turn",
+    "2caea9c41905a17b64552e518da37f5ad24ce3be3941c8e72b188e68889a34e4"
+   ],
+   [
+    -255764580,
+    "atk dmg die xp gold turn",
+    "f0a3fc223e529bd1f2e8177cdca50b39775dd43a9596d6cf5f7c95d4ccaced81"
+   ],
+   [
+    -255764580,
+    "turn",
+    "73fe5a809e81f0e6278a2df90126e1081b17b9302b0356034825bef3433887f1"
+   ],
+   [
+    -1519435920,
+    "enemyAct eatk dmg round turn",
+    "1e55a5c198709c86a384fe0338801a14aa653dbeb4bacf27a4e2a9aa38c58b03"
+   ],
+   [
+    -319705777,
+    "atk dmg turn",
+    "94ed392392ff7b56a8858428ba65afc7b698ee9b80a2343a13ed9d3a5950323b"
+   ],
+   [
+    -319705777,
+    "turn",
+    "f5a699063e84088b7bdbba60777609cb2b493c233e668ae00f04666fbe62cf58"
+   ],
+   [
+    -1583377117,
+    "enemyAct eatk dmg round turn",
+    "241f7269d8c79c6ca0a7895ca145d4952d755cddc0ebf0034a97a7c8f578a76a"
+   ],
+   [
+    816083169,
+    "atk dmg die xp gold victory",
+    "0f555ae5290bfc3cd641f8797b86abcb162736614024a578f950734874c654b3"
+   ],
+   [
+    -1647318314,
+    "room",
+    "1db90aede5f2e40b15a99dcf1505da8f67a1e9c4eb305c575acb010dc1b0b3a8"
+   ]
+  ]
+ },
+ {
+  "cls": "sorcerer",
+  "seed": 1872,
+  "room": 8,
+  "gender": "m",
+  "steps": [
+   [
+    1831567685,
+    "",
+    "a978f1ebc5631d838d7010cdc5b7624363247419ab8798e05e5aa76787ff06a1"
+   ],
+   [
+    1767626488,
+    "room bossTaunt combatStart turn",
+    "2467bd120d112cf60b20b4bc4c093543e24ce8ed797539c2212a1b7d27b4979f"
+   ],
+   [
+    503955148,
+    "enemyAct eatk dmg turn",
+    "2bdc48fa401d6f6cb375c445c670841dda7f1d34f0811cdc241fe078de078df5"
+   ],
+   [
+    -127880522,
+    "atk round turn",
+    "4b9bf959c1727ac7f7f7c984060a30c879a3ae6e2813ae360a8235b69c0e950c"
+   ],
+   [
+    -1391551862,
+    "enemyAct eatk dmg turn",
+    "59c3b40da8311eed97645f810f74fc82176a085b70c7b0102054f1f0047b0bce"
+   ],
+   [
+    -191821719,
+    "atk dmg round turn",
+    "d3361c86b1b4ea7f4ab8399af513f84cf3a0a3b8b12b16cbb4441bf1960f7459"
+   ],
+   [
+    -1455493059,
+    "enemyAct eatk dmg turn",
+    "8ff070b4f69ce7c3eb8a25ed7ea0b724b3a3ecf27e9e8dfd97ceca52683543cf"
+   ],
+   [
+    -255762916,
+    "atk dmg round turn",
+    "fcbea83af131027f0e96a8591e3ae81c23ab42c0d078129e79f0631170bf54d5"
+   ],
+   [
+    -1519434256,
+    "enemyAct eatk dmg turn",
+    "bb2dfce712fc3ce48952d67f1151e644eea6e47c06919999aafc3d13d22b24ad"
+   ],
+   [
+    -319704113,
+    "atk dmg round turn",
+    "83b3b48e8e2cd68eb970779edeb5bc74087df9f6436b0e02b5b57494cd2172c3"
+   ],
+   [
+    248190360,
+    "enemyAct eatk dmg turn",
+    "ac84885d4e86bb778fd5c3a9208c6649e9c1cbec8550a6920cdd564a207b0565"
+   ],
+   [
+    -383645310,
+    "atk round turn",
+    "ddd81a01d390d281fdf601966b5861a7dd10adc8972d5699253a4da5299c4738"
+   ],
+   [
+    184249163,
+    "enemyAct eatk dmg dead",
+    "55857f016f851beec2c3197c83d29d57ae407198c089c3cc016ba15e95978863"
+   ]
+  ]
+ },
+ {
+  "cls": "sorcerer",
+  "seed": 12272,
+  "room": 58,
+  "gender": "m",
+  "steps": [
+   [
+    1831578085,
+    "",
+    "e7fff59f423c0db7b4caf2749b80499e99bd95ee4a52110b506b7abac0075e9e"
+   ],
+   [
+    -759705792,
+    "room bossTaunt combatStart turn",
+    "8f1ae093a7d2b46f10ef189ad073cc60b3cee0136839411212613f8e6713cef8"
+   ],
+   [
+    -1455482659,
+    "enemyAct eatk dmg save eatk dmg save turn",
+    "959073c9f46b4a8cff644315578604e9c1e426104c15310e399a819f5df65f3f"
+   ],
+   [
+    943977627,
+    "atk dmg turn",
+    "a0637e751283c3f5949f28e5ca33032d936bab82f1d6efb274709bc99630966b"
+   ],
+   [
+    -383634910,
+    "enemyAct eatk dmg eatk dmg turn",
+    "e10eed16ce4f030700fa51b2a4c00f7a734624194b1583b104aa74cdcc88b7b4"
+   ],
+   [
+    816095233,
+    "enemyAct eatk round turn",
+    "fc999b0c1615550dd7d975d14d60bb6a013c0b3f3d5d4352d9b9811a12458e22"
+   ],
+   [
+    752154036,
+    "enemyAct eatk dmg save eatk turn",
+    "59b40a2d4a7a4b8eb01bfc2ead2c92a11f5fdd1fcce338851c8e4c33604bd757"
+   ],
+   [
+    120318366,
+    "atk turn",
+    "06aa441d51f0ead7c4380ada324355869aba4f116ba7e966ab5a37dbcfe72756"
+   ],
+   [
+    -1775188644,
+    "enemyAct eatk dmg dead",
+    "fbe4ac0f09fbb0a024f89b968bd7125e555d670cfc9a7e80f2a7e1f9a90f4af1"
+   ]
+  ]
+ },
+ {
+  "cls": "sorcerer",
+  "seed": 30992,
+  "room": 148,
+  "gender": "m",
+  "steps": [
+   [
+    1831596805,
+    "",
+    "0588f4e5f2fc192540ff219bd08f5cb79c3a48adb9fe5aa780b8f549c1aa5e39"
+   ],
+   [
+    1071878741,
+    "room bossTaunt combatStart turn",
+    "ba882917fa771c5ef5b2122235171de2ddde4b7f3b72954f06615ec53ed34552"
+   ],
+   [
+    440043071,
+    "atk turn",
+    "78850d4cad580e798992586329dd8643746b4f2a3c44d86cc14a22f76a11e887"
+   ],
+   [
+    -1519405136,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "38d699bbf80350f9a9d6fdd8af73719d17a3031e63d2a88bc118434b78c45260"
+   ],
+   [
+    184278283,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "c49d785c56eba49df8d5b264fdd05225737f62f7acb54f1e99b3a4cdb8aa5d15"
+   ],
+   [
+    -1775169924,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "8968b7e19ffc436dc9ac3d0349fc392dca7f164c54b295a01c0ad3558e847259"
+   ],
+   [
+    -71486505,
+    "atk dmg turn",
+    "4aa59e2f7af7ec4a550de1c4064d5b5f3b57cea3c3a910da354abe32af389a8a"
+   ],
+   [
+    -2030934712,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "8ab5cb4b8430b9a6fd451cc4aedee6246d5f81182f759f01623f2843ca5e68ed"
+   ],
+   [
+    -2094875909,
+    "enemyAct eatk dmg eatk dmg turn",
+    "0c9e4d4d27c5dbc40e9a49c62df44ecf91bf52b616b71f5cb35f156b87b2b1c2"
+   ],
+   [
+    240643180,
+    "enemyAct fxnote save spellDmg dmg dead",
+    "4d3c17f1753e18d7e5b2f2e7624b1931ebed8c5dea22f3d880e4a118b4a67de3"
+   ]
+  ]
+ },
+ {
+  "cls": "sorcerer",
+  "seed": 72592,
+  "room": 348,
+  "gender": "m",
+  "steps": [
+   [
+    1831638405,
+    "",
+    "9a3743f4d93487135c2a05156103b6866127be80b757fa909d6b716d1d9b2d7f"
+   ],
+   [
+    -1391481142,
+    "room bossTaunt combatStart turn",
+    "10fcc8ce19a7da9a8f80016b2a8cbe8eb7825a42368c6c23d66b74b7bc385bc9"
+   ],
+   [
+    -1583304733,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "b06e4c883c0e9f4fec296c90779c88bc58afaccd9dab55723e2ba6aa392ab67d"
+   ],
+   [
+    1384050026,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "9a094ba20f4112b782648596109aefaf64406b06bb894a50410ffcd240df790c"
+   ],
+   [
+    1192226435,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "3ea8abbdee4b540c38f3d60dc8218a2d12057e6b8261635a140808adfe7cab87"
+   ],
+   [
+    560390765,
+    "atk round turn",
+    "99e7061f3c5a27161d01877ef13313d7cc7ff3f59e9f0f8bed3cb609bb5b80ea"
+   ],
+   [
+    368567174,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "ddd2130115d8e2dd6d2dd415110b7b5205a758cf8087bf787c234a594e85e439"
+   ],
+   [
+    304625977,
+    "enemyAct eatk dmg eatk dmg turn",
+    "2aa1f2bb02e3717c2d0f8b71034cb10bc44f5eeba474b0b668eb071268b0fab3"
+   ],
+   [
+    112802386,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "374a60cf5c34753338aabad60b9f8224aee766f0b4b7441e64e0f0e747328b12"
+   ],
+   [
+    -206903599,
+    "atk dmg round turn",
+    "a1fd76e1b9c9a4c573a67117c1b2d8c74ef331c0ef8c73cb2ac408642f03aed0"
+   ],
+   [
+    -398727190,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "416b5fed68a19bef93816bfcf37b124d9b33144c61d2804fd889fb87560377e2"
+   ],
+   [
+    -462668387,
+    "enemyAct eatk dmg eatk dmg turn",
+    "313b623f536512af26d0db16b8b07f640938bd5dc581ee1650be1276a0082cb9"
+   ],
+   [
+    -654491978,
+    "enemyAct fxnote save spellDmg dmg dead",
+    "86cf7283add9f69b2c98de455acfe6afefdf1b0e1dd78c12433953826045f940"
+   ]
+  ]
+ },
+ {
+  "cls": "sorcerer",
+  "seed": 205712,
+  "room": 988,
+  "gender": "m",
+  "steps": [
+   [
+    1831771525,
+    "",
+    "fdfe5c3271dc56f98d1062aa276630bf7de27582a74c90ea56ca097cc7e00d77"
+   ],
+   [
+    -1391348022,
+    "room bossTaunt combatStart turn",
+    "a898a53d6eb541114b38da41b1031baf3b97cea361fe4acf060bd83b553381e0"
+   ],
+   [
+    -1583171613,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "3c4333a0be18782740dd1cb5b79f1c5a6f4115429a9bade1554dce938a994d0f"
+   ],
+   [
+    -1774995204,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "a2b4cb8bf995d5ec0691c9ad28dd0661654eae382f31aa5a34bddbc3fadc10b6"
+   ],
+   [
+    -206770479,
+    "atk dmg turn",
+    "cac087eadffc4435304e0399959451430bcac9db394af270aa862aa3c5b0e5ef"
+   ],
+   [
+    929018467,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "2b201428c139a1e1e8a9ce6fd5d3926181baf7f543e4b5ccf972f6904b45532c"
+   ],
+   [
+    737194876,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "91995fedfded5f7a3058cdede01f77eaeefb5b0506178ed09cec978547879546"
+   ],
+   [
+    545371285,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "88dbd3bbb3da4a5ccd019fae54c7242beed2b548f60a916b1331d027e54c9257"
+   ],
+   [
+    -86464385,
+    "atk turn",
+    "36927f1668afa461595d225c16314f20e151eae265163671fe3e08512c976bf3"
+   ],
+   [
+    481430088,
+    "enemyAct eatk dmg round turn",
+    "63ad83bb6e31e428014025012cdd271d9704c2d55562db215dae0e2b3c7b12e5"
+   ],
+   [
+    289606497,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "8335493dbcc3240afb03acf1be91d87b08dc66e39026b9ee0809a2d5da8feda5"
+   ],
+   [
+    97782906,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "71bc2ed0182ee5a4f3fd6fc2656180e71ae3bc9fe5eae73a1685a3622fb6171e"
+   ],
+   [
+    -534052764,
+    "atk turn",
+    "18cd7337293fced04bc0ce8bd5c27953162530a31d64d45e3a8b8b11b0cfb961"
+   ],
+   [
+    -1229829631,
+    "enemyAct eatk dmg eatk dmg round turn",
+    "de420aa2bedbac6b0d04519d265af4949f61d7f3e7d93361400cf60be3d49d03"
+   ],
+   [
+    -1421653222,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "b945f3f693f4bb8b6b33a7eeec1e23911a82edd7313ae93161aeca565a6575c3"
+   ],
+   [
+    -1613476813,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "698d0ce738c7003908903e0dea9c2b7a33231afc2a07e6d3425dde1fccd36473"
+   ],
+   [
+    2049654813,
+    "atk turn",
+    "5bfc553ebc629f34d0cb80e747ab5d4823071ee55e5c960239a0b890adf11b89"
+   ],
+   [
+    1353877946,
+    "enemyAct eatk dmg eatk dmg round turn",
+    "7c7779abe53da013911ae5994ee2eee18931866a0530d842df3cf04b40ae5a7f"
+   ]
+  ]
+ },
+ {
+  "cls": "sorcerer",
+  "seed": 73,
+  "room": 0,
+  "gender": "f",
+  "steps": [
+   [
+    1831565886,
+    "",
+    "f13f2a59684d102f28e38559e30b77a5f13cc3f45f0429ad6985f089b4243369"
+   ],
+   [
+    -695776794,
+    "room combatStart turn",
+    "48aee907576165af7a3b60818dd53144b67e043a8ce49b6498932b8cd5f6ef8a"
+   ],
+   [
+    503953349,
+    "enemyAct eatk turn",
+    "7af76f1ae6890d3f5a7eeeb680727252b08ef21eb91f508d16f1340ff793bbeb"
+   ],
+   [
+    -1391553661,
+    "atk dmg die xp gold victory",
+    "b4c99f811455cf415feec2279b75fa27cb90ba1e7a72e1b5ea5eee12a58e4be1"
+   ],
+   [
+    440012152,
+    "room",
+    "706129cd905b491e0977f6c13bf08eee1c3239e8331c5a8971189369cc9acfe8"
+   ]
+  ]
+ },
+ {
+  "cls": "sorcerer",
+  "seed": 657,
+  "room": 8,
+  "gender": "f",
+  "steps": [
+   [
+    1831566470,
+    "",
+    "d593fcf25c31952c0b86819eead3b617a631cd950a7e5912339147ab6dd30bc6"
+   ],
+   [
+    -695776210,
+    "room bossTaunt combatStart turn",
+    "0005c1d6ea67ed5ef638e67d11f1a821e41914eb5c114d7699ce872137bf9fba"
+   ],
+   [
+    503953933,
+    "atk dmg turn",
+    "1a0c30f50e5923725eb6edd8d2202866c716de2be1ddc451e5d5c23317a49dcb"
+   ],
+   [
+    -127881737,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "bce3f5756474b686f3d00b14ee0360ac8a7e830486f2fc8218170b2fa077432a"
+   ],
+   [
+    -759717407,
+    "atk turn",
+    "43e436f01150c18418287aed4bb74101aebd61bf227343a367e68648294d24d4"
+   ],
+   [
+    -1391553077,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "e919f06e16420f12d85bce1c2cc747aaf22da99c84e4b71dd6efb9984678e674"
+   ],
+   [
+    -191822934,
+    "atk dmg turn",
+    "7e14d75430994d4820e8a2d8be6dabfc0ead6a70227e50b06a4a5470a33fa972"
+   ],
+   [
+    -823658604,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "5df282eab6681146c01835ae328c2e823b830bbd6caf1294c738da5f0589015a"
+   ],
+   [
+    -1455494274,
+    "atk turn",
+    "17acd855e9768b31fb7fd0d436b1e73d2b5577f116d0d71013a90cfade6aa400"
+   ],
+   [
+    -2087329944,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "5a33c32b2317a17cdd1e76ea6c62ad79ab5d5ad97acaa4495d307df4cdad0dc2"
+   ],
+   [
+    -887599801,
+    "atk dmg turn",
+    "50873edba7a8ba43dedc60fae4ca78dd501724eee9f527676224f02cf66741dd"
+   ],
+   [
+    -1519435471,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "7661b5b581a6bce5a06abc0c1f8a39ec1ced1be0b9ff4c42000da2442e624a0b"
+   ],
+   [
+    -319705328,
+    "atk dmg turn",
+    "008455a492861ce923692b956fb65c8f0b7f14bbb00a31cce6b4f28f51252d8b"
+   ],
+   [
+    -951540998,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "302ad331730bb323ed1c68b906867e5fdab4692df2c97608e4de02f180acea04"
+   ],
+   [
+    184247948,
+    "atk dmg die xp gold gold loot victory",
+    "2aafc82b2321189a6426102ab0e67490bcb95e952582f964156d29b0df4003bb"
+   ],
+   [
+    1887931367,
+    "room merchantTalk",
+    "c08e4912a9aef4db70d2b5550f293a3950d705b5f17f1e225f892706a59bd3f2"
+   ]
+  ]
+ },
+ {
+  "cls": "sorcerer",
+  "seed": 4307,
+  "room": 58,
+  "gender": "f",
+  "steps": [
+   [
+    1831570120,
+    "",
+    "f66a2b11e55dc3e9c7b526a75e3ca77cd01fa42ffd3172442c05f2517daadf08"
+   ],
+   [
+    -759713757,
+    "room bossTaunt combatStart turn",
+    "c61d3ba3d933d8b6bf21c0f895f106b68dcc7f16d71356c5b950c51f0997d8cd"
+   ],
+   [
+    1639746529,
+    "atk dmg turn",
+    "9b24f64ed3dac2750d309b312cb48ddda32ab194673d1fb121ffe5341b886046"
+   ],
+   [
+    -2087326294,
+    "enemyAct eatk dmg turn",
+    "fceaca10e7c5d2578fcd937ce01aba51173eabb82c728e8a2677b7e4014c519d"
+   ],
+   [
+    943969662,
+    "enemyAct eatk dmg turn",
+    "ed4cb16302d2ca0aa14d3bbe2cb5715149af5cf4f8a90c6de2f0e6459b965b7f"
+   ],
+   [
+    -319701678,
+    "enemyAct eatk dmg round turn",
+    "6114bcf64eba8d57ce488068a0b3bdec5cf9480da433c067530a46ed7bc8dbf3"
+   ],
+   [
+    -951537348,
+    "atk turn",
+    "c8ccc916bdffd84fa1c4cf975037605d71c3f3ba7e16efe8021014620bdd4272"
+   ],
+   [
+    248192795,
+    "enemyAct eatk turn",
+    "9cb63d2bf9dea1757607d61b6b99b44873156564ccb02dd01f1bb191cec84183"
+   ],
+   [
+    -1015478545,
+    "enemyAct eatk dmg turn",
+    "b4f8865a298413ee27136aada6393b4e8dd11aabfcfe969554d0fbd3c414cafb"
+   ],
+   [
+    2015817411,
+    "enemyAct eatk dmg round turn",
+    "5fb6bf72fee0effc34a917b6844e3ab4704f60f9bd6c3ae7248c0acf9624abc9"
+   ],
+   [
+    1383981741,
+    "atk turn",
+    "2bc6b32f3ca36e112e7c7c866dce6f7031d97bcd468d31a60b523030304e82b6"
+   ],
+   [
+    -1711255412,
+    "enemyAct eatk turn",
+    "0bd3ec307e024e1b1090e3799de1f373d0f3f98c17f6e4c3478216546dfedff9"
+   ],
+   [
+    1320040544,
+    "enemyAct eatk dmg turn",
+    "b73ff181796b63d96f9b55a4efa975551a91851e3d87dfa8018abe206cc9a19f"
+   ],
+   [
+    56369204,
+    "enemyAct eatk dmg round turn",
+    "955f735212ee51b930883e8cc23cdacc46043dfab25bb0f977744b47667f401b"
+   ],
+   [
+    -1839137806,
+    "atk dmg turn",
+    "49e753016a5628dc033dd697b23568fe8b2ef1d025842170320680913aa30205"
+   ],
+   [
+    -1271243333,
+    "enemyAct eatk dmg dead",
+    "cb3300877d71ae2427836312238ffd4c62ea4d8a0f29cb97a6acb1643d127f3e"
+   ]
+  ]
+ },
+ {
+  "cls": "sorcerer",
+  "seed": 10877,
+  "room": 148,
+  "gender": "f",
+  "steps": [
+   [
+    1831576690,
+    "",
+    "91d2ed9fab6c7c8d1c8aff6c602854fce07398aa97e6840fe7b2fc22e954bad1"
+   ],
+   [
+    1071858626,
+    "room bossTaunt combatStart turn",
+    "a3ddd9f239f27b06a894c53bfe0e8aa8b93127951e65ed5c533b8d396508768e"
+   ],
+   [
+    -887589581,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "f8c3c375b5f672635b84b82bcc532899bbba1bf0a5c4132addc9961b9baadd20"
+   ],
+   [
+    -1583366448,
+    "enemyAct eatk dmg save eatk dmg save turn",
+    "aed4141aec40d8bc63646efbb1b3aea7da50935c852603819d150b752062426d"
+   ],
+   [
+    752152641,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "32a09a9bf29736bfa105121f96ebb58b2a19d943463b271aae80be11f8c78806"
+   ],
+   [
+    -1839131236,
+    "atk dmg round turn",
+    "78bde240dbd6acc6d5c122982e18ab7756f93450d09467bfdb88389dee50f1d4"
+   ],
+   [
+    496387853,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "c9aede8f6cd663dffb1cf1ad36c9a0cfab35c5d4690915c4226c9997dd03a9a1"
+   ],
+   [
+    -199389014,
+    "enemyAct eatk dmg save eatk dmg save turn",
+    "28e9464dc93c2c15acc6ee4d5460021e7f5fd0aa7980ed52f63d66a9abc99716"
+   ],
+   [
+    2136130075,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "7c0c745c4f52fe3c50c2b47fb1d2d1e213d31f2891d8a39076c50ba768ffa347"
+   ],
+   [
+    1504294405,
+    "atk round turn",
+    "cbb3286d70ab7e2e086b1a7d00f252b8c12c688879cdc642f4e18fdc1bd83d79"
+   ],
+   [
+    -455153802,
+    "enemyAct fxnote save spellDmg dmg dead",
+    "0287246124f27cdb8d7fb6a8f9b5469c5557af9e201fef5b875b2075b1857e10"
+   ]
+  ]
+ },
+ {
+  "cls": "sorcerer",
+  "seed": 25477,
+  "room": 348,
+  "gender": "f",
+  "steps": [
+   [
+    1831591290,
+    "",
+    "3e73d7e6dddb3e8d199458dd49a9942c03644e62418fdb33852ec13f07b9241a"
+   ],
+   [
+    -759692587,
+    "room bossTaunt combatStart turn",
+    "345c50f3f4bed578ab7ad4996af5d043db42e9a27e6336909f4743723d2a2d10"
+   ],
+   [
+    -1391528257,
+    "enemyAct fxnote save turn",
+    "a2d69da44c203470d49beb3849b26e99daad63fef6c1fea4f6bc146d2516dbd1"
+   ],
+   [
+    1639767699,
+    "enemyAct eatk dmg turn",
+    "9c120d6db493cf37c1a911a21de4a69e7d37d968c72def7658ad5680875cd5b5"
+   ],
+   [
+    1320061714,
+    "atk dmg turn",
+    "be65cbca168d8096c685b8e0cc95fdbbcc0bd6a4194e07e06d42dbaa77683cd5"
+   ],
+   [
+    -7550823,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "80b8fcba311373a0d36081069afff97b1784668fc13fbd3ae995f4520d7899a5"
+   ],
+   [
+    -71492020,
+    "enemyAct eatk eatk dmg save turn",
+    "7fbbfb22f3d485efe58b7e0a6f1794cfde5af0c6a349ba9d555f3d3a4620178d"
+   ],
+   [
+    -1335163360,
+    "enemyAct eatk dmg turn",
+    "9287f6131c828aca35b4b2b78bfdcc5367a5f763fe37fc79512a42e2ac913aa7"
+   ],
+   [
+    -1966999030,
+    "atk turn",
+    "3f796600ff976eb88fcdd77f4ef1d5b9e4deef754083cd86f9064b9fb9d51e8e"
+   ],
+   [
+    -2030940227,
+    "enemyAct eatk dmg eatk dmg round turn",
+    "365e16baffbdd719c05e041497bcba9cea9732069954ee0522f518a288fdb0cb"
+   ],
+   [
+    1568250202,
+    "enemyAct eatk dmg save eatk dmg save turn",
+    "5510987235c5b46f167eafd7bd3e82533d749b368093278cb285eaed4273aaa3"
+   ],
+   [
+    -1526986951,
+    "enemyAct eatk turn",
+    "ecf1f5e644e48db6b28d1fbdf2c4006e83084e047800e8ab816eca1068a2cb96"
+   ],
+   [
+    -1846692936,
+    "atk dmg turn",
+    "67a735d67a91032e7901924bec0e41f2edb8942667ff69b9f2bcdf3904a1c031"
+   ],
+   [
+    1184603020,
+    "enemyAct eatk dmg round turn",
+    "5349bd4ddf37ec074eb0632624acf0c31296d180c00b54fe1aa6459d2ab4360a"
+   ],
+   [
+    488826153,
+    "enemyAct eatk dmg save eatk dmg save turn",
+    "134d3f2719a7f142af173b987ab68ff29ac9b2194aaa671255be853851c99deb"
+   ],
+   [
+    -774845187,
+    "enemyAct eatk dmg turn",
+    "14b787edf42d311165e2f4eeae553514e1a6c08611993a27ff69ae6da2999370"
+   ],
+   [
+    -1406680857,
+    "atk turn",
+    "ad9545201dae2a90ae7482d19cfd31bd3d2ecccaeaf68b25a1e60a11057f6326"
+   ],
+   [
+    -206950714,
+    "enemyAct eatk round turn",
+    "9502519c7624292aeb99089e484256930282c9aad2c19bf1d90909dc7e17236d"
+   ]
+  ]
+ },
+ {
+  "cls": "sorcerer",
+  "seed": 72197,
+  "room": 988,
+  "gender": "f",
+  "steps": [
+   [
+    1831638010,
+    "",
+    "563bd657ece8bd932679a9fd660f027570e6d8fbd9296b0fbdebc7c9dee36483"
+   ],
+   [
+    1071919946,
+    "room bossTaunt combatStart turn",
+    "3fc619926605db07c6f37e050ff2cdb510c710f1ec14ca6f0b1d89181fe574d3"
+   ],
+   [
+    440084276,
+    "atk turn",
+    "16eb099c49a2d017d6f90100117734958f22f246e36206b90bf7096b80d828a0"
+   ],
+   [
+    -255692591,
+    "enemyAct eatk dmg eatk dmg turn",
+    "f18c5f35fbebcc92b4575c10876a51e321c1e45133c1dad5ad678c085ab307d0"
+   ],
+   [
+    -1583305128,
+    "enemyAct fxnote save spellDmg dmg turn",
+    "8b31330f6266ebfecd71f68347db00916d123ddbfeead1dd8a3196c54bc256b2"
+   ],
+   [
+    -1775128719,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "521e331de9aec76ecb44d53eef4363a96765ba564db9589efbd40a7d1da902fb"
+   ],
+   [
+    1888002907,
+    "atk turn",
+    "1a5a8a8264e4235f25d37e0ab0ba8144575e94d720a9f7546540323127b892f8"
+   ],
+   [
+    -7504103,
+    "enemyAct eatk dmg save turn",
+    "aafcef8adaa7e1d71406d15d44c6085cf70bf7d8f8132acf65898bc1557e47a1"
+   ],
+   [
+    -71445300,
+    "enemyAct eatk dmg eatk dmg turn",
+    "d54b4eeff46eea838a29c92db27963e790e3d47103551520b36c3f2a7ccab91e"
+   ],
+   [
+    -263268891,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "7fefff5299caa868d26b230f07cb33687078252736581772091c85fc012b1135"
+   ],
+   [
+    -895104561,
+    "atk turn",
+    "27f7a66926e40559515c1b78983407290f55d3eb5e9de22b7b1982c061524024"
+   ],
+   [
+    1504355725,
+    "enemyAct eatk dmg save turn",
+    "8d418e238326e12209a4ed198fdd1187967413bad831fd20147e88d9dddcfb5c"
+   ],
+   [
+    240684385,
+    "enemyAct eatk dmg turn",
+    "72b64e54f3aa21610ff6b00a44fe405200fc0173780fd7ea184a638170988372"
+   ],
+   [
+    48860794,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "92a3c880c930b0047b2cfa6867695f829a5fca0da6c3ceffe615c23d85e7374e"
+   ],
+   [
+    -582974876,
+    "atk turn",
+    "b68f7428bad4e0bb2a361a18e70a50ad26005c25c1e973230184b178ef4b1958"
+   ],
+   [
+    -1278751743,
+    "enemyAct eatk dmg eatk dmg turn",
+    "707902bff6d532c252904c0fe785eeb1f8ce957f356dc4b4aab92a5e647adc0a"
+   ],
+   [
+    -1342692940,
+    "enemyAct eatk dmg eatk dmg turn",
+    "81e9e9a1b29a7e4cd29ad7408266afaa1aa92fd972d52af70fe88976d0b5ff58"
+   ],
+   [
+    -1534516531,
+    "enemyAct fxnote save spellDmg dmg round turn",
+    "b0df289c8b643b8dde0f519bbcfea43da983a091760a935b302e46c0b75a0d58"
+   ]
+  ]
+ }
+]

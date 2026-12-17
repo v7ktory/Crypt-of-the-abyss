@@ -1,0 +1,16 @@
+import { createRoot } from 'react-dom/client'
+import { patch, vault } from './app/session'
+import { master } from './audio/mixer'
+import './styles/style.css'
+import './styles/anim.css'
+import './styles/heroes.css'
+import './styles/tavern.css'
+import './styles/web.css'
+async function bootstrap() {
+  await vault.open()
+  patch({ settings: vault.data.settings, slots: vault.data.slots })
+  master(vault.data.settings.master)
+  const { App } = await import('./app/App')
+  createRoot(document.getElementById('root')!).render(<App />)
+}
+void bootstrap()
