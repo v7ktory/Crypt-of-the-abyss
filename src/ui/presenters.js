@@ -1,3 +1,4 @@
+import { playRest } from '../renderer/rest'
 import { revealChest } from '../renderer/treasure'
 import {prepareHero} from './Creation'
 import {showInventory} from './Inventory'
@@ -1072,6 +1073,17 @@ export function bindGame(){
     // боя и фанфары — только при слышимом темпе
     Music.event(ev, speed !== 0);
     switch (ev.t) {
+      case 'spring': {
+        const source = $('#sc-prop .prop-sp:has(.spring)');
+        if (source) await playRest($('#scene'), { kind: 'spring', source }, speed);
+        break;
+      }
+      case 'camp': {
+        const host = $('#scr-tavern:not(.hidden)') || $('#scene');
+        const hero = Sprites.svg(heroSpriteKey(), 'camp-model', heroGear());
+        await playRest(host, { kind: 'camp', hero, skipLabel: copy('Пропустить', 'Skip') }, speed);
+        break;
+      }
       case 'treasure':
         await revealChest(ev.anchor, ev.item, ev.title, speed);
         break;
@@ -1515,7 +1527,7 @@ export function bindGame(){
         break;
       case 'longrest':
         floatAt('hero', '✦ полное восстановление ✦', 'heal');
-        animClass('hero', 'pulse', 900);
+        if (speed) animClass('hero', 'pulse', 900);
         await sleep(880);
         break;
       // ── таверна / три двери / секция / победа (v=20261213a) ──
@@ -1701,7 +1713,10 @@ export function bindGame(){
     openTreasure('openVaultChest', wrapper);
   }
   function doFountain() {
-    act(() => issue('useFountain'), () => { renderProp(); renderCtx(); });
+    act(() => {
+      const events = issue('useFountain');
+      return events.some(e => e.t === 'longrest') ? [{ t: 'spring' }, ...events] : events;
+    }, () => { renderProp(); renderCtx(); });
   }
   function doEnterSection() {
     act(() => issue('enterSection'));
@@ -2001,7 +2016,11 @@ export function bindGame(){
     body.innerHTML = html;
     $('#rest-go').onclick = () => {
       closeModal('modal-rest');
-      act(() => issue('shortRest'));
+      act(() => {
+        // Successful rests can have no engine events or a bonus gift.
+        const events = issue('shortRest');
+        return events.some(e => e.t === 'err') ? events : [{ t: 'camp' }, ...events];
+      });
     };
   }
 

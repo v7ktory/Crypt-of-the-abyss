@@ -228,6 +228,23 @@ export const Sound = (() => {
   }
 
   return {
+    spring(speed) {
+      noise(1.3/speed, .34, 'bandpass', 750, 3500, .8);
+      [420, 590, 790, 930].forEach((hz,i) => tone('sine', hz, hz*1.6, .18/speed, .18, i*.12/speed));
+    },
+    waterChime(speed) {
+      noise(.8/speed, .26, 'highpass', 1400, 6200, .8);
+      [784, 1175, 1568].forEach((hz,i) => tone('sine', hz, hz, .76/speed, .16, i*.07/speed));
+    },
+    canvasRustle(speed) {
+      noise(.6/speed, .31, 'lowpass', 1500, 250, 1);
+      tone('triangle', 182, 63, .18/speed, .34, .42/speed);
+    },
+    kindle(speed) {
+      noise(1.12/speed, .62, 'lowpass', 1250, 230, .7);
+      [.02, .13, .32, .36, .51, .74].forEach((time,i) =>
+        noise(.055/speed, .28, 'bandpass', 4000-i*430, 580, .8, time/speed));
+    },
     chestUnlock(speed) {
       tone('triangle', 165, 490, .55/speed, .22);
       noise(.09, .3, 'bandpass', 2400, 750, 3, .4/speed);

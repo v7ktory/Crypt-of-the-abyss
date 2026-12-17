@@ -1,3 +1,4 @@
+import { springDefs, springArt } from './restArt'
 import {chestArt,chestDefs} from './treasureArt'
 import {TavernArt} from './tavern'
 import {TownArt} from './townsfolk'
@@ -28,17 +29,7 @@ export const Sprites = (function () {
   // ═══ РЕКВИЗИТ ═══
   const props = {
     chest: () => sh(36) + chestArt(),
-    fountain: () => sh(34) +
-      // каменная чаша
-      body2('M26,96 L74,96 L70,124 Q68,130 50,130 Q32,130 30,124 Z', '#2a2418') +
-      `<ellipse cx="50" cy="96" rx="24" ry="7" fill="#1a1610"/>` +
-      `<ellipse cx="50" cy="95" rx="20" ry="5.4" fill="#1a3a44" filter="url(#ddGlow)"/>` +
-      `<ellipse cx="50" cy="94" rx="13" ry="3.2" fill="#3a7a88" opacity="0.8"/>` +
-      // центральная колонна и струя
-      body2('M46,96 L46,72 L54,72 L54,96 Z', '#2a2418') +
-      `<path d="M50,72 Q44,60 50,50 Q56,60 50,72 Z" fill="#5aaabb" opacity="0.85" filter="url(#ddGlow)"/>` +
-      `<circle cx="42" cy="60" r="1.6" fill="#8ad0e0" class="dd-ember"/><circle cx="58" cy="56" r="1.4" fill="#8ad0e0" class="dd-ember2"/><circle cx="50" cy="44" r="1.6" fill="#aae0f0" class="dd-ember"/>` +
-      rim('M74,96 L70,124', 0.4),
+    fountain: () => sh(42) + springArt,
 
     torch: () =>
       `<rect x="46" y="70" width="8" height="46" rx="3" fill="#241a0e"/>` +
@@ -218,6 +209,7 @@ export const Sprites = (function () {
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   ${Materials.defs}
   ${chestDefs}
+  ${springDefs}
   ${TownArt.defs}
   ${HeroArt.defs}
   ${EnemyArt.defs}
