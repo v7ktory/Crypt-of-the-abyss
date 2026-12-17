@@ -80,18 +80,20 @@ ${repeat(33, (i) => `<path class="mote" fill="${i % 2 ? '#92faff' : 'white'}" d=
 </g>
 <g transform="translate(240 82)"><circle class="blessing" r="92" fill="url(#spring-glow)"/></g>`
 
-function trees(count: number, base: number, color: string) {
-  return `<g fill="${color}">${repeat(count, (i) => {
-    const h = 35 + ((i * 29 + base) % 71),
-      x = i * 31 - 270
-    return `<path transform="translate(${x} ${base}) scale(${h / 95})" d="M0 -100 13 -64 8 -67 21 -40 12 -43 30 -9 5 -14 5 12H-5V-15L-28 -8 -13 -44 -19 -40 -6 -68 -12 -65Z"/>`
-  })}</g>`
-}
-
-const night = `
+const dungeon = `
 <defs>
-<linearGradient id="bivouac-sky" x2="0" y2="1">
-<stop stop-color="#0b102b"/><stop offset=".53" stop-color="#234573"/><stop offset=".85" stop-color="#69829d"/><stop offset="1" stop-color="#e99d73"/>
+<pattern id="camp-blocks" width="128" height="62" patternUnits="userSpaceOnUse">
+ <rect width="128" height="62" fill="#100f18"/>
+ <path fill="#343343" d="M2 5 6 1H59L63 6V27L59 30H3ZM65 2H123L127 5V29H67ZM0 32H29L32 36V60H0ZM34 35 38 32H91L96 37V60H36ZM98 32H128V60H100Z"/>
+ <path fill="#272635" d="M4 23 37 26 60 17V28H5ZM66 4 120 4 105 13 83 11 67 22ZM36 52 69 57 94 46V59H37Z"/>
+ <path fill="none" stroke="#525060" d="M4 12V6L7 3H56M68 4H120M37 45V36L40 34H89M101 35H128"/>
+ <path stroke="#181726" fill="none" d="M76 30 82 22 79 16 87 12M39 32 48 41 45 45"/>
+</pattern>
+<radialGradient id="camp-shade">
+ <stop stop-color="#131220" stop-opacity="0"/><stop offset="1" stop-color="#070711" stop-opacity=".96"/>
+</radialGradient>
+<linearGradient id="camp-depth" x2="0" y2="1">
+ <stop stop-color="#050610"/><stop offset=".76" stop-color="#152438"/><stop offset="1" stop-color="#34445a"/>
 </linearGradient>
 <radialGradient id="firelight">
 <stop stop-color="#ffeb7b"/><stop offset=".25" stop-color="#ff9332" stop-opacity=".86"/><stop offset=".68" stop-color="#ef4422" stop-opacity=".31"/><stop offset="1" stop-color="#ff4316" stop-opacity="0"/>
@@ -100,18 +102,56 @@ const night = `
 <stop stop-color="#f8b450"/><stop offset=".5" stop-color="#b44f26"/><stop offset="1" stop-color="#632539"/>
 </linearGradient>
 </defs>
-<path fill="url(#bivouac-sky)" d="M-500 0H980V215H-500Z"/>
-<g fill="#e1eeff">${repeat(154, (i) => `<circle cx="${((i * 109) % 840) - 180}" cy="${((i * i * 31 + 29 * i) % 283) - 142}" r="${i % 4 === 0 ? 1.15 : 0.65}"/>`)}</g>
-<g class="moon"><circle cx="134" cy="69" r="81" fill="url(#spring-glow)" opacity=".25"/>
-<path fill="#fff5c9" d="M145 39A32 32 0 1 0 165 82A27 27 0 0 1 145 39Z"/>
-<path fill="white" d="M165 37 167 47 175 49 167 51 165 61 163 51 155 49 163 47Z"/></g>
-<path fill="#38466b" d="M-540 201V92L-167 150 -40 66 66 142 101 121 148 157 245 75 279 119 310 95 360 133 428 67 536 146 647 90 970 156V210Z"/>
-<path fill="#788faa" d="M192 120 245 75 269 106 242 90 231 111 228 100ZM382 111 428 67 469 98 424 82 411 106 410 93Z"/>
-<path fill="#202c4a" d="M-450 198 0 108 98 154 126 150 223 181 340 142 428 162 538 91 980 192V222H-450Z"/>
-${trees(34, 201, '#182342')}${trees(34, 224, '#101629')}
-<path fill="#141224" d="M-500 194Q60 192 245 219T970 194V750H-500Z"/>
-<path fill="#292032" d="M-15 263 102 221 261 213 436 225 509 273 327 309 84 288Z"/>
-<path fill="#171526" d="M72 256 84 250 114 254 163 271 239 274 387 244 411 259 344 275 274 283 139 285Z"/>
+<path fill="url(#camp-blocks)" d="M-900 -500H1380V209H-900Z"/>
+<g transform="translate(219 123)">
+ <path d="M-89 84V0A89 89 0 0 1 89 0V84" fill="#090912" stroke="#10101a" stroke-width="9"/>
+ <path d="M-64 84V0A64 64 0 0 1 64 0V84" fill="url(#camp-depth)"/>
+ <path d="M-60 84V0A60 60 0 0 1 60 0V84M-43 84V19A43 43 0 0 1 43 19V84" fill="none" stroke="#222131" stroke-width="6"/>
+ <path d="M-35 84V27A35 35 0 0 1 35 27V84" fill="#090d19"/>
+ ${repeat(
+   9,
+   (i) => `<g transform="rotate(${(i - 4) * 20})">
+ <path fill="${i % 2 ? '#494758' : '#403d50'}" stroke="#181723" stroke-width="2" d="M-16 -96H16L11 -66H-11Z"/>
+ <path fill="#646073" d="M-14 -94H14L10 -91H-10L-10 -69Z"/></g>`,
+ )}
+ <path stroke="#14121e" stroke-width="3" fill="#635867" d="M-18 -103H18L10 -59H-10Z"/>
+ <path fill="#282232" d="M0 -98 8 -84 0 -66 -8 -84Z"/>
+ <path stroke="#090911" stroke-width="4" d="M-54 -27V84M-36 -52V84M-18 -60V84M0 -62V84M18 -60V84M36 -52V84M54 -27V84M-60 -7H60M-60 54H60"/>
+ ${[-1, 1]
+   .map(
+     (side) => `<g transform="scale(${side} 1)" stroke="#14111d" stroke-width="2">
+ <path fill="#383747" d="M67 0H98V84H67Z"/>
+ <path fill="#252436" d="M68 0H80V84H68Z"/>
+ <path fill="#595365" d="M61 -5H101V6L95 11H65ZM63 73H100V85H61Z"/>
+ <path d="M67 30H98M67 52H98"/></g>`,
+   )
+   .join('')}
+</g>
+<path fill="#282432" d="M-900 207H1380V800H-900Z"/>
+<path stroke="#13111d" stroke-width="2" fill="none" d="M-500 210H980M-500 228H980M-500 256H980M-500 301H980M30 210 -130 301M125 210 45 301M196 210 173 301M260 210 316 301M336 210 482 301M410 210 604 301"/>
+<path fill="#494051" d="M23 258H148L99 260 30 259ZM183 302H310L296 305ZM352 258H429L461 284 429 261Z"/>
+${[30, 447]
+  .map(
+    (x) => `<g transform="translate(${x} 0)">
+<path fill="#242332" stroke="#100f19" stroke-width="5" d="M-20 -240H20V213H-20Z"/>
+<path fill="#403b4b" d="M-16 -240H-6V212H-16Z"/>
+<path fill="#494555" stroke="#14131f" stroke-width="3" d="M-28 15H28V29L19 39H-19L-28 29ZM-22 190H22L29 213H-29Z"/>
+</g>`,
+  )
+  .join('')}
+<ellipse cx="225" cy="155" rx="612" ry="306" fill="url(#camp-shade)"/>
+<path fill="#080810" fill-rule="evenodd" d="M-900 -500H1380V815H-900Z M-387 155a612 306 0 1 0 1224 0a612 306 0 1 0 -1224 0"/>
+${[31, 447]
+  .map(
+    (x) => `<g transform="translate(${x} 81)">
+<circle r="87" fill="url(#firelight)" opacity=".49"/>
+<path stroke="#110e18" stroke-width="3" fill="#533533" d="M-4 4H4V45H-4ZM-12 -2H12L7 12H-7Z"/>
+<g class="wall-flame"><path fill="#f87922" d="M-7 0Q-16 -8 -6 -21L-5 -14Q1 -20 1 -34Q14 -17 9 -3Z"/>
+<path fill="#ffef88" d="M-4 0Q-8 -9 1 -21L5 -12 6 -1Z"/></g>
+</g>`,
+  )
+  .join('')}
+<ellipse class="firelight" cx="210" cy="238" rx="225" ry="152" fill="url(#firelight)"/>
 `
 
 const tent = `<g class="tent" stroke="#21152a" stroke-width="3" stroke-linejoin="round">
@@ -137,7 +177,7 @@ const tent = `<g class="tent" stroke="#21152a" stroke-width="3" stroke-linejoin=
 
 export function campScene(hero: string) {
   return (
-    night +
+    dungeon +
     tent +
     `
 <ellipse cx="106" cy="256" rx="81" ry="17" fill="url(#ddShadow)"/>

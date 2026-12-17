@@ -41,7 +41,20 @@ const appear = [{ opacity: 0 }, { opacity: 1 }]
 
 async function pitchCamp({ animate, each, fade, wait }: Director, speed: number) {
   fade(2700)
-  animate('.moon', 0, 2300, [{ transform: 'translate(19px,42px)' }, { transform: 'translate(50px,-10px)' }])
+  each('.wall-flame', (node, i) =>
+    animate(
+      node,
+      0,
+      390 + i * 70,
+      [
+        { transform: 'scaleY(.9) skewX(-5deg)' },
+        { transform: 'scaleY(1.12) skewX(9deg)' },
+        { transform: 'scaleY(.9) skewX(-5deg)' },
+      ],
+      7,
+      'ease-in-out',
+    ),
+  )
   animate('.camp-hero', 90, 560, [
     { opacity: 0, transform: 'translateX(-22px)' },
     { opacity: 1, transform: 'none' },
