@@ -1,3 +1,4 @@
+import { revealChest } from '../renderer/treasure'
 import {prepareHero} from './Creation'
 import {showInventory} from './Inventory'
 import {ABIL_RU,ABIL_SHORT,mod,DMG_RU,MAX_LEVEL,MAX_HARD_LEVEL,xpForLevel,CLASSES,SPELLS,FEATS,ENEMIES,ETYPES,TAVERN_INTRO,TAVERN_CONGRATS,VICTORY,THREE_DOORS,TAVERN_PICKER,CURSE,LOOT,EPITAPHS} from '../engine/data'
@@ -335,12 +336,14 @@ export function bindGame(){
 
   function renderProp() {
     const host = $('#sc-prop');
+    const previous = [...host.querySelectorAll('.vc')].map(node => node.classList.contains('opened'));
     host.innerHTML = '';
     const mk = (key, cls, label) => {
       const w = document.createElement('div');
       w.className = 'prop-wrap';
       w.innerHTML = Sprites.svg(key, 'prop-sp ' + (cls || '')) +
         (label ? `<div class="prop-label">${label}</div>` : '');
+      if (label) w.title = label;
       host.appendChild(w);
       return w;
     };
@@ -354,9 +357,9 @@ export function bindGame(){
     } else if (t === 'vault') {
       const left = S.vaultLeft || 0;
       for (let i = 0; i < 3; i++) {
-        const opened = i < 3 - left;
+        const opened = previous.length === 3 && previous.filter(Boolean).length === 3 - left ? previous[i] : i < 3 - left;
         const w = mk('chest', 'vc' + (opened ? ' opened' : ''), opened ? 'пусто' : 'нажмите, чтобы открыть');
-        if (!opened) w.style.cursor = 'pointer', w.onclick = () => doOpenVault();
+        if (!opened) w.style.cursor = 'pointer', w.onclick = () => doOpenVault(w);
       }
       const wf = mk('fountain', S.fountainUsed ? 'used' : '', S.fountainUsed ? 'вода иссякла' : 'выпить воды');
       if (!S.fountainUsed) wf.style.cursor = 'pointer', wf.onclick = () => doFountain();
@@ -1069,6 +1072,9 @@ export function bindGame(){
     // боя и фанфары — только при слышимом темпе
     Music.event(ev, speed !== 0);
     switch (ev.t) {
+      case 'treasure':
+        await revealChest(ev.anchor, ev.item, ev.title, speed);
+        break;
       case 'room': {
         const tname = ROOM_RU[ev.type] || '';
         banner((ev.cursed ? '☠ КОМНАТА ПОРАЖЕНА КРОВАВЫМ ПРОКЛЯТИЕМ' : (ev.type === 'boss' ? '⚠ СТРАЖ ЭТАЖА ⚠' : ev.name)) +
@@ -1675,11 +1681,24 @@ export function bindGame(){
   function doAdvance() {
     act(() => issue('advance'));
   }
-  function doOpenChest() {
-    act(() => issue('openChest'), () => { renderProp(); renderCtx(); });
+  function openTreasure(command, wrapper) {
+    act(() => {
+      const events = issue(command);
+      const anchor = (wrapper instanceof HTMLElement ? wrapper : $('#sc-prop')).querySelector('.prop-sp:not(.opened)');
+      const items = events.filter(e => e.t === 'loot').map(e => e.item);
+      const item = items.find(it => it.kind === 'key') || items.find(it => it.rarity === 'unique') ||
+        items.find(it => it.rarity === 'rare') || items[0];
+      const gold = events.reduce((sum, e) => sum + (e.t === 'gold' ? e.amt : 0), 0);
+      if (!anchor || (!item && !gold)) return events;
+      const title = item ? Engine.itemName(item) : '+' + gold + ' 🪙';
+      return [{ t: 'treasure', anchor, item, title }, ...events];
+    }, () => { renderProp(); renderCtx(); });
   }
-  function doOpenVault() {
-    act(() => issue('openVaultChest'), () => { renderProp(); renderCtx(); });
+  function doOpenChest() {
+    openTreasure('openChest');
+  }
+  function doOpenVault(wrapper) {
+    openTreasure('openVaultChest', wrapper);
   }
   function doFountain() {
     act(() => issue('useFountain'), () => { renderProp(); renderCtx(); });
@@ -1688,7 +1707,7 @@ export function bindGame(){
     act(() => issue('enterSection'));
   }
   function doOpenSectionChest() {
-    act(() => issue('openSectionChest'), () => { renderProp(); renderCtx(); });
+    openTreasure('openSectionChest');
   }
   function doSectionExit() {
     act(() => issue('sectionExit'), () => { renderProp(); renderCtx(); });

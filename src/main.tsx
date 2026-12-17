@@ -6,6 +6,7 @@ import './styles/anim.css'
 import './styles/heroes.css'
 import './styles/tavern.css'
 import './styles/web.css'
+import './styles/treasure.css'
 async function bootstrap() {
   await vault.open()
   patch({ settings: vault.data.settings, slots: vault.data.slots })

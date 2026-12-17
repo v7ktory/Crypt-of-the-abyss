@@ -228,6 +228,17 @@ export const Sound = (() => {
   }
 
   return {
+    chestUnlock(speed) {
+      tone('triangle', 165, 490, .55/speed, .22);
+      noise(.09, .3, 'bandpass', 2400, 750, 3, .4/speed);
+      tone('sine', 1690, 1320, .23/speed, .22, .42/speed);
+    },
+    chestReveal(speed) {
+      tone('sine', 145, 44, .7/speed, .85);
+      noise(.46/speed, .35, 'lowpass', 4200, 280, 1);
+      [392, 587.33, 784, 987.77, 1174.66, 1568].forEach((hz, i) =>
+        tone('sine', hz, hz, .95/speed, .34 - i*.037, i*.082/speed));
+    },
     unlock: ensure,
     muted: () => muted,
     toggle() {

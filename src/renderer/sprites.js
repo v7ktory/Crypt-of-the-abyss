@@ -1,3 +1,4 @@
+import {chestArt,chestDefs} from './treasureArt'
 import {TavernArt} from './tavern'
 import {TownArt} from './townsfolk'
 import {Materials} from './materials'
@@ -26,20 +27,7 @@ export const Sprites = (function () {
   const rivet = (x, y, c = '#8a6a30') => `<circle cx="${x}" cy="${y}" r=".9" fill="${c}" opacity=".9"/>`;
   // ═══ РЕКВИЗИТ ═══
   const props = {
-    chest: () => sh(30) +
-      // сундук
-      body2('M22,84 L78,84 L78,124 Q78,130 72,130 L28,130 Q22,130 22,124 Z', '#241a0e') +
-      body2('M22,84 Q24,64 50,62 Q76,64 78,84 Z', '#2c2012') +
-      Materials.layer('M23 84 Q25 64 50 63 Q75 64 77 84 V126 H23Z','wood',.66) +
-      `<rect x="22" y="82" width="56" height="5" fill="#171009"/>` +
-      // железные полосы и замок
-      `<rect x="34" y="64" width="5" height="64" fill="#3a3226"/><rect x="61" y="64" width="5" height="64" fill="#3a3226"/>` +
-      `<rect x="45" y="84" width="10" height="12" rx="2" fill="#5a4a28"/>` +
-      `<circle cx="50" cy="90" r="2.4" fill="#0a0704"/>` +
-      // свечение из щели
-      `<path d="M24,84 L76,84" stroke="#e8b04a" stroke-width="1.6" filter="url(#ddGlow)" opacity="0.9"/>` +
-      rim('M78,84 L78,124', 0.4),
-
+    chest: () => sh(36) + chestArt(),
     fountain: () => sh(34) +
       // каменная чаша
       body2('M26,96 L74,96 L70,124 Q68,130 50,130 Q32,130 30,124 Z', '#2a2418') +
@@ -229,6 +217,7 @@ export const Sprites = (function () {
     defs: () => `
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   ${Materials.defs}
+  ${chestDefs}
   ${TownArt.defs}
   ${HeroArt.defs}
   ${EnemyArt.defs}
