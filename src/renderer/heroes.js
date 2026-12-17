@@ -415,6 +415,20 @@ export const HeroArt = (() => {
       p('M-7 -5 -5 -9 0 -11 5 -9 -1 -9Z',bright)+fine('M-1 -10.5 -2 -7M-9 2 -5 4 -5 7',ink,.75)+
       (armor?fine('M-9 2 -6 5 -6 7M-5 -3 -2 -7',gilt,1.15):fine('M-9 1 -6 4M-7 -5 -5 -7','#b06d43',.8));
   }
+  // Тыльная сторона перчатки. Рукоять проходит за костяшками, клинок выходит у мизинца.
+  function daggerGuard(h) {
+    const mat=h.heavy?steel:'#57342d', shine=h.heavy?'#ccdfdf':'#cc8955';
+    const hand=p('M-12 -6 -3 -10 6 -9 10 -5 9 6 5 10 -4 9 -12 5Z',mat,ink,1.6)+
+      p('M-11 0 -3 5 5 5 6 9 -4 8 -11 5Z','#211825')+
+      many(4,i=>at(`translate(${[1,2,1,-1][i]} ${-9+i*4.6})`,
+        p('M0 1 5 0 8 1 8 4 3 4.7 -1 3.5Z',mat,ink,.95)+
+        fine('M1 1.5 5 1 6 2',shine,1)))+
+      p('M-9 -5 -5 -10 1 -12 6 -10 4 -8 -2 -8 -5 -5Z',mat,ink,1.25)+
+      fine('M-8 -5 -4 -9 1 -11M-7 -2 -3 -4',shine,1);
+    // Общая ось от локтя до кулака сохраняется на всём замахе.
+    return at('translate(37 124) rotate(47)',cuff(h,0,0,28,0)+
+      at('translate(35 0)',at('rotate(180)',weapon('dagger'))+hand));
+  }
   function sleeve(h) {
     const [shade,mid,light,hi]=h.c;
     return p('M119 82 136 81 143 96 151 123 150 138 142 144 133 139 128 117 117 103Z',shade,ink,2.4)+
@@ -513,8 +527,7 @@ export const HeroArt = (() => {
     }else if(h.thief){
       left=p('M53 88 76 103 45 134 28 122 37 108Z',leather,ink,2.2)+
         p('M40 107 62 112 52 122 37 115Z',mid)+
-        edge('M39 110 55 120M35 116 49 125',gold,1.8)+shoulder(h)+cuff(h,39,125,32,151)+
-        at('translate(30 153) rotate(42)',at('rotate(180)',weapon('dagger'))+at('scale(-1 1)',grip(h)));
+        edge('M39 110 55 120M35 116 49 125',gold,1.8)+shoulder(h)+daggerGuard(h);
     }else if(h.mage){
       left+=p('M43 112 70 111 66 145 45 166 48 147 35 149Z',mid,ink,2)+
         p('M65 118 59 143 50 157 55 128Z',light)+edge('M39 146 54 142 49 159 64 143',gold,1.8)+
