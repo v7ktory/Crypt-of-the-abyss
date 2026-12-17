@@ -16,6 +16,12 @@ React owns the screens, creation controls, settings, slot rows, inventory, journ
 
 The source-specific JS presenter still binds actions and populates parts of the HUD, shop, encounter, progression and modal bodies. Original JS art builders, Web Audio routines and the RU/EN dictionary remain imported ES modules. TypeScript strict checks apply to TS/TSX, with JavaScript imports allowed. Keep React children out of imperatively replaced subtrees. Generated SVG comes from project templates. Names and journal lines use React text or textContent. Imported model and equipment IDs are validated against the game tables.
 
+## Dungeon rendering
+
+High quality loads Three.js on demand when the game scene becomes visible. The 3D room and PixiJS use separate transparent and opaque layers. Three.js draws the opaque room on resize or theme changes. The fixed light positions let the renderer reuse its shadow maps. Geometry batches share materials. A local generator varies stone textures and rubble without consuming the expedition seed. Depth-tested slices sample light passing through the iron gate.
+
+The SVG and PixiJS actors remain articulated illustrations. Floor shadows reference the SVG model groups and follow the same horizontal travel offset during a PixiJS attack. Projected silhouettes are clipped inside the room to keep the controls and viewport bounds unchanged. Graphics settings, resizing and context recovery are handled by the stage. Low quality, unavailable WebGL 2 and a lost room context leave the original illustrated scene visible.
+
 ## Animation and sound
 
 - The stage requests PixiJS WebGL. It can use the Pixi canvas renderer or live SVG. A ResizeObserver coalesces updates. Resolution is capped by quality, device pixel ratio and the longest edge. A lost context stops motion, reveals the vectors and reports SVG in settings. Restoration resizes the stage without loading the save again.

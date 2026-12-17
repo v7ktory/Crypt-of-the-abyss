@@ -2,7 +2,9 @@
 
 A single-player, turn-based dungeon crawler in Russian and English. Choose one of five heroes, fight through fifteen named floors, and decide whether to return to the city or venture deeper into the Abyss. The portraits, articulated figures, scenery, music and sound are generated locally.
 
-![Living Heroes combat](docs/screenshots/desktop-combat.webp)
+![Dungeon in high graphics mode](docs/screenshots/crypt-3d.webp)
+
+**Settings → Graphics → High · 3D** uses WebGL 2 for the dungeon. The stonework, gate and steps cast shadows. The original articulated heroes and enemies cast projected silhouettes during combat. **Low · 2D** keeps the original illustrated room and reduces GPU work. Devices without WebGL 2 use the illustrated room automatically.
 
 ## Quick start
 
@@ -58,7 +60,7 @@ GitHub Actions verifies pull requests targeting `feature/living-heroes-vctr`. Do
 
 ## Dependencies and assets
 
-The procedural art, game data, translated text and synthesized music come from the Living Heroes branch. The gate illustration is local SVG. No third-party game artwork or recorded music is included. React, PixiJS, Zustand, Tailwind CSS, Vite and Zod use MIT terms. Dexie and TypeScript use Apache-2.0. GSAP uses its [Standard License](https://gsap.com/standard-license/). See the lockfile and installed package notices for exact versions and terms. Dependency licenses grant no rights to the game itself.
+The procedural art, game data, translated text and synthesized music come from the Living Heroes branch. The gate illustration is local SVG. No third-party game artwork or recorded music is included. React, PixiJS, Three.js, Zustand, Tailwind CSS, Vite and Zod use MIT terms. Dexie and TypeScript use Apache-2.0. GSAP uses its [Standard License](https://gsap.com/standard-license/). See the lockfile and installed package notices for exact versions and terms. Dependency licenses grant no rights to the game itself.
 
 ## Права / Rights
 

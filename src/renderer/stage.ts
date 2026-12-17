@@ -19,6 +19,8 @@ class Stage {
   private scene: HTMLElement
   private observer: ResizeObserver
   private models: MutationObserver
+  private crypt?: ReturnType<typeof import('./crypt').createCrypt>
+  private triedCrypt = false
   private frame = 0
   private unwatch: () => void
   constructor(scene: HTMLElement) {
@@ -91,6 +93,20 @@ class Stage {
     this.resize()
   }
   private resize() {
+    const high = useSession.getState().settings.quality === 'high'
+    this.crypt?.update(high)
+    if (high && !this.triedCrypt && this.scene.clientWidth && this.hasGPU) {
+      this.triedCrypt = true
+      void import('./crypt')
+        .then(({ createCrypt }) => {
+          if (this.stopped) return
+          this.crypt = createCrypt(this.scene)
+          this.crypt?.update(useSession.getState().settings.quality === 'high')
+        })
+        .catch(() => {
+          this.scene.classList.remove('has-crypt')
+        })
+    }
     if (!this.hasGPU) return
     const w = this.scene.clientWidth,
       h = this.scene.clientHeight
@@ -150,6 +166,7 @@ class Stage {
     playback.cancel()
     if (this.current) this.current.svg.dataset.offset = '0'
     this.current?.end()
+    if (this.current) this.crypt?.shadows.place(this.current.svg)
     if (this.hasGPU) this.app.ticker.maxFPS = 30
     this.current = undefined
     for (const animation of this.scene.getAnimations({ subtree: true }))
@@ -177,6 +194,7 @@ class Stage {
     if (hero) HeroMotion.step(from, speed, false)
     const draw = () => {
       if (!actor.root.visible) actor.draw()
+      this.crypt?.shadows.place(actor.svg, actor.root.visible ? actor.motion.x : 0)
       if (import.meta.env.DEV || navigator.webdriver) from.dataset.offset = String(actor.motion.x)
     }
     if (import.meta.env.DEV || navigator.webdriver) from.dataset.layer = actor.root.visible ? 'pixi' : 'svg'
@@ -190,9 +208,11 @@ class Stage {
       if (actor.svg.classList.contains('hero-sp')) HeroMotion.step(actor.svg, speed, true)
       await playback.tween(actor.motion, 0, speed ? 215 / speed : 0, () => {
         if (!actor.root.visible) actor.draw()
+        this.crypt?.shadows.place(actor.svg, actor.root.visible ? actor.motion.x : 0)
       })
     } finally {
       actor.end()
+      this.crypt?.shadows.place(actor.svg)
       if (this.hasGPU) this.app.ticker.maxFPS = 30
       if (import.meta.env.DEV || navigator.webdriver) actor.svg.dataset.offset = '0'
       this.current = undefined
@@ -203,6 +223,7 @@ class Stage {
     this.stop()
     this.unwatch()
     cancelAnimationFrame(this.frame)
+    this.crypt?.dispose()
     this.observer.disconnect()
     this.models.disconnect()
     for (const actor of this.actors.values()) actor.destroy()

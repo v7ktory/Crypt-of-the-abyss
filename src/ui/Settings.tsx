@@ -120,8 +120,8 @@ export function Settings() {
               value={s.quality}
               onChange={(e) => configure({ quality: e.target.value as typeof s.quality })}
             >
-              <option value="high">{t('Высокая', 'High')}</option>
-              <option value="low">{t('Экономия', 'Low')}</option>
+              <option value="high">{t('Высокая · 3D', 'High · 3D')}</option>
+              <option value="low">{t('Экономия · 2D', 'Low · 2D')}</option>
             </select>
           </label>
           {renderer === 'SVG' && (
