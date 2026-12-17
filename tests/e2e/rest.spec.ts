@@ -52,16 +52,25 @@ test('fountain flows once, heals and resets camp cooldown', async ({ page }, inf
   await expect(page.locator('#rest-go')).toBeEnabled()
 })
 
+// Headless WebKit can take longer than the entire scene to paint the two
+// stable frames required by Playwright's pointer click on software rendering.
+async function skip(page: Page, selector = '#skip') {
+  const button = page.locator(selector)
+  await expect(button).toBeVisible()
+  if (page.context().browser()?.browserType().name() === 'webkit') await button.dispatchEvent('click')
+  else await button.click()
+}
+
 test('skip camp and sanctuary fountain without leaving effects', async ({ page }) => {
   const run = injured()
   run.roomType = 'sanctuary'
   await open(page, run)
   await camp(page)
-  await page.click('#skip')
+  await skip(page)
   await expect(page.locator('.rest-scene')).toHaveCount(0)
   await page.locator('#ctx-row button').filter({ hasText: '💧' }).click()
   await expect(page.locator('.spring-scene')).toBeVisible()
-  await page.click('#skip')
+  await skip(page)
   await expect(page.locator('.rest-scene')).toHaveCount(0)
   await expect(page.locator('.used .spring')).toBeVisible()
   await expect(page.locator('#btn-advance')).toBeEnabled()
@@ -93,7 +102,7 @@ test('tavern camp uses its own visible skip button', async ({ page }) => {
   await page.locator('#ctx-row button').filter({ hasText: '🍺' }).click()
   await page.click('#tv-rest')
   await page.click('#rest-go')
-  await page.click('#scr-tavern .camp-scene button')
+  await skip(page, '#scr-tavern .camp-scene button')
   await expect(page.locator('.rest-scene')).toHaveCount(0)
   await expect(page.locator('#tv-back')).toBeVisible()
 })
