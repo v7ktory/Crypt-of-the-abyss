@@ -65,16 +65,30 @@ function createCombatDirector({ scene, unit, point, tempo }) {
       animate(spark, [{ opacity: 1 }, { transform: `translate(${x}px,${y}px) rotate(${i * 84}deg)`, opacity: 0 }], 310 + i * 16, true);
     }
   }
-  // замах: группа руки спрайта (dd-arm-r/dd-arm-l есть у всех моделей),
-  // плут — мерцание, дальний бой без заклинания — болт в цель
+  // Раскрытая пасть и вытянутые когти требуют меньшего поворота, чем клинок.
+  function prepareEnemy(sp) {
+    const model = sp?.querySelector('.be-model');
+    if (!model) return;
+    const target = model.querySelector('[data-attack]') || model.querySelector('.dd-arm-l') || model.querySelector('.dd-head');
+    if (!target) return;
+    const [, pull, swing] = forms.enemy;
+    const arcs = { bite: [10, -14], reach: [9, -15], swing: [pull, swing], claw: [-16, 29] };
+    const [back, contact] = arcs[target.dataset.attack || (target.classList.contains('dd-head') ? 'bite' : 'claw')];
+    animate(target, [
+      { rotate: '0deg' }, { rotate: back + 'deg', offset: .52 },
+      { rotate: contact + 'deg', offset: .72 }, { rotate: '0deg' }
+    ], 510);
+  }
+  // Ближняя атака героя начинается после сближения (ui.js).
   function prepare(ev, cls) {
     if (!tempo()) return;
     const from = ev.t === 'atk' ? 'hero' : ev.uid;
-    const [, pull, swing] = forms[from === 'hero' ? cls : 'enemy'];
     const sp = unit(from);
-    animate(sp?.querySelector('.dd-arm-r,.dd-arm-l'), [
-      { rotate: '0deg' }, { rotate: pull + 'deg', offset: .52 }, { rotate: swing + 'deg', offset: .72 }, { rotate: '0deg' }
-    ], 510);
+    if (from === 'hero') {
+      if (ev.ranged || ev.spell) HeroMotion.attack(sp, cls, tempo(), ev);
+    } else {
+      prepareEnemy(sp);
+    }
     if (from === 'hero' && cls === 'rogue') animate(sp, [{ opacity: 1 }, { opacity: .2 }, { opacity: 1 }], 420);
     if (ev.ranged && !ev.spell) {
       const start = point(from), end = point(ev.target || 'hero');
@@ -92,6 +106,7 @@ function createCombatDirector({ scene, unit, point, tempo }) {
     const [color, , , shape] = forms[target === 'hero' ? 'enemy' : cls];
     if (ev.res === 'miss') {
       const block = target === 'hero' && shield;
+      if (target === 'hero') HeroMotion.react(unit(target), tempo(), block ? 'block' : 'dodge');
       if (block) scatter(p, '#ddeeff', 8);
       else animate(unit(target), [{ translate: '0px' }, { translate: `${target === 'hero' ? -20 : 20}px -7px` }, { translate: '0px' }], 320);
       return;
@@ -113,6 +128,7 @@ function createCombatDirector({ scene, unit, point, tempo }) {
     if (!tempo()) return;
     if (colors[ev.dtype]) glow(point(ev.target), colors[ev.dtype]);
     const sp = unit(ev.target);
+    if (ev.target === 'hero') HeroMotion.react(sp, tempo(), 'hit');
     const dist = (ev.target === 'hero' ? -1 : 1) * Math.min(20, 5 + ev.amt * .6) / Math.max(1, (sp?.clientHeight || 120) / 135);
     animate(sp, [{ filter: 'brightness(2)' }, { translate: dist + 'px', offset: .24 }, { translate: '0px' }], 285);
   }

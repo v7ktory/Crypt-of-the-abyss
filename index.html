@@ -7,6 +7,8 @@
 <title>Склеп Бездны — D&amp;D 5e данжнкроллер</title>
 <link rel="stylesheet" href="css/style.css?v=20261216ae">
 <link rel="stylesheet" href="css/anim.css?v=20261216ae">
+<link rel="stylesheet" href="css/heroes.css?v=living8">
+<link rel="stylesheet" href="css/tavern.css?v=living6">
 </head>
 <body>
 
@@ -36,9 +38,26 @@
     <h2>Создание героя</h2>
   </header>
   <div class="create-body">
-    <div class="create-col">
+    <div class="create-col roster">
       <h3>Класс</h3>
       <div class="cls-grid" id="cls-grid"></div>
+    </div>
+    <div class="create-col atelier">
+      <div class="hero-caption">
+        <h2 id="cre-class"></h2>
+        <div id="cre-tag"></div>
+      </div>
+      <div class="hero-stage">
+        <svg class="ha-seal" viewBox="-160 -160 320 320" fill="none" stroke="currentColor" aria-hidden="true">
+          <circle r="149"/><circle r="143" stroke-width="4" stroke-dasharray="1 5"/>
+          <circle r="137"/><circle r="111"/>
+          <path d="M0 -155 134 77H-134ZM0 155 134 -77H-134Z"/>
+          <path d="M0 -123 16 -16 123 0 16 16 0 123 -16 16 -123 0 -16 -16Z"/>
+          <path d="M0 -149 149 0 0 149 -149 0Z" stroke-dasharray="4 5"/>
+        </svg>
+        <div id="cre-figure" aria-hidden="true"></div>
+      </div>
+      <button id="btn-preview" class="btn ghost" type="button">Показать приём</button>
       <div class="name-row">
         <label for="inp-name">Имя героя</label>
         <input id="inp-name" maxlength="24" placeholder="Например, Альрик" autocomplete="off">
@@ -49,13 +68,15 @@
         <button class="btn tiny g-btn" id="btn-gender-f" type="button">Женский</button>
       </div>
     </div>
-    <div class="create-col">
+    <div class="create-col training">
+      <div class="training-scroll">
       <h3>Характеристики <span class="hint" id="abil-hint">— покупка очков: 27 из 27 осталось (★ — спасброски класса)</span></h3>
       <div id="abil-list"></div>
       <div class="abil-btns">
         <button class="btn ghost" id="btn-preset">Рекомендуемый набор</button>
       </div>
       <div id="cls-detail" class="cls-detail"></div>
+      </div>
       <div id="cre-slot-warn" class="slot-warn hidden">⚠ У этого класса уже есть сохранённый поход — «Начать экспедицию» сотрёт его.</div>
       <button class="btn gold big" id="btn-start-run" disabled>⚔ Начать экспедицию</button>
     </div>
@@ -111,7 +132,10 @@
       <div id="ctx-row"></div>
     </div>
     <aside id="side">
-      <div id="hero-panel"></div>
+      <div id="hero-panel">
+        <div id="hero-portrait" aria-hidden="true"></div>
+        <div id="hero-values"></div>
+      </div>
       <div id="log-panel">
         <div id="log-resizer" title="Потяни, чтобы изменить размер хроники"><span></span></div>
         <h3>Хроника</h3>
@@ -288,12 +312,18 @@
 
 <script src="js/data.js?v=20261216ae"></script>
 <script src="js/engine.js?v=20261216ae"></script>
-<script src="js/sprites.js?v=20261216ae"></script>
+<script src="js/materials.js?v=living5"></script>
+<script src="js/heroes.js?v=living5"></script>
+<script src="js/townsfolk.js?v=living6"></script>
+<script src="js/enemies.js?v=living8"></script>
+<script src="js/tavern.js?v=living6"></script>
+<script src="js/sprites.js?v=living6"></script>
 <script src="js/sound.js?v=20261216ae"></script>
 <script src="js/music.js?v=20261216ae"></script>
 <script src="js/fx.js?v=20261216ae"></script>
-<script src="js/presentation.js?v=20261216ae"></script>
-<script src="js/ui.js?v=20261216ae"></script>
-<script src="js/i18n.js?v=20261216ae"></script>
+<script src="js/hero-motion.js?v=living3"></script>
+<script src="js/presentation.js?v=living5"></script>
+<script src="js/ui.js?v=living5"></script>
+<script src="js/i18n.js?v=living1"></script>
 </body>
 </html>

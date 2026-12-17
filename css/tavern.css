@@ -1,0 +1,143 @@
+/* У задней стены пол начинается немного выше ног Брана. */
+#scr-tavern { position: fixed; min-height: 0; isolation: isolate; overflow: hidden; }
+.tavern-bg { overflow: hidden; z-index: 0; pointer-events: none; }
+.tavern-bg .tv-scene {
+  --floor: 48%;
+  --hearth: min(31vw, 38vh);
+  overflow: hidden;
+  background: #261316;
+}
+.tv-scene > * { position: absolute; }
+.tv-scene > svg { overflow: visible; }
+.tv-wall { opacity: .76; }
+.tv-scene::before {
+  content: ''; position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(180deg, #0b060bc4, transparent 24%, #170a0b30 42%, #0c0810ab 56%, #130b0d69);
+}
+.tv-floor {
+  top: calc(100% - var(--floor)); height: var(--floor); width: 100%;
+  border-top: 9px solid #210f0e;
+  background:
+    radial-gradient(ellipse at 18% 0, #b45120a6, transparent 58%),
+    repeating-linear-gradient(0deg, #2b1414 0 3px, transparent 4px 45px),
+    repeating-linear-gradient(90deg, #30161b 0 2px, #4a2118 3px 154px, #612e1c 155px 313px);
+  transform: perspective(35vh) rotateX(38deg);
+  transform-origin: center top;
+}
+.tv-timbers {
+  inset: 0 0 var(--floor);
+  border-top: min(5vh, 38px) solid #251414;
+  box-shadow: inset 0 2px #92522e, inset 0 28px 25px #0e080bba;
+  background: linear-gradient(90deg, transparent 0 29%, #190c10 29% 29.4%, #502d1c 29.4% 31%,
+    #2d1514 31% 32%, transparent 32% 68%, #2d1514 68% 69%, #502d1c 69% 70.6%, #190c10 70.6% 71%, transparent 71%);
+}
+.tv-timbers::before, .tv-timbers::after {
+  content: ''; position: absolute; top: 0;
+  width: min(10vw, 16vh); aspect-ratio: 1;
+  background: linear-gradient(135deg, transparent 39%, #190c10 39% 41%, #4a251b 41% 55%,
+    #80472b 55% 57%, #180c11 57% 60%, transparent 60%);
+}
+.tv-timbers::before { left: 31%; }
+.tv-timbers::after { right: 31%; transform: scaleX(-1); }
+.tv-hearth, .tv-bar, .tv-lamp, .tv-table { z-index: 2; }
+.tv-hearth {
+  width: var(--hearth); bottom: calc(var(--floor) - 5%);
+  left: max(1vw, 17.5vw - var(--hearth) / 2);
+}
+.tv-bar { width: min(32vw, 40vh); right: max(2%, 17.5vw - 20vh); bottom: calc(var(--floor) - 4%); }
+.tv-lamp { width: min(3.6vw, 5.2vh); top: 18%; }
+.tv-west { left: 31.5%; }
+.tv-east { right: 31.5%; }
+.tv-table { width: min(34vw, 60vh); right: -6%; bottom: -7%; }
+.tavern-bg::after {
+  z-index: 3;
+  background: radial-gradient(ellipse at 50% 44%, transparent 29%, #0a050940 65%, #070508c9 94%),
+    linear-gradient(0deg,#0d070bbb,transparent 35%,transparent 86%,#0a040890);
+}
+.tv-flame { transform-origin: 0 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .tv-flame { animation: tv-burn .67s ease-in-out infinite alternate; }
+  .tv-hearth > g:nth-of-type(even) .tv-flame { animation-duration: .43s; animation-delay: -.3s; }
+  .tv-spark { animation: tv-rise 2.8s ease-out infinite; }
+  .tv-blaze { animation: tv-pulse 1.65s ease-in-out infinite alternate; }
+}
+@keyframes tv-burn {
+  from { transform: scale(1.09, .82) skewX(5deg); }
+  to { transform: scale(.96, 1.05) skewX(-5deg); }
+}
+@keyframes tv-rise {
+  0%, 100% { opacity: 0; }
+  22% { opacity: 1; }
+  55% { transform: translate(-2px, -14px); }
+  100% { transform: translate(3px, -31px); }
+}
+@keyframes tv-pulse { from { opacity: .67; } to { opacity: 1; } }
+
+.tavern-box { max-height: 100dvh; overflow-y: auto; }
+.tavern-npcs:has(.town-merchant) .tn-sp { height: min(226px, 31vh, 38vw); }
+.tavern-npc.talk:has(.town-bran) { transform: none; filter: drop-shadow(0 0 15px #e8ad5340); }
+#tavern-body:has(#tv-go) .tv-title {
+  color: #ffda87; font-weight: bold; line-height: 1.18;
+  font-size: clamp(24px, 3.1vw, 40px); letter-spacing: .035em;
+  text-wrap: balance; text-shadow: 0 3px 4px #0e0809, 0 0 19px #150507;
+  margin-bottom: clamp(16px, 4vh, 40px);
+}
+#tavern-body:has(#tv-go) .tn-name { display: none; }
+#tavern-body:has(#tv-go) .tn-sp { height: min(43vh, 375px); display: block; }
+#tavern-body:has(#tv-go) .tavern-npcs { position: relative; margin-bottom: 2.5vh; }
+#tavern-body:has(#tv-go) .tavern-npcs::before {
+  content: ''; position: absolute; width: min(410px, 88vw); height: 12%; bottom: -6%;
+  background: radial-gradient(ellipse, #0e0608de 18%, transparent 70%);
+}
+.tavern-box .tv-speech {
+  border: 1px solid #97623a; border-radius: 6px;
+  color: #f0d7b4; background: linear-gradient(#2d1812f7,#160e0df7);
+  box-shadow: 0 8px 26px #0b0406bf, inset 0 0 0 3px #1a0f0d, inset 0 0 0 4px #56341e;
+  font-size: 17px; padding: 18px 26px; text-wrap: balance; max-width: 700px;
+}
+.tavern-box .tv-speech b { color: #ffca76; }
+.tavern-box #tv-go {
+  background: linear-gradient(#91582a,#583016); border-color: #db9952;
+  box-shadow: 0 5px 16px #0b04069c, inset 0 0 0 2px #492511;
+}
+.tavern-box #tv-go:hover { background: linear-gradient(#aa6b33,#774118); }
+.tavern-npc:has(.town-bran) { margin-left: 1.5em; }
+.tavern-npc .tn-name { color: #c6ad85; }
+.tavern-bg:has(+ .tavern-box #tv-shop) .tv-scene { --floor: 56%; }
+@media (max-aspect-ratio: 1/1) {
+  .tv-scene .tv-lamp { top: 13%; width: 6vw; }
+  .tv-west { left: 4%; }
+  .tv-east { right: 4%; }
+  .tv-hearth { left: -1vw; }
+  .tv-bar { right: -8vw; }
+  .tv-table { width: 52vw; bottom: -3vh; right: -12vw; }
+  .tavern-box .tv-speech { padding: 14px 16px; font-size: 16px; }
+  #tavern-body:has(#tv-go) .tn-sp { height: min(37vh, 58vw); }
+  #tavern-body:has(#tv-go) .tavern-npc { margin-left: 14vw; }
+}
+@media (max-width: 480px) {
+  .tavern-bg .tv-scene { --hearth: 36vw; --floor: 53%; }
+  .tv-west { left: 5%; }
+  .tv-east { right: 5%; }
+  .tv-bar { right: -14vw; }
+  #tavern-body:has(#tv-go) .tv-title { max-width: 77%; margin: 0 auto 3vh; }
+  #tavern-body:has(#tv-go) .tavern-npc { margin-left: 22vw; }
+}
+@media (max-height: 680px) {
+  .tavern-box { padding: 10px; }
+  #tavern-body:has(#tv-go) .tn-sp { height: 31vh; }
+  #tavern-body:has(#tv-go) .tv-title { font-size: 21px; margin-bottom: 12px; }
+  .tavern-box .tv-speech { font-size: 15px; padding: 12px; }
+}
+@media (max-width: 480px) and (max-height: 740px) {
+  .tavern-bg .tv-scene { --floor: 59%; }
+  .tv-scene .tv-lamp { top: 4%; }
+  .tavern-box .tv-speech { text-wrap: pretty; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .tavern-bg .tv-scene { --floor: 54%; }
+  .tavern-box { padding: 8px; }
+  #tavern-body:has(#tv-go) .tv-title { font-size: 18px; }
+  #tavern-body:has(#tv-go) .tv-speech { font-size: 14px; padding: 10px 12px; margin-bottom: 10px; }
+  .tavern-box #tv-go { padding: 6px 14px; }
+}

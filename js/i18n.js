@@ -1263,6 +1263,10 @@
  "раз в 4 комнаты": "once every 4 rooms",
  "— закрыть окно.": " — close the window.",
  "Создание героя": "Hero Creation",
+ "Показать приём": "Preview move",
+ "Кость хитов:": "Hit die:",
+ "· Спасброски:": "· Saves:",
+ "· Умения на уровнях:": "· Features at levels:",
  "Характеристики": "Ability Scores",
  "Звук: вкл/выкл": "Sound: on/off",
  "🚪 Идти дальше": "🚪 Advance",
@@ -1739,6 +1743,14 @@
 };
   var RULES = [
  {
+  "re": "— покупка очков: (\\d+) из (\\d+) осталось \\(★ — спасброски класса\\)",
+  "en": "— point buy: $1 of $2 left (★ — class saving throws)"
+ },
+ {
+  "re": "^\\((\\d+) ур\\., ",
+  "en": "(lvl $1, "
+ },
+ {
   "re": "Секция (\\d+)/(\\d+)",
   "en": "Section $1/$2"
  },
@@ -1953,7 +1965,7 @@
   function shouldSkipEl(el) {
     if (!el || el.nodeType !== 1 || !el.tagName) return true;
     if (SKIP_HARD[el.tagName]) return true;
-    if (el.tagName === 'INPUT') return true;   // user input не трогаем (placeholder — отдельно)
+    // У input нет текстовых потомков. translateAttrs переводит только placeholder.
     if (el.dataset && el.dataset.i18nSkip !== undefined) return true;
     return false;
   }

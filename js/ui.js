@@ -211,27 +211,52 @@
   let creAssign = Object.assign({}, CLASS_PRESET.fighter);
   let creGender = 'm';
 
-  function renderCre() {
-    // карточки классов
+  function renderRoster() {
     const grid = $('#cls-grid');
-    grid.innerHTML = '';
+    const female = creGender === 'f';
+    const key = creCls && creCls + (female ? '-f' : '');
+    const figure = $('#cre-figure');
+    $('#btn-preview').disabled = !key;
+    if (key && figure.dataset.key !== key) {
+      figure.dataset.key = key;
+      figure.innerHTML = Sprites.svg(key, 'ha-preview');
+      $('.atelier').style.setProperty('--tone', HeroArt.accent(creCls));
+      $('#cre-class').textContent = CLASSES[creCls].name;
+      $('#cre-tag').textContent = CLASSES[creCls].tagline;
+    }
     Object.keys(CLASSES).forEach(id => {
       const c = CLASSES[id];
-      const d = document.createElement('div');
-      d.className = 'cls-card' + (creCls === id ? ' sel' : '');
-      const featLvl = c.features.map(f => f.lvl).sort((a, b) => a - b);
-      d.innerHTML =
-        `<div class="cc-top"><span class="cc-ico">${c.ico}</span><span class="cc-name">${c.name}</span></div>` +
-        `<div class="cc-tag">${c.tagline}</div>` +
-        `<div class="cc-desc">${c.desc}</div>` +
-        `<div class="cc-meta">кость хитов d${c.hd} · спасброски: ${c.saves.map(a => ABIL_SHORT[a]).join(', ')} · умения: ${featLvl.join(', ')} ур.</div>`;
-      d.onclick = () => {
-        creCls = id;
-        creAssign = Object.assign({}, CLASS_PRESET[id]);
-        renderCre();
-      };
-      grid.appendChild(d);
+      let d = grid.querySelector(`[data-class="${id}"]`);
+      if (!d) {
+        d = document.createElement('button');
+        d.type = 'button';
+        d.dataset.class = id;
+        d.className = 'cls-card';
+        d.style.setProperty('--tone', HeroArt.accent(id));
+        d.innerHTML = `<span class="cc-art"></span><span class="cc-copy">` +
+          `<span class="cc-name">${c.name}</span><span class="cc-tag">${c.tagline}</span></span>`;
+        d.onclick = () => {
+          if (creCls === id) return;
+          creCls = id;
+          creAssign = Object.assign({}, CLASS_PRESET[id]);
+          renderCre();
+        };
+        grid.appendChild(d);
+      }
+      if (grid.dataset.gender !== creGender) d.querySelector('.cc-art').innerHTML = HeroArt.portrait(id, female);
+      d.classList.toggle('sel', creCls === id);
+      d.setAttribute('aria-pressed', String(creCls === id));
     });
+    grid.dataset.gender = creGender;
+  }
+
+  function renderCre() {
+    if (!creCls) {
+      creCls = S?.cls || 'fighter';
+      creGender = S?.gender || 'm';
+      creAssign = Object.assign({}, CLASS_PRESET[creCls]);
+    }
+    renderRoster();
     // характеристики: покупка очков за фиксированный бюджет
     const list = $('#abil-list');
     list.innerHTML = '';
@@ -273,7 +298,9 @@
       det.innerHTML = '<div class="empty">Выберите класс — здесь появятся умения и таблицы ячеек.</div>';
     } else {
       const c = CLASSES[creCls];
-      let h = `<h4>${c.ico} ${c.name} — ${c.tagline}</h4><div class="feat">${c.desc}</div>`;
+      const levels = c.features.map(f => f.lvl).sort((a,b) => a-b);
+      let h = `<h4>${c.name}</h4><div class="feat">${c.desc}</div>` +
+        `<div class="cc-meta">Кость хитов: <b>d${c.hd}</b> · Спасброски: <b>${c.saves.map(a => ABIL_SHORT[a]).join(', ')}</b> · Умения на уровнях: <b>${levels.join(', ')}</b></div>`;
       h += '<h4>Умения</h4>';
       c.features.forEach(f => {
         const actRu = f.act === 'bonus' ? 'бонусное действие'
@@ -281,7 +308,7 @@
             : f.act === 'passive' ? 'пассивное'
               : f.act === 'onhit' ? 'при попадании'
                 : f.act === 'reaction' ? 'реакция (авто)' : 'действие';
-        h += `<div class="feat"><b>${f.name}</b> <span class="lvl">(${f.lvl} ур., ${actRu})</span><br>${f.desc}</div>`;
+        h += `<div class="feat"><b>${f.name}</b> <span class="lvl">(${f.lvl} ур., <span>${actRu}</span>)</span><br>${f.desc}</div>`;
       });
       const slotKeys = Object.keys(c.slots);
       if (slotKeys.length) {
@@ -323,7 +350,7 @@
   let congratsIdx = 0;
   const TAVERN_NPC = {
     'Трактирщик Бран': 'tavernkeeper', 'Кузнец Грум': 'smith', 'Стражник Тихон': 'guard',
-    'Травница Марта': 'herbalist', 'Ребёнок Толя': 'child',
+    'Травница Марта': 'herbalist', 'Ребёнок Толя': 'child', 'Торговец': 'merchant',
   };
   function showTavern(mode) {
     tavernMode = mode;
@@ -350,10 +377,8 @@
         `<div class="tv-speech"><b>${TAVERN_INTRO.who}:</b> «${TAVERN_INTRO.line}»</div>` +
         '<div class="title-btns"><button class="btn gold big" id="tv-go">⚔ Вперёд!</button></div>';
     } else if (tavernMode === 'rest') {
-      // торговец без своего спрайта — не ставим рядом Брана (фолбэк нарисовал бы двойника);
-      // он доступен кнопкой «🛒 Торговец»
       h = '<div class="tv-title">Таверна · этаж ' + (S ? S.floor : '?') + '</div>' +
-        tavernNpcs(['Трактирщик Бран'], 'Трактирщик Бран') +
+        tavernNpcs(['Трактирщик Бран', 'Торговец'], 'Трактирщик Бран') +
         '<div class="tv-speech"><b>Трактирщик Бран:</b> «Отдыхай, искатель. Очаг тёплый, кружка не пустая, торговец при деле всегда. Вернёшься в подземелье — выберешь этаж сам».</div>' +
         '<div class="title-btns">' +
         '<button class="btn gold big" id="tv-back">⚔ Вернуться в подземелье</button>' +
@@ -390,7 +415,7 @@
     const back = $('#tv-back');
     if (back) back.onclick = () => { renderPicker(); openModal('modal-picker'); };
     const shop = $('#tv-shop');
-    if (shop) shop.onclick = () => { renderShop(); openModal('modal-shop'); };
+    if (shop) shop.onclick = openShop;
     const rest = $('#tv-rest');
     if (rest) rest.onclick = () => { renderRest(); openModal('modal-rest'); };
     const inv = $('#tv-inv');
@@ -428,18 +453,23 @@
   function heroSpriteKey() {
     return heroKey() + (S && S.goldCloak ? '-cloak' : '') + (S && S.flameBlade ? '-flame' : '');
   }
+  function heroGear() {
+    return { weapon: findItem(S.eq.weapon)?.id, armor: findItem(S.eq.armor)?.id, shield: !!S.eq.shield };
+  }
   let heroSpKey = null;
   function refreshHeroSprite() {
     const host = $('#sc-hero');
     if (!host || !S) return;
-    const want = heroSpriteKey();
+    const gear = heroGear();
+    const want = [heroSpriteKey(), gear.weapon, gear.armor, gear.shield].join(':');
+    host.classList.toggle('ha-veiled', !!(S.fx.hidden || S.fx.invis));
+    host.classList.toggle('ha-poisoned', S.fx.poison > 0);
     if (want === heroSpKey && host.querySelector('.hero-sp')) return;
     heroSpKey = want;
-    host.innerHTML = Sprites.svg(want, 'hero-sp');
+    host.innerHTML = Sprites.svg(heroSpriteKey(), 'hero-sp', gear);
   }
 
   function buildSceneStatic() {
-    $('#svg-defs').innerHTML = Sprites.defs();
     const torches = $('#sc-torches');
     torches.innerHTML = ['t1', 't2', 't3'].map(c => Sprites.svg('torch', 'torch ' + c)).join('');
     heroSpKey = null;
@@ -503,12 +533,14 @@
     } else if (t === 'fountain') {
       const w = mk('fountain', S.fountainUsed ? 'used' : '', S.fountainUsed ? 'вода иссякла' : 'выпить воды');
       if (!S.fountainUsed) w.style.cursor = 'pointer', w.onclick = () => doFountain();
-    } else if (t === 'merchant') {
-      mk('merchant', '', 'торговец');
-    } else if (t === 'sanctuary') {
-      mk('merchant', '', 'торговец');
-      const w = mk('fountain', S.fountainUsed ? 'used' : '', S.fountainUsed ? 'вода иссякла' : 'выпить воды');
-      if (!S.fountainUsed) w.style.cursor = 'pointer', w.onclick = () => doFountain();
+    } else if (t === 'merchant' || t === 'sanctuary') {
+      const trader = mk('merchant', 'trader-sp', 'торговец');
+      trader.style.cursor = 'pointer';
+      trader.onclick = openShop;
+      if (t === 'sanctuary') {
+        const w = mk('fountain', S.fountainUsed ? 'used' : '', S.fountainUsed ? 'вода иссякла' : 'выпить воды');
+        if (!S.fountainUsed) w.style.cursor = 'pointer', w.onclick = () => doFountain();
+      }
     }
   }
 
@@ -834,7 +866,14 @@
     }
     if (S.cls === 'sorcerer' && Engine.featUnlocked(S, 'quicken')) usesBits.push('ускор.: ' + (S.uses.quicken ? '✔' : '—'));
     const chips = statusChips().map(c => `<span class="st-chip ${c[1]}">${c[0]}</span>`).join('');
-    $('#hero-panel').innerHTML =
+    const portrait = $('#hero-portrait');
+    if (portrait.dataset.key !== heroKey()) {
+      portrait.dataset.key = heroKey();
+      portrait.style.setProperty('--tone', HeroArt.accent(S.cls));
+      portrait.innerHTML = HeroArt.portrait(S.cls, S.gender === 'f');
+    }
+    portrait.classList.toggle('ha-injured', hpPct <= 30);
+    $('#hero-values').innerHTML =
       `<div class="hp-line"><div class="hpbar${hpPct <= 30 ? ' low' : ''}"><i style="width:${hpPct}%"></i></div>` +
       `<span class="hp-txt">${Math.max(0, hpShown)}/${S.maxHp}</span></div>` +
       `<div class="xp-line"><span>Опыт</span><div class="xpbar"><i style="width:${xpPct}%"></i></div>` +
@@ -885,7 +924,7 @@
     if (S.roomType === 'chest' && !S.chestOpened) mk('📦 Открыть сундук', doOpenChest);
     if (S.roomType === 'vault' && (S.vaultLeft || 0) > 0) mk('📦 Открыть сундук (осталось ' + S.vaultLeft + ')', doOpenVault);
     if ((S.roomType === 'fountain' || S.roomType === 'sanctuary' || S.roomType === 'vault') && !S.fountainUsed) mk('💧 Выпить воды фонтана', doFountain);
-    if (S.roomType === 'merchant' || S.roomType === 'sanctuary') mk('🛒 Торговец', () => { renderShop(); openModal('modal-shop'); });
+    if (S.roomType === 'merchant' || S.roomType === 'sanctuary') mk('🛒 Торговец', openShop);
     if (S.roomType === 'three_doors' && !S.inv.some(i => i.kind === 'key')) mk('🚪 Войти в открытую дверь', doEnterSection);   // v-o: с ключом дверь уже захлопнута
     if (S.roomType === 'keychest') {
       if (!S.chestOpened) mk('📦 Открыть сундук', doOpenSectionChest);
@@ -1090,7 +1129,6 @@
     }, dur + 30);
   }
   // Сближение атакующего с целью (ближний бой): шаг к цели, выпад, затем возврат.
-  const MELEE_GAP = 52;   // пиксельная дистанция до цели после сближения
   function moveToward(uid, targetUid) {
     const el = unitEl(uid);
     if (!el || speed === 0) return Promise.resolve(false);
@@ -1098,10 +1136,21 @@
     if (!from || !to) return Promise.resolve(false);
     const scW = $('#scene').getBoundingClientRect().width;
     const dir = to.x >= from.x ? 1 : -1;
-    let dest = to.x - dir * MELEE_GAP;   // встать перед целью, со стороны подхода
+    // Учитываем размер фигуры и вылет на последние 15 px, чтобы удар
+    // пришёлся по цели, а не прошёл сквозь неё на большом экране.
+    const heroHeight = unitEl('hero')?.clientHeight || 140;
+    const enemyHeight = unitEl(uid === 'hero' ? targetUid : uid)?.clientHeight || heroHeight;
+    const reach = uid === 'hero' ? heroHeight * .37 + enemyHeight * .17 : heroHeight * .13 + enemyHeight * .26;
+    const gap = Math.min(scW * .34, reach) + 15;
+    if (Math.abs(to.x - from.x) <= gap) return Promise.resolve(false);
+    let dest = to.x - dir * gap;
     dest = Math.max(46, Math.min(scW - 46, dest));
     const dx = dest - from.x;
     if (Math.abs(dx) < 24) return Promise.resolve(false);
+    if (uid === 'hero') {
+      el.classList.add('ha-closing');
+      HeroMotion.step(el, speed, false);
+    }
     const dur = Math.round(300 / speed);
     const jab = Math.max(60, Math.round(110 / speed));
     el.style.transition = 'transform ' + dur + 'ms ease-out';
@@ -1117,7 +1166,11 @@
   function moveBack(uid) {
     const el = unitEl(uid);
     if (!el) return Promise.resolve();
-    const dur = Math.round(340 / speed);
+    const dur = speed ? Math.round(340 / speed) : 0;
+    if (uid === 'hero') {
+      el.classList.remove('ha-closing');
+      HeroMotion.step(el, speed, true);
+    }
     el.style.transition = 'transform ' + dur + 'ms ease-in-out';
     el.style.transform = 'translateX(0px)';
     return new Promise(res => setTimeout(() => {
@@ -1130,7 +1183,7 @@
   function resetHero() {
     const el = $('#sc-hero .dd-sp');
     if (!el) return;
-    el.classList.remove('fleeing', 'dying', 'hit', 'lunge-r', 'lunge-l', 'pulse');
+    el.classList.remove('fleeing', 'dying', 'hit', 'lunge-r', 'lunge-l', 'pulse', 'ha-closing');
     el.style.transition = '';
     el.style.transform = '';
     el.style.animationDuration = '';
@@ -1270,7 +1323,12 @@
           await Fx.chargeGlow(hm.x, hm.y, st);          // искры сходятся в ладони
         }
         const moved = (!spell && !ev.ranged) ? await moveToward('hero', ev.target) : false;
-        if (!moved && !spell) animClass('hero', 'lunge-r', 560);
+        if (!spell && !ev.ranged && speed) {
+          const hero = unitEl('hero');
+          const drop = (unitMid(ev.target).y - unitMid('hero').y) / Math.max(1, hero.clientHeight);
+          HeroMotion.attack(hero, S.cls, speed, { aim: Math.max(-.4, Math.min(1, drop * 3)) });
+        }
+        if (!moved && ev.ranged && !spell) animClass('hero', 'lunge-r', 560);
         const b = badgeAt('hero',
           `<div class="rb-main">d20: ${ev.roll}</div>` +
           `<div class="rb-sub">${ev.spell || ev.weapon || 'Атака'} · ${fmtB(ev.bonus)}` +
@@ -1319,7 +1377,7 @@
         // v=20261216f: исход по герою; промах при щите — рассеивание «блок» (порт 2.0)
         Dir.strike({ t: 'eatk', uid: ev.uid, res: ev.res, ranged: !!ev.ranged }, S.cls, !!(S.eq && S.eq.shield));
         if (speed !== 0) Sound.result(ev, false);
-        if (ev.res === 'miss') floatAt('hero', 'блок', 'miss');
+        if (ev.res === 'miss') floatAt('hero', S.eq.shield ? 'блок' : 'мимо', 'miss');
         await sleep(ev.res === 'miss' ? 320 : 240);
         b.remove();
         if (moved) await moveBack(ev.uid);
@@ -1403,6 +1461,7 @@
         // героя), Огненные ладони (огонь на каждом); одиночные — рябь/волна шёпота
         if (speed !== 0 && ev.sid) {
           const st = Fx.styleFor(ev.sid, ev.dtype);
+          if (!ev.from && ev.first !== false) HeroMotion.attack(unitEl('hero'), S.cls, speed, {spell:true});
           const p = unitMid(ev.uid);
           const aoe = !!(st.aoe || (SPELLS[ev.sid] && SPELLS[ev.sid].target === 'allEnemies'));
           if (aoe && ev.first !== false) {
@@ -1899,7 +1958,7 @@
     });
     body.innerHTML =
       `<div class="inv-grid"><div>` +
-      `<div class="doll">${Sprites.svg(heroSpriteKey(), '')}` +
+      `<div class="doll">${Sprites.svg(heroSpriteKey(), '', heroGear())}` +
       eqSlotHtml('weapon') + eqSlotHtml('armor') + eqSlotHtml('shield') + eqSlotHtml('cloak') + eqSlotHtml('ring') +
       `</div>${invStatsHtml()}</div>` +
       `<div class="inv-list"><h3 style="color:var(--gold);margin-bottom:8px">Сумка (${S.inv.length}) · 💰 ${S.gold}</h3>${list}</div></div>`;
@@ -2032,12 +2091,17 @@
   }
 
   // ═══ ЛАВКА ═══
+  function openShop() {
+    if (busy || !S?.merchant) return;
+    renderShop();
+    openModal('modal-shop');
+  }
   function renderShop() {
     const body = $('#shop-body');
     const st = S.merchant;
-    let h = `<div class="gold-line">💰 Ваше золото: <b>${S.gold}</b> · торговец скупает за 40% цены</div>`;
+    let h = `<div class="shop-prices">${TownArt.portrait}<div class="gold-line">💰 Ваше золото: <b>${S.gold}</b> · торговец скупает за 40% цены</div></div>`;
     h += '<div class="shop-grid"><div class="shop-doll"><h4>Ваше снаряжение</h4>';
-    h += `<div class="doll">${Sprites.svg(heroSpriteKey(), '')}` +
+    h += `<div class="doll">${Sprites.svg(heroSpriteKey(), '', heroGear())}` +
       eqSlotHtml('weapon') + eqSlotHtml('armor') + eqSlotHtml('shield') + eqSlotHtml('cloak') + eqSlotHtml('ring') +
       `</div>${invStatsHtml()}` +
       '<div class="inv-empty">клик по надетой вещи — снять её; кнопка «Надеть» в списке «Продать» вернёт её обратно</div></div>';
@@ -2489,6 +2553,10 @@
         else if (mq.addListener) mq.addListener(onMq);
       }
     }
+    $('#svg-defs').innerHTML = Sprites.defs();
+    for (const plane of document.querySelectorAll('#scene .sc-wall, #scene .sc-floor')) {
+      plane.innerHTML = Materials.stonework;
+    }
     // титул
     refreshTitle();
     $('#btn-stats-title').onclick = () => { renderStats(); openModal('modal-stats'); };
@@ -2501,6 +2569,9 @@
     };
     $('#btn-gender-m').onclick = () => { creGender = 'm'; renderCre(); };
     $('#btn-gender-f').onclick = () => { creGender = 'f'; renderCre(); };
+    $('#btn-preview').onclick = () => HeroMotion.attack($('#cre-figure'), creCls, 1, {
+      spell: creCls === 'sorcerer' || creCls === 'bard'
+    });
     $('#btn-start-run').onclick = startRun;
     // звук: кнопка 🔊/🔇 + тик на все кнопки + разблокировка AudioContext первым тапом
     const syncSoundBtn = () => { $('#btn-sound').textContent = Sound.muted() ? '🔇' : '🔊'; };
@@ -2520,6 +2591,9 @@
       speed = speed === 1 ? 2.2 : speed === 2.2 ? 0 : 1;
       $('#btn-speed').textContent = 'Темп: ' + (speed === 1 ? 'обычный' : speed === 2.2 ? 'быстрый' : 'мгновенно');
       $('#scene').classList.toggle('no-anim', speed === 0);
+      if (!speed) {
+        for (const a of $('#sc-hero').getAnimations({subtree:true})) a.cancel();
+      }
     };
     $('#btn-inv').onclick = () => { renderInv(); openModal('modal-inv'); };
     $('#btn-inv2').onclick = () => { renderInv(); openModal('modal-inv'); };
