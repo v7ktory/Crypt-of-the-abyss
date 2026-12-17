@@ -1,0 +1,83 @@
+name: Living Heroes
+on:
+  pull_request:
+    branches: [feature/living-heroes-vctr]
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Publish the reviewed Living Heroes release to Pages
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npm run build:portable
+      - uses: actions/upload-artifact@v4
+        with:
+          name: living-heroes
+          path: |
+            dist/
+            portable/
+          if-no-files-found: error
+      - run: npx playwright install --with-deps chromium webkit firefox
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-diagnostics
+          path: test-results/
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name == 'workflow_dispatch' && inputs.deploy && github.repository == 'v7ktory/Crypt-of-the-abyss' && github.ref == 'refs/heads/feature/living-heroes-vctr'
+        with:
+          path: dist
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install chromium
+      - run: npm run test:e2e -- --project=chromium game.spec.ts
+  deploy:
+    needs: [verify, desktop]
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy && github.repository == 'v7ktory/Crypt-of-the-abyss' && github.ref == 'refs/heads/feature/living-heroes-vctr'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v4
