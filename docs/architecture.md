@@ -44,3 +44,11 @@ Dexie opens the `living-heroes` database, schema 1, table `saves`. A row holds a
 | No persisted Living Heroes motion key | System motion preference, normal speed, high quality and master gain 0.8 by default |
 
 Each write snapshots its data, checks the current revision, copies the prior row to previous and replaces current in a transaction. The previous row is a rolling technical backup, not another slot. A stale writer switches to memory and warns. Export before closing that tab. Import validates the size, tree shape, catalog IDs, run schema, class ownership and preferences before confirmation. A warning exposes original values where available. JSON files are plaintext. No cloud synchronization is performed.
+
+## Enemy art and actions
+
+The game keeps 36 sprite keys for save compatibility. `src/renderer/enemies.js` dispatches to the TypeScript drawing routines in `bestiary/` and caches 38 plates. The encounter ID selects a distinct duelist and elder dragon. Every plate faces left on a 300-unit grid, anchored at (150, 286). Draw joints around explicit pivots and keep fixed placement on a separate group so the animation can replace a joint transform safely.
+
+`enemy-motion.ts` indexes gestures in the same order as the attacks in the monster definition. The presenter resolves the engine event against that list before rendering. Add a gesture for each new attack slot. The 260 ms projectile release and 430 ms impact share the director's tempo. The siren stays in place to launch shards, while the rules retain her original attack classification. Ranged gear stays on the live SVG and is excluded from melee atlases. Breath, gaze and voice effects follow the moving head using its screen matrix. The stage removes effects on interruption.
+
+Run `npm run test:e2e -- bestiary.spec.ts` after building to exercise all attack slots, active specials, speed settings and an actual dragon encounter. The animation sample in the README shows the joint tracks at about half speed, isolated from travel and hit effects.

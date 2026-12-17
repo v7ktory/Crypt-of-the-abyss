@@ -4,7 +4,9 @@ A single-player, turn-based dungeon crawler in Russian and English. Choose one o
 
 ![Dungeon in high graphics mode](docs/screenshots/crypt-3d.webp)
 
-**Settings → Graphics → High · 3D** uses WebGL 2 for the dungeon. The stonework, gate and steps cast shadows. The original articulated heroes and enemies cast projected silhouettes during combat. **Low · 2D** keeps the original illustrated room and reduces GPU work. Devices without WebGL 2 use the illustrated room automatically.
+**Settings → Graphics → High · 3D** uses WebGL 2 for the dungeon. The stonework, gate and steps cast shadows. The articulated heroes and enemies cast projected silhouettes during combat. **Low · 2D** keeps the original illustrated room and reduces GPU work. Devices without WebGL 2 use the illustrated room automatically.
+
+[View the 38 enemy illustrations](docs/screenshots/bestiary.webp) · [Watch six attacks in slow motion](docs/screenshots/monster-attacks.gif)
 
 ## Quick start
 

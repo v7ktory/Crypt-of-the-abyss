@@ -15,6 +15,7 @@ import { TownArt } from '../renderer/townsfolk'
 import { Fx } from '../renderer/fx'
 import { stage } from '../renderer/stage'
 import { playback } from '../renderer/playback'
+import { enemyContact } from '../renderer/enemy-motion'
 import { createCombatDirector } from '../renderer/presentation'
 import { Sound } from '../audio/sound'
 import { Music } from '../audio/music'
@@ -526,7 +527,7 @@ export function bindGame(){
         `<div class="e-sub">${e.boss ? base.name + ' · ' : ''}${e.mini ? '⚔ Мини-босс · ' : ''}${e.caster ? '✦ Осквернённый · ' : ''}КД ${e.ac}</div>` +
         `<div class="e-hpbar"><i style="width:${Math.max(0, Math.round(e.hp / e.maxHp * 100))}%"></i></div>` +
         `<div class="e-hptxt">${Math.max(0, e.hp)} / ${e.maxHp}</div></div>` +
-        `<div class="e-sprite">${Sprites.svg(base.sprite, 'enemy-sp')}</div>`;
+        `<div class="e-sprite">${Sprites.svg(base.sprite, 'enemy-sp', {id:e.id})}</div>`;
       // ⓘ — карточка врага; stopPropagation, чтобы не срабатывал выбор цели
       d.querySelector('.e-info').onclick = ev => { ev.stopPropagation(); showEnemyInfo(e, ev.currentTarget); };
       d.onclick = () => { if(busy)return;targetUid = e.uid; renderTargeting(); updateActions(); };
@@ -1207,26 +1208,28 @@ export function bindGame(){
         break;
       }
       case 'eatk': {
+        const en = S.enemies.find(x => x.uid === ev.uid);
+        const eb = en && ENEMIES[en.id];
+        const attackIndex = eb?.attacks.findIndex(a=>a.name===ev.attack) ?? 0;
+        const cue = { ...ev, attackIndex };
         if (speed !== 0) {
-          const en = S.enemies.find(x => x.uid === ev.uid);
-          const eb = en && ENEMIES[en.id];
           Sound.enemyVoice((eb && (eb.etype || ETYPES[en.id])) || 'beast', en ? en.id : null, eb ? eb.size : null);
           Sound.swing();
         }
         Dir.dice({ dice:ev.dice, roll: ev.roll, res: ev.res, foe: 1 }); if (speed !== 0) Sound.dice(speed);
 
-        const moved = !ev.ranged ? await moveToward(ev.uid, 'hero') : false;
+        const moved = !ev.ranged && eb?.sprite !== 'sirena' ? await moveToward(ev.uid, 'hero') : false;
 
-        Dir.prepare({t:'eatk',uid:ev.uid,ranged:ev.ranged}, S.cls);
+        Dir.prepare(cue, S.cls);
         const b = badgeAt(ev.uid,
           `<div class="rb-main">${ev.name}: d20 ${ev.roll}</div>` +
           `<div class="rb-sub">${ev.attack} · ${fmtB(ev.bonus)}` + (ev.cw ? ` · колкое слово −${ev.cw}` : '') + '</div>');
-        await sleep(430);
+        await sleep(enemyContact);
         const rt = ev.res === 'crit' ? 'КРИТ!' : ev.res === 'hit' ? 'попадание' : 'мимо';
         const rc = ev.res === 'crit' ? 'crit' : ev.res === 'hit' ? 'ok' : 'bad';
         b.insertAdjacentHTML('beforeend', `<div class="rb-res ${rc}">= ${ev.total} vs КД ${ev.ac} — ${rt}</div>`);
         // v=20261216f: исход по герою; промах при щите — рассеивание «блок» (порт 2.0)
-        Dir.strike({ t: 'eatk', uid: ev.uid, res: ev.res, ranged: !!ev.ranged }, S.cls, !!(S.eq && S.eq.shield));
+        Dir.strike(cue, S.cls, !!(S.eq && S.eq.shield));
         if (speed !== 0) Sound.result(ev, false);
         if (ev.res === 'miss') floatAt('hero', S.eq.shield ? 'блок' : 'мимо', 'miss');
         await sleep(115);
@@ -1337,6 +1340,11 @@ export function bindGame(){
         break;
       }
       case 'fxnote':
+        if (speed && typeof ev.target === 'number') {
+          const enemy = S.enemies.find(e=>e.uid===ev.target)
+          const ability = enemy && ENEMIES[enemy.id].special?.find(s=>s.name && s.name===ev.text)
+          if (ability || enemy?.caster) Dir.special(ev.target, ability?.type || 'abyss', ability?.t)
+        }
         if (speed !== 0 && ev.sid === 'shield') {         // Щит — барьер вокруг героя
           const p = unitMid('hero');
           await Fx.barrier(p.x, p.y, Fx.styleFor('shield'));

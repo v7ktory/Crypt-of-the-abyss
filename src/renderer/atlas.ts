@@ -11,7 +11,7 @@ function layers(root: SVGGraphicsElement, result: Layer[] = []) {
     paint = ''
   }
   for (const child of root.children) {
-    if (child.matches('.ha-trace')) continue
+    if (child.matches('.ha-trace,.be-aim')) continue
     if (child.matches(joint) || child.querySelector(joint)) {
       flush()
       layers(child as SVGGraphicsElement, result)

@@ -43,3 +43,12 @@
   .dice-tray { left: 8px !important; translate: 0; gap: 0; }
   .v-die { width: min(15cqw, 52px); }
 }
+
+.v-shot, .v-breath {
+  position:absolute;
+  pointer-events:none;
+  filter:drop-shadow(0 0 5px currentColor);
+}
+.v-shot { width:clamp(35px, 8cqw, 74px); translate:-50% -50%; }
+.v-breath { height:clamp(62px, 37cqh, 165px); transform-origin:0 50%; translate:0 -50%; }
+.v-shot svg, .v-breath svg { display:block; width:100%; height:100%; overflow:visible; }

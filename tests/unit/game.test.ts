@@ -7,6 +7,7 @@ import type { GameEvent } from '../../src/engine/types'
 import { parseRun } from '../../src/persistence/schema'
 import { Playback } from '../../src/renderer/playback'
 import { ENEMIES, CLASSES, WEAPONS, MAX_HARD_LEVEL } from '../../src/engine/data'
+import { enemyStyle, repertoire, type Kind } from '../../src/renderer/enemy-motion'
 import { Sprites } from '../../src/renderer/sprites'
 it('all enemy drawings have an articulated attack and all hero variants accept each weapon', () => {
   const keys = new Set(Object.values(ENEMIES).map((e) => e.sprite))
@@ -25,6 +26,22 @@ it('all enemy drawings have an articulated attack and all hero variants accept e
         expect(svg).toContain('ha-model')
         expect(svg).not.toMatch(/NaN|undefined/)
       }
+})
+it('maps each attack slot to its own motion and uses the right ranged equipment', () => {
+  const kinds = new Set()
+  for (const [id, enemy] of Object.entries(ENEMIES)) {
+    const svg = Sprites.svg(enemy.sprite, 'enemy-sp', { id })
+    const kind = svg.match(/data-kind="([^"]+)"/)?.[1] as Kind
+    kinds.add(kind)
+    expect(repertoire[kind], id).toHaveLength(enemy.attacks.length)
+    expect(new Set(repertoire[kind]).size, id).toBe(enemy.attacks.length)
+    enemy.attacks.forEach((attack, i) => {
+      const style = enemyStyle(kind, i)
+      expect(['bow', 'knife', 'bolt'].includes(style), id).toBe(!!attack.ranged)
+      if (attack.ranged) expect(svg).toContain('class="be-aim"')
+    })
+  }
+  expect(kinds.size).toBe(Object.keys(ENEMIES).length)
 })
 it('reports real advantage dice, critical damage and misses, with pure odds previews', () => {
   const results = new Set<string>()

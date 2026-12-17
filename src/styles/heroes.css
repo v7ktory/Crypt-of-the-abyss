@@ -76,21 +76,27 @@
   .enemy-unit { --be-delay: -.3s; }
   .enemy-unit:nth-child(2) { --be-delay: -1.84s; }
   .enemy-unit:nth-child(3) { --be-delay: -4.18s; }
-  .be-pulse {
-    transform-box: fill-box; transform-origin: 50% 30%;
-    animation: be-throb 2.45s ease-out var(--be-delay) infinite;
-  }
-  .dd-head .be-stare { animation: be-watch 6.7s ease-in-out var(--be-delay) infinite; }
-  .be-jaw { animation: be-gnash 5.2s ease-out var(--be-delay) infinite; }
-  .dd-head .be-jaw { animation-duration: 7.3s; }
-  .dd-head .be-drop { animation: be-drip 3.9s ease-in var(--be-delay) infinite; }
-  .dd-head g:nth-child(odd) > .be-drop { animation-duration: 5.3s; }
+  .be-aim { opacity: 0; }
+  .be-body { animation: be-breathe 4.6s ease-in-out var(--be-delay, 0s) infinite; }
+  :is(.be-rat, .be-goblin, .be-kobold, .be-ghast) .be-body { animation-duration: 2.85s; }
+  .be-cloak { animation: be-draft 6s ease-in-out var(--be-delay, 0s) infinite; }
+  .dd-head .be-stare { animation: be-watch 6.7s ease-in-out var(--be-delay, 0s) infinite; }
+  .be-jaw { animation: be-gnash 6.3s ease-out var(--be-delay, 0s) infinite; }
+  .be-maw { animation: be-maw 6s ease-in-out alternate infinite; }
+  .be-erinni .dd-wing-r { animation: be-hum .22s ease-in-out infinite alternate; }
+  .be-harpy .dd-wing-r, .be-vrock .dd-wing-r { animation: be-draft 3s ease-in-out infinite; }
 }
-@keyframes be-throb {
-  0%, 15%, 34%, 100% { transform: none; }
-  7% { transform: scale(1.09,1.12); }
-  24% { transform: scale(1.04,1.07); }
+@keyframes be-breathe {
+  0%, 96%, 100% { transform: none; }
+  41% { transform: translateY(-1.3px) rotate(1.2deg) scaleY(1.025); }
 }
+@keyframes be-draft {
+  0%, 66%, 100% { transform: none; }
+  35% { transform: rotate(-6deg); }
+  48% { transform: rotate(-2deg); }
+}
+@keyframes be-hum { to { transform: rotate(-9deg); } }
+@keyframes be-maw { to { transform: rotate(-42deg); } }
 @keyframes be-watch {
   0%, 46%, 72%, 100% { transform: none; }
   48%, 60% { transform: translateX(-1.6px); }
@@ -98,17 +104,8 @@
 }
 @keyframes be-gnash {
   0%, 52%, 60%, 66%, 100% { transform: none; }
-  55% { transform: translateY(-5px); }
-  63% { transform: translateY(-3px); }
-}
-@keyframes be-drip {
-  0%, 73% { transform: none; opacity: 0; }
-  80% { transform: translateY(3px); opacity: 1; }
-  92% { opacity: 1; }
-  100% { transform: translateY(40px); opacity: 0; }
-}
-@media not all {
-  .enemy-unit .e-sprite, .be-model * { animation: none; }
+  55% { transform: rotate(-7deg); }
+  63% { transform: rotate(-4deg); }
 }
 .enemy-unit .e-card {
   --dim: #cbb494; --faint: #b39371;
