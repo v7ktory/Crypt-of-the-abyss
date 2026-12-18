@@ -190,17 +190,22 @@ function nether(id: Form, skin: Pigment) {
         : repeat(7, (i) => at(65 + i * 24, 266 + (i % 2) * 13, flare, 1.8 + (i % 2) * 0.5, -15 + i * 8)),
     )
   return repeat(2, (i) =>
-    at(
+    joint(
+      i ? 'be-stride' : 'be-lead',
       i ? 191 : 96,
       179,
-      cut('M-30 -9L21 -27L45 18L18 60L34 97L-32 106L-21 87L1 78L-19 53L-11 38Z', dark, 7) +
-        fill('M-25 -8L13 -12L25 14L-5 5L4 39L25 24L3 57L14 76L-14 54L-4 35Z', mid) +
-        scratch('M-21 -10L4 -12L12 -6M-13 47L-5 56L8 51', lit, 3) +
-        (id === 'vrock' || id === 'harpy'
-          ? at(2, 89, talons(skin), 0.86, 40)
-          : teeth(-25, 98, 5, 1.1, -6, true) + hatch(7, 66, 4, 14)),
-      1,
-      i ? -12 : 5,
+      at(
+        i ? 191 : 96,
+        179,
+        cut('M-30 -9L21 -27L45 18L18 60L34 97L-32 106L-21 87L1 78L-19 53L-11 38Z', dark, 7) +
+          fill('M-25 -8L13 -12L25 14L-5 5L4 39L25 24L3 57L14 76L-14 54L-4 35Z', mid) +
+          scratch('M-21 -10L4 -12L12 -6M-13 47L-5 56L8 51', lit, 3) +
+          (id === 'vrock' || id === 'harpy'
+            ? at(2, 89, talons(skin), 0.86, 40)
+            : teeth(-25, 98, 5, 1.1, -6, true) + hatch(7, 66, 4, 14)),
+        1,
+        i ? -12 : 5,
+      ),
     ),
   )
 }

@@ -254,7 +254,7 @@ test('all 36 models articulate and die at 1x and 2.2x and stay still in instant 
           director.prepare({ t: 'eatk', uid: 1 }, 'fighter')
           director.death({ id, uid: 1 }, family)
           for (const [node, base] of [
-            [part, 510],
+            [part, 650],
             [sp, 630],
           ] as const) {
             const anim = node.getAnimations().find((a) => !('animationName' in a))
@@ -321,4 +321,27 @@ test('room nine guardian and second wind leave the main action available', async
   await expect(page.locator('#btn-attack')).toBeEnabled()
   await page.click('#btn-abilities')
   await expect(page.locator('.pp-item').filter({ hasText: 'Второе дыхание' })).toBeDisabled()
+})
+
+test('English sidebar and keyboard share the paladin smite toggle', async ({ page }) => {
+  const run = encounter('paladin')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.addInitScript((data) => localStorage.setItem('dnd-crypt-save-v1', JSON.stringify(data)), run)
+  await page.goto('./')
+  await page.click('#btn-lang')
+  await page.locator('.slot-row.filled .slot-choice').click()
+  const side = page.locator('.hero-actions')
+  const smite = side.getByRole('button', { name: 'Divine Smite' })
+  await expect(smite).toHaveAttribute('aria-pressed', 'false')
+  await smite.press('Enter')
+  await expect(smite).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('#btn-smite')).toHaveClass(/\bon\b/)
+  await expect(side.getByRole('button', { name: 'Shield of Faith' })).toBeEnabled()
+  await page.click('#btn-smite')
+  await expect(smite).toHaveAttribute('aria-pressed', 'false')
+  expect(
+    await side
+      .locator('.hero-key')
+      .evaluateAll((nodes) => nodes.map((n) => n.getAttribute('aria-label')).join(' ')),
+  ).not.toMatch(/[а-яё]/i)
 })

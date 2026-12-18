@@ -36,6 +36,8 @@ For a separate local copy, run `npm run build:portable` and open **portable/inde
 4. Equip gear outside combat. Check the merchant, rest when possible and use the contextual room controls. Defeat the dragon and open all three vault chests for victory. Death clears only the fallen class slot. Records survive.
 5. The speed button cycles through 1×, 2.2× and instant. Skip finishes playback. Settings include motion, quality and sound. Try low graphics on slow devices. The game follows reduced motion by default.
 
+During combat on wider screens, the hero panel offers one-click skills and spells. Numbers on skills show remaining uses. Roman numerals show spell level and ∞ marks a cantrip. Hover for full names and descriptions. Select the Skills or Spells heading to see details or set sorcerer overchannel in the spellbook. Compact layouts keep the action menus along the bottom.
+
 On the keyboard, use Tab to focus controls, Enter or Space to activate them, I or Ш for inventory and Escape to dismiss ordinary dialogs. Enter or Space attacks when the battlefield has focus. Use **Menu → Save and exit** before closing. Some progression choices require an answer. On small screens the hero and journal controls expand into scrollable dialogs.
 
 ## Saves and backups

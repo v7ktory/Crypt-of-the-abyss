@@ -200,33 +200,6 @@ export const HeroMotion = (() => {
         [1, 0],
       ])
   }
-  function step(root: Root, speed: number, returning: boolean) {
-    const move = sequence(root, speed, returning ? 340 : 410)
-    const dir = returning ? -1 : 1
-    move('lead', [
-      [0, 0],
-      [0.35, -15 * dir, 0, -8],
-      [0.8, 4 * dir],
-      [1, 0],
-    ])
-    move('trail', [
-      [0, 0],
-      [0.45, 12 * dir],
-      [0.76, -9 * dir, 0, -6],
-      [1, 0],
-    ])
-    move('pose', [
-      [0, 0],
-      [0.4, 4 * dir, 0, -5],
-      [0.82, 1, 0, 3],
-      [1, 0],
-    ])
-    move('cape', [
-      [0, 0],
-      [0.45, 9 * dir],
-      [1, 0],
-    ])
-  }
   function react(root: Root, speed: number, kind: string) {
     const move = sequence(root, speed, 350)
     const block = kind === 'block'
@@ -252,5 +225,5 @@ export const HeroMotion = (() => {
       [1, 0],
     ])
   }
-  return { attack, step, react }
+  return { attack, react }
 })()

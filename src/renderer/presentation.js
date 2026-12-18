@@ -225,7 +225,7 @@ export function createCombatDirector({ scene, unit, point, tempo }) {
     }
   }
   // исход: промах — откат или рассеивание о щит; попадание — дуга клинка + свечение + искры;
-  // крит — зум сцены и золотой взрыв
+  // крит — золотая вспышка на цели
   function strike(ev, cls, shield) {
     if (!tempo()) return
     const target = ev.t === 'atk' ? ev.target : 'hero',
@@ -267,11 +267,7 @@ export function createCombatDirector({ scene, unit, point, tempo }) {
       scatter(p, color, 7)
     }
     if (ev.res === 'crit') {
-      animate(
-        scene,
-        [{ scale: 1 }, { scale: 1.055, offset: 0.17 }, { scale: 1.055, offset: 0.36 }, { scale: 1 }],
-        470,
-      )
+      glow(p, '#ffdc6b', 1.65)
       scatter(p, '#ffec93', 19)
     }
   }

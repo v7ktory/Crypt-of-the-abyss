@@ -134,7 +134,10 @@ function bulkLegs([lit, mid, dark]: Pigment, hoof: boolean, mummy: boolean) {
     cut('M2 85L31 81L48 109L-31 114L-22 98Z', hoof ? shade : dark, 6) +
     fill('M-26 109L-18 98L6 92L3 102L15 91L39 101L10 104L3 100L-4 109Z', mid) +
     (hoof ? fill('M0 94L-10 115L2 116ZM27 90L19 111L33 118Z') : teeth(-25, 106, 4, 1.1, -3))
-  return at(93, 169, leg, 1, 6) + joint('be-stride', 190, 182, at(190, 176, leg, 1, -9))
+  return (
+    joint('be-lead', 106, 178, at(93, 169, leg, 1, 6)) +
+    joint('be-stride', 190, 182, at(190, 176, leg, 1, -9))
+  )
 }
 export function horde(id: Monster) {
   const skin = skins[id],

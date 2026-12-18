@@ -2,6 +2,7 @@
 // text or random rolls here. The same pose drives SVG, Pixi and the floor cast.
 export const enemyContact = 430
 export const enemyRelease = 260
+export const enemyRecovery = 650
 export const repertoire = {
   rat: ['bite'],
   kobold: ['bite'],
@@ -57,7 +58,14 @@ function play(node: Element | null, speed: number, frames: Keyframe[], end: numb
   active.set(node, node.animate(frames, { duration: end / speed }))
 }
 function track(root: Element, speed: number) {
-  return (part: string | Element, wind: Pose, strike: Pose, hit = enemyContact, end = 510, load = 0.59) => {
+  return (
+    part: string | Element,
+    wind: Pose,
+    strike: Pose,
+    hit = enemyContact,
+    end = enemyRecovery,
+    load = 0.59,
+  ) => {
     const el = typeof part === 'string' ? root.querySelector('.' + part) : part
     if (!el) return
     const pose = (ms: number, [r, x = 0, y = 0, s = 1]: Pose, easing = 'ease-out') => ({
@@ -71,7 +79,7 @@ function track(root: Element, speed: number) {
       [
         { offset: 0, easing: 'cubic-bezier(.36,.03,.35,1)' },
         pose(hit * load, wind, 'ease-in'),
-        pose(hit * (load + 0.1), wind, 'cubic-bezier(.54,0,.24,1)'),
+        pose(hit * (load + 0.055), wind, 'cubic-bezier(.43,0,.32,1)'),
         pose(hit, strike, 'cubic-bezier(.28,.04,.46,.99)'),
         { offset: 1 },
       ],
@@ -187,7 +195,7 @@ export function enemyAttack(root: Element, kind: Kind, style: Style, speed: numb
     return
   }
   if (bite) {
-    move('be-jaw', [-31], [5], beat, 510, 0.65)
+    move('be-jaw', [-31], [5], beat, enemyRecovery, 0.65)
     move('be-maw', [-33, 0, 0, 1.14], [40, 0, 0, 0.75])
     move('dd-arm-l', [-14], [11], beat, 620)
   } else if (style === 'lash') {

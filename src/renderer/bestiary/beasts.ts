@@ -244,8 +244,8 @@ export function beast(id: keyof typeof packs) {
         : cut('M111 168L138 178L188 166L182 186L143 224L123 193Z', '#862622') + bones(134, 182, 0.76))
     return (
       tail +
-      at(111, 185, paw(fur), 0.82, 24) +
-      at(191, 178, paw(fur), 0.87, -21) +
+      joint('be-lead', 111, 185, at(111, 185, paw(fur), 0.82, 24)) +
+      joint('be-stride', 191, 178, at(191, 178, paw(fur), 0.87, -21)) +
       joint(
         'be-body',
         151,
@@ -274,33 +274,33 @@ export function beast(id: keyof typeof packs) {
   if (rat)
     return (
       tail +
-      at(203, 182, paw(fur), 0.73, -25) +
+      joint('be-lead', 203, 182, at(203, 182, paw(fur), 0.73, -25)) +
       joint(
         'be-body',
         207,
         173,
-        at(87, 178, paw(fur), 0.74, 16) +
+        joint('be-stride', 87, 178, at(87, 178, paw(fur), 0.74, 16)) +
           back +
           at(-13, 31, head, 1.04, -6) +
-          joint('dd-arm-l', 146, 159, at(148, 162, paw(fur), 0.91, 22)),
+          joint('be-lead', 146, 159, joint('dd-arm-l', 146, 159, at(148, 162, paw(fur), 0.91, 22))),
       ) +
-      at(239, 162, paw(fur), 0.88, -1)
+      joint('be-stride', 239, 162, at(239, 162, paw(fur), 0.88, -1))
     )
   const arm = joint('dd-arm-l', 148, 137, at(145, 144, paw(fur), 1.04, 9), dead ? 'claw' : undefined)
   const body =
     (dragon ? joint('dd-wing-r', 176, 119, at(-28, -26, wing(fur), 1.15, -3)) : '') +
-    at(83, 149, paw(hues.void, true), 0.94, 15) +
+    joint('be-stride', 83, 149, at(83, 149, paw(hues.void, true), 0.94, 15)) +
     back +
     mane +
     neck +
     at(dragon ? -2 : -4, dragon ? -36 : 7, head) +
-    arm
+    joint('be-lead', 148, 137, arm)
   return (
     (elder ? '' : tail) +
-    at(206, 154, paw(hues.void, true), 0.93, 2) +
+    joint('be-lead', 206, 154, at(206, 154, paw(hues.void, true), 0.93, 2)) +
     (lizard ? at(176, 161, paw(fur), 0.92, -7) : '') +
     joint('be-body', 207, 173, body) +
-    at(224, 149, paw(fur), 1, -7) +
+    joint('be-stride', 224, 149, at(224, 149, paw(fur), 1, -7)) +
     (elder ? tail : '')
   )
 }

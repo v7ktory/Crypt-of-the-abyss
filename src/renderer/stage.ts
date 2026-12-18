@@ -3,7 +3,7 @@ import { useEffect } from 'react'
 import { patch, useSession } from '../app/session'
 import { playback } from './playback'
 import { Actor } from './atlas'
-import { HeroMotion } from './hero-motion'
+import { travelPlan, walkingPose } from './travel'
 export function distance(dx: number, heroHeight: number, foeHeight: number, hero: boolean) {
   const reach = hero ? heroHeight * 0.37 + foeHeight * 0.17 : heroHeight * 0.13 + foeHeight * 0.26
   return Math.sign(dx) * Math.max(Math.abs(dx) * 0.18, Math.abs(dx) - reach)
@@ -22,6 +22,8 @@ class Stage {
   private crypt?: ReturnType<typeof import('./crypt').createCrypt>
   private triedCrypt = false
   private frame = 0
+  private roomWidth = 0
+  private roomHeight = 0
   private unwatch: () => void
   constructor(scene: HTMLElement) {
     this.scene = scene
@@ -29,6 +31,8 @@ class Stage {
     this.observer = new ResizeObserver(() => {
       cancelAnimationFrame(this.frame)
       this.frame = requestAnimationFrame(() => {
+        // ResizeObserver also delivers initial and subpixel notifications.
+        if (this.roomWidth === this.scene.clientWidth && this.roomHeight === this.scene.clientHeight) return
         if (this.current) this.stop()
         this.resize()
       })
@@ -80,9 +84,9 @@ class Stage {
   }
   private lost = (event: Event) => {
     event.preventDefault()
+    this.hasGPU = false
     this.stop()
     this.app.stop()
-    this.hasGPU = false
     this.app.canvas.hidden = true
     patch({ renderer: 'SVG' })
   }
@@ -93,6 +97,8 @@ class Stage {
     this.resize()
   }
   private resize() {
+    this.roomWidth = this.scene.clientWidth
+    this.roomHeight = this.scene.clientHeight
     const high = useSession.getState().settings.quality === 'high'
     this.crypt?.update(high)
     if (high && !this.triedCrypt && this.scene.clientWidth && this.hasGPU) {
@@ -165,7 +171,9 @@ class Stage {
   stop() {
     playback.cancel()
     if (this.current) this.current.svg.dataset.offset = '0'
+    const wasProjected = this.current?.root.visible
     this.current?.end()
+    if (wasProjected && this.hasGPU && !this.stopped) this.app.render()
     if (this.current) this.crypt?.shadows.place(this.current.svg)
     if (this.hasGPU) this.app.ticker.maxFPS = 30
     this.current = undefined
@@ -173,6 +181,24 @@ class Stage {
       if (!('animationName' in animation)) animation.cancel()
     this.scene.querySelector('#sc-fx')?.replaceChildren()
     this.scene.querySelector('#sc-banner-host')?.replaceChildren()
+  }
+  private async travel(actor: Actor, to: number, speed: number, returning: boolean) {
+    const from = actor.motion.x
+    const dx = to - from
+    if (!speed || !dx || playback.instant) return
+    const plan = travelPlan(dx, actor.svg.clientHeight, returning)
+    const pose = walkingPose(actor.svg, dx, plan)
+    try {
+      await playback.tween(actor.motion, to, plan.ms / speed, () => {
+        if (actor !== this.current) return
+        pose.seek((actor.motion.x - from) / dx)
+        if (!actor.root.visible) actor.draw()
+        this.crypt?.shadows.place(actor.svg, actor.root.visible ? actor.motion.x : 0)
+        if (import.meta.env.DEV || navigator.webdriver) actor.svg.dataset.offset = String(actor.motion.x)
+      })
+    } finally {
+      pose.stop()
+    }
   }
   async approach(from: SVGSVGElement, to: SVGSVGElement, hero: boolean, speed: number) {
     if (!speed || !from || !to || playback.instant) return false
@@ -191,27 +217,24 @@ class Stage {
     const webgl = this.hasGPU && useSession.getState().settings.quality === 'high'
     actor.begin(this.scene.getBoundingClientRect(), webgl)
     if (this.hasGPU) this.app.ticker.maxFPS = 60
-    if (hero) HeroMotion.step(from, speed, false)
-    const draw = () => {
-      if (!actor.root.visible) actor.draw()
-      this.crypt?.shadows.place(actor.svg, actor.root.visible ? actor.motion.x : 0)
-      if (import.meta.env.DEV || navigator.webdriver) from.dataset.offset = String(actor.motion.x)
+    if (actor.root.visible) {
+      // Draw the first pose in the same frame in which the SVG is hidden.
+      actor.draw()
+      this.app.render()
     }
     if (import.meta.env.DEV || navigator.webdriver) from.dataset.layer = actor.root.visible ? 'pixi' : 'svg'
-    await playback.tween(actor.motion, dx, 250 / speed, draw)
+    await this.travel(actor, dx, speed, false)
     return this.current === actor
   }
   async back(speed: number) {
     const actor = this.current
     if (!actor) return
     try {
-      if (actor.svg.classList.contains('hero-sp')) HeroMotion.step(actor.svg, speed, true)
-      await playback.tween(actor.motion, 0, speed ? 215 / speed : 0, () => {
-        if (!actor.root.visible) actor.draw()
-        this.crypt?.shadows.place(actor.svg, actor.root.visible ? actor.motion.x : 0)
-      })
+      await this.travel(actor, 0, speed, true)
     } finally {
+      const wasProjected = actor.root.visible
       actor.end()
+      if (wasProjected && this.hasGPU) this.app.render()
       this.crypt?.shadows.place(actor.svg)
       if (this.hasGPU) this.app.ticker.maxFPS = 30
       if (import.meta.env.DEV || navigator.webdriver) actor.svg.dataset.offset = '0'

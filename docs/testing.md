@@ -1,5 +1,9 @@
 # Release verification
 
+## Combat regression checks
+
+Run `npm run test:e2e -- combat-ui.spec.ts` after building. The tests record the scene rectangle on each animation frame during melee and a fireball, including the second cast offer. They also check travel in both directions and compare quick buttons against the full menus. The desktop suite checks keyboard control of Divine Smite in English. The unit suite includes a simulated 240 ms between frames.
+
 ## Environment and reproduction
 
 Cloud Linux ran Debian 13 on a two-CPU quota with an 8 GiB limit and Node 24.22.3. No physical Windows, macOS, Android or iOS devices were attached. Headless Playwright 1.66 used Chromium 160.0.8195.19, Firefox 162.0 and WebKit 27.2. Chromium enabled SwiftShader for the desktop project. No separate installed branded Chrome was available. Firefox needed a process environment that permitted its sandbox initialization. WebKit used local Debian runtime libraries. These are environment details, not application dependencies.

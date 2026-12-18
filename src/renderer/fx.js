@@ -25,7 +25,7 @@ export const Fx = (function () {
     dissonantwhispers: { pal: 'psychic', kind: 'ripple',   size: 1.2,  fly: 'wave' },
     burninghands:      { pal: 'fire',    kind: 'burst',    size: 1.05, fly: null, aoe: true },
     shatter:           { pal: 'thunder', kind: 'burst',    size: 1.15, fly: null, aoe: true, shock: true },
-    fireball:          { pal: 'fire',    kind: 'bigburst', size: 1.6,  fly: 'bigorb', aoe: true, flash: true, quake: true },
+    fireball:          { pal: 'fire',    kind: 'bigburst', size: 1.6,  fly: 'bigorb', aoe: true, flash: true, impactRing: true },
     smite:             { pal: 'radiant', kind: 'flare',    size: 1 },
     shield:            { pal: 'force',   kind: 'barrier' },
     mirrorimage:       { pal: 'force',   kind: 'veil' },
@@ -171,17 +171,6 @@ export const Fx = (function () {
     const f = put('fx-flash', 0, 0, { '--c2': p.c2, '--rgb': p.rgb });
     later(f, 480);
   }
-  // ─── ТРЯСКА СЦЕНЫ (крупный взрыв) ───
-  function quake() {
-    if (speed === 0) return;
-    const sc = document.getElementById('scene');
-    if (!sc) return;
-    sc.classList.remove('fx-quake');
-    void sc.offsetWidth;
-    sc.classList.add('fx-quake');
-    setTimeout(() => sc.classList.remove('fx-quake'), Math.max(ms(340), 340) + 60);   // тряска 320 мс в CSS (v=aw)
-  }
-
   // ─── АУРА ВОЗНОСЯЩИХ ИСКР (Перегрузка, бафы: Благословение/Щит веры/благодать/Невидимость) ───
   function aura(x, y, st) {
     if (speed === 0) return Promise.resolve(false);
@@ -246,7 +235,7 @@ export const Fx = (function () {
   function wait(frac) { return playback.wait(ms(frac)); }
 
   return {
-    PAL, STYLES, styleFor, fly, burst, shockRing, flash, quake,
+    PAL, STYLES, styleFor, fly, burst, shockRing, flash,
     aura, healSparkles, barrier, veil, chargeGlow,
     set speed(v) { speed = v || 0; }, get speed() { return speed; },
   };

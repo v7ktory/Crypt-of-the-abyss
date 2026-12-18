@@ -2,7 +2,6 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { ABIL_RU, CLASSES } from '../engine/data'
 import { useSession, useCopy } from '../app/session'
 import { stage } from '../renderer/stage'
-import { SettingsButton } from './Settings'
 export function Journal() {
   const ref = useRef<HTMLDivElement>(null)
   const entries = useSession((s) => s.log)
@@ -20,19 +19,14 @@ export function Journal() {
     </div>
   )
 }
-export function Tools() {
+export function SkipTurn() {
   const busy = useSession((s) => s.busy)
   const t = useCopy()
-  return (
-    <>
-      {busy && (
-        <button id="skip" className="btn tiny" onClick={() => stage.skip()}>
-          {t('Пропустить', 'Skip')}
-        </button>
-      )}
-      <SettingsButton />
-    </>
-  )
+  return busy ? (
+    <button id="skip" className="btn tiny" onClick={() => stage.skip()}>
+      {t('Пропустить', 'Skip')}
+    </button>
+  ) : null
 }
 export function Diagnostics() {
   const state = useSession()

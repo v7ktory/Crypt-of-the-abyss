@@ -1,8 +1,10 @@
+import type { CombatActions } from '../ui/combatOptions'
 import { create } from 'zustand'
 import { Vault, type Warning } from '../persistence/vault'
 import { defaults, type Preferences } from '../persistence/schema'
 import type { GameState, HeroClass } from '../engine/types'
 interface Session {
+  actions?: CombatActions
   settings: Preferences
   screen: string
   busy: boolean

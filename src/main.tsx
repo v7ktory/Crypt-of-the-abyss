@@ -9,6 +9,7 @@ import './styles/web.css'
 import './styles/treasure.css'
 import './styles/rest.css'
 import './styles/crypt.css'
+import './styles/combat.css'
 async function bootstrap() {
   await vault.open()
   patch({ settings: vault.data.settings, slots: vault.data.slots })

@@ -1,9 +1,10 @@
+import { HeroActions } from '../ui/HeroActions'
 import { Creation } from '../ui/Creation'
 import { Inventory } from '../ui/Inventory'
 import { useEffect } from 'react'
 import { Title } from '../ui/Title'
-import { Settings } from '../ui/Settings'
-import { Tools, Journal, Diagnostics, Details } from '../ui/Journal'
+import { Settings, SettingsButton } from '../ui/Settings'
+import { SkipTurn, Journal, Diagnostics, Details } from '../ui/Journal'
 import { useStage } from '../renderer/stage'
 import { locale } from '../i18n/i18n'
 import { bindGame } from '../ui/presenters'
@@ -51,7 +52,7 @@ function Game() {
           <span id="tb-gold"></span>
         </div>
         <div className="tb-right">
-          <Tools />
+          <SettingsButton />
           <button className="btn tiny" id="btn-music" title="Музыка: вкл/выкл">
             🎵
           </button>
@@ -90,6 +91,7 @@ function Game() {
             <div className="sc-vig"></div>
             <div id="sc-fx"></div>
             <div id="sc-banner-host"></div>
+            <SkipTurn />
           </div>
           <div id="init-strip"></div>
           <div id="ctx-row"></div>
@@ -98,6 +100,7 @@ function Game() {
           <div id="hero-panel">
             <div id="hero-portrait" aria-hidden="true"></div>
             <div id="hero-values"></div>
+            <HeroActions />
           </div>
           <div id="log-panel">
             <div id="log-resizer" title="Потяни, чтобы изменить размер хроники">

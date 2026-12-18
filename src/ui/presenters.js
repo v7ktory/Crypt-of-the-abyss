@@ -1,3 +1,4 @@
+import { abilityOptions, spellOptions, spellNote } from './combatOptions'
 import { playRest } from '../renderer/rest'
 import { revealChest } from '../renderer/treasure'
 import {prepareHero} from './Creation'
@@ -27,6 +28,9 @@ export function bindGame(){
   // ─── globals ───
   let S = null;                 // состояние движка
   let busy = false;             // идёт проигрывание событий
+  // A killing blow can clear the engine's turn queue before its animation starts.
+  let finishingCombat = false;
+  function showCombatPanel() { return finishingCombat || S?.phase === 'combat'; }
   let visHeroHp = null;         // v=20261215r: промежуточный hp героя во время проигрывания
   const tempo=()=>{
     const {motion,speed}=vault.data.settings
@@ -626,8 +630,19 @@ export function bindGame(){
   }
 
   function renderInit() {
+    if (finishingCombat) return;
     const strip = $('#init-strip');
     strip.innerHTML = '';
+    const cleared = S?.phase === 'explore' && S.roomCleared && ['combat','boss','secret','miniboss','sectioncombat'].includes(S.roomType);
+    $('#scr-game').classList.toggle('cleared', !!cleared);
+    $('#scr-game').classList.toggle('caster-cleared', !!cleared && Engine.featUnlocked(S, 'recover'));
+    if (cleared) {
+      const result = document.createElement('span');
+      result.className = 'run-totals';
+      result.textContent = copy('За поход · Побеждено врагов ', 'Expedition · Enemies defeated ') + S.kills +
+        copy(' · Опыт ', ' · XP ') + S.xp;
+      strip.append(result);
+    }
     if (!S || S.phase !== 'combat') return;
     S.turnQueue.forEach((q, i) => {
       const en = q.who === 'hero' ? null : S.enemies.find(e => e.uid === q.who);
@@ -672,7 +687,7 @@ export function bindGame(){
     // верхняя панель
     $('#tb-hero').textContent = cls.ico + ' ' + S.name + ' · ' + cls.name + ' ' + S.level + ' ур.';
     $('#tb-floor').textContent = fd.name;
-    const clearedRoom = (S.roomType === 'combat' || S.roomType === 'boss' || S.roomType === 'secret') && S.roomCleared && S.phase !== 'combat';
+    const clearedRoom = !finishingCombat && (S.roomType === 'combat' || S.roomType === 'boss' || S.roomType === 'secret') && S.roomCleared && S.phase !== 'combat';
     const inSection = !!(S.section && S.section.active);
     $('#tb-room').innerHTML = inSection
       ? 'Этаж <b>' + S.floor + '</b> · <b class="tb-section">' + THREE_DOORS.section + ' ' + S.section.idx + '/' + S.section.len + '</b>' +
@@ -700,7 +715,8 @@ export function bindGame(){
         const mx = slotArr[c] || 0;
         let dots = '';
         for (let i = 0; i < mx; i++) dots += i < left[c] ? '<span class="slot-dot"></span>' : '<span class="slot-dot used"></span>';
-        slotsHtml += `<div class="res-line">Ячейки ${c + 1}-го круга: <span class="slot-dots">${dots}</span></div>`;
+        const label = copy('Ячейки ' + (c + 1) + '-го круга', 'Level ' + (c + 1) + ' slots');
+        slotsHtml += `<div class="res-line" title="${label} · ${left[c]}/${mx}"><span class="slot-label">${label}: </span><span class="slot-tier">${'I'.repeat(c+1)}</span><span class="slot-dots">${dots}</span></div>`;
       }
     }
     let resExtra = '';
@@ -709,11 +725,11 @@ export function bindGame(){
     if (S.cls === 'sorcerer' && S.sorcPtsMax > 0) {
       const c2on = S.cast2On !== false;
       resExtra = `<div class="res-line">Очки колдовства: <b>${S.sorcPts}/${S.sorcPtsMax}</b> ` +
-        `<button class="btn tiny cast2-tog${c2on ? ' on' : ''}" id="cast2-tog" title="Второе заклинание за очко колдовства: после первого заклинания 1-го круга и выше в бою ход не заканчивается — можно сотворить второе за 1 очко. Заговоры (например, Огненный снаряд) — не заклинания: ход они не удерживают. Выключите, если хотите заканчивать ход сразу после первого заклинания.">⚡ 2-е заклинание: ${c2on ? 'вкл' : 'выкл'}</button></div>`;
+        `<button class="btn tiny cast2-tog${c2on ? ' on' : ''}" id="cast2-tog" title="Второе заклинание за очко колдовства: после первого заклинания 1-го круга и выше в бою ход не заканчивается — можно сотворить второе за 1 очко. Заговоры (например, Огненный снаряд) — не заклинания: ход они не удерживают. Выключите, если хотите заканчивать ход сразу после первого заклинания.">⚡ ${isNarrow() ? copy('2-е','2nd') : copy('2-е заклинание','Second spell')}: ${c2on ? copy('вкл','on') : copy('выкл','off')}</button></div>`;
     }
-    if (S.cls === 'paladin') resExtra = `<div class="res-line">Возложение рук: <b>${S.lolLeft}</b></div>`;
-    if (S.cls === 'bard') resExtra = `<div class="res-line">Вдохновение: <b>${S.biLeft}/${S.biMax}</b></div>`;
-    if (Engine.featUnlocked(S, 'recover')) resExtra += `<div class="res-line">Медитация: <b>${S.recoverLeft}</b></div>`;
+    if (S.cls === 'paladin') resExtra = `<div class="res-line skill-count">Возложение рук: <b>${S.lolLeft}</b></div>`;
+    if (S.cls === 'bard') resExtra = `<div class="res-line skill-count">Вдохновение: <b>${S.biLeft}/${S.biMax}</b></div>`;
+    if (Engine.featUnlocked(S, 'recover')) resExtra += `<div class="res-line skill-count">Медитация: <b>${S.recoverLeft}</b></div>`;
     if (S.feats && S.feats.length) {
       resExtra += `<div class="res-line">Черты: <b>${S.feats.map(id => FEATS[id] ? FEATS[id].name : id).join(', ')}</b></div>`;
     }
@@ -748,10 +764,14 @@ export function bindGame(){
         return `<span class="${prof ? 'sv-prof' : ''}">${ABIL_SHORT[a]} ${fmtB(m)}${prof ? '★' : ''}</span>`;
       }).join('')}</div>` +
       (chips ? `<div class="chips">${chips}</div>` : '') +
-      slotsHtml + resExtra +
-      (usesBits.length ? `<div class="res-line">${usesBits.join(' · ')}</div>` : '');
+      (slotsHtml ? `<div class="hero-slots">${slotsHtml}</div>` : '') + resExtra +
+      (usesBits.length ? `<div class="res-line skill-count">${usesBits.join(' · ')}</div>` : '');
     const t2 = $('#cast2-tog');
-    if (t2) t2.onclick = cast2Toggle;
+    if (t2) {
+      t2.disabled = busy;
+      t2.setAttribute('aria-pressed', String(S.cast2On !== false));
+      t2.onclick = cast2Toggle;
+    }
     // инициатива, контекст, действия, лог
     renderInit();
     renderCtx();
@@ -768,7 +788,7 @@ export function bindGame(){
   function renderCtx() {
     const row = $('#ctx-row');
     row.innerHTML = '';
-    if (!S || S.phase === 'dead') return;
+    if (!S || S.phase === 'dead' || finishingCombat) return;
     const mk = (label, fn) => {
       const b = document.createElement('button');
       b.className = 'btn ctx-btn';
@@ -817,8 +837,8 @@ export function bindGame(){
     if (!S) return;
     $('#btn-inv').disabled=busy
     $('#btn-menu').disabled=busy
-    const combat = S.phase === 'combat';
-    const dead = S.phase === 'dead';
+    const combat = showCombatPanel();
+    const dead = !finishingCombat && S.phase === 'dead';
     $('#act-combat').classList.toggle('hidden', !combat || dead);
     $('#act-explore').classList.toggle('hidden', combat || dead);
     const heroTurn = combat && Engine.isHeroTurn(S) && !busy && !dead;
@@ -846,10 +866,11 @@ export function bindGame(){
       if (combat) {
         if (heroTurn) {
           const tgt = S.enemies.find(e => e.uid === targetUid);
-          hint = 'Ваш ход' + (tgt ? ' · цель: ' + tgt.name : '') + (smiteOn ? ' · кара ✦ на выстрел' : '') +
-            (S.cast2Offered ? (S.cast2On !== false ? ' · ⚡ второе заклинание за очко: доступно только второе заклинание — или «Завершить ход» (отказ без траты)'
-              : ' · ⚡ предложение второго заклинания отключено — завершите ход') : '');
-        } else hint = 'Ход противника…';
+          hint = 'Ваш ход' + (tgt ? ' · цель: ' + tgt.name : '') + (smiteOn ? ' · кара ✦ на выстрел' : '');
+          if (offerLock) hint = S.cast2On !== false
+            ? copy('⚡ Второе заклинание за 1 очко или завершите ход без траты', '⚡ Cast again for 1 point or end your turn for free')
+            : copy('Второе заклинание отключено — завершите ход', 'Second cast disabled — end your turn');
+        } else hint = finishingCombat ? copy('Конец боя', 'End of combat') : 'Ход противника…';
       } else if (S.section && S.section.active) {
         hint = 'Тёмный коридор: ' + S.section.idx + '/' + S.section.len +
           (S.roomType === 'keychest' ? ' — сундук с ключом и выход.'
@@ -869,6 +890,13 @@ export function bindGame(){
     $('#btn-flee').title=S.room===1?copy('Из первой комнаты нет выхода','Cannot flee the first room'):''
     $('#btn-spells').title=!Object.keys(CLASSES[S.cls].spells).length?copy('Нет заклинаний','No known spells'):''
 
+    patch({ actions: combat ? {
+      ready: heroTurn, secondCast: offerLock,
+      abilities: abilityOptions(S, smiteOn), spells: spellOptions(S),
+      showAbilities, showSpells,
+      useAbility(id) { if (id === 'smite') $('#btn-smite').click(); else doAbility(id); },
+      cast(id) { doCastSpell(id, false); },
+    } : undefined });
     renderQuickBar();
   }
 
@@ -889,7 +917,7 @@ export function bindGame(){
   // они чаще всего нужны вместо атаки оружием.
   function renderQuickBar() {
     const host = $('#act-quick');
-    if (!S || S.phase !== 'combat' || S.phase === 'dead') { host.classList.add('hidden'); host.innerHTML = ''; return; }
+    if (!showCombatPanel()) { host.classList.add('hidden'); host.innerHTML = ''; return; }
     const cantrips = (CLASSES[S.cls].spells[0] || []).filter(id => SPELLS[id] && SPELLS[id].lvl === 0);
     const hasRec = Engine.featUnlocked(S, 'recover');
     if (!cantrips.length && !hasRec) { host.classList.add('hidden'); host.innerHTML = ''; return; }
@@ -909,7 +937,7 @@ export function bindGame(){
     }
     if (S.cls === 'sorcerer' && S.sorcPtsMax > 0) {
       const c2on = S.cast2On !== false;
-      h += `<button class="btn quick cast2-tog${c2on ? ' on' : ''}" id="cast2-quick" title="Второе заклинание за очко колдовства: после первого заклинания 1-го круга и выше в бою ход не заканчивается — можно сотворить второе за 1 очко. Заговоры (например, Огненный снаряд) — не заклинания: ход они не удерживают. Выключите, если хотите заканчивать ход сразу после первого заклинания.">⚡ 2-е заклинание: ${c2on ? 'вкл' : 'выкл'}</button>`;
+      h += `<button class="btn quick cast2-tog${c2on ? ' on' : ''}" id="cast2-quick" title="Второе заклинание за очко колдовства: после первого заклинания 1-го круга и выше в бою ход не заканчивается — можно сотворить второе за 1 очко. Заговоры (например, Огненный снаряд) — не заклинания: ход они не удерживают. Выключите, если хотите заканчивать ход сразу после первого заклинания.">⚡ ${isNarrow() ? copy('2-е','2nd') : copy('2-е заклинание','Second spell')}: ${c2on ? copy('вкл','on') : copy('выкл','off')}</button>`;
     }
     host.innerHTML = h;
     host.classList.remove('hidden');
@@ -917,7 +945,12 @@ export function bindGame(){
     const rb = $('#act-quick [data-qrec]');
     if (rb) rb.onclick = () => doAbility('recover');
     const q2 = $('#act-quick #cast2-quick');
-    if (q2) q2.onclick = cast2Toggle;
+    if (q2) {
+      q2.disabled = busy;
+      q2.setAttribute('aria-pressed',String(S.cast2On !== false));
+      q2.setAttribute('aria-label',copy('Второе заклинание','Second spell'));
+      q2.onclick = cast2Toggle;
+    }
   }
 
   // ═══ АНИМАЦИИ ЮНИТОВ ═══
@@ -1041,6 +1074,8 @@ export function bindGame(){
   // ═══ ПЛЕЕР СОБЫТИЙ ═══
   async function playAll(evs) {
     if (!evs || !evs.length) { refresh(); return; }
+    finishingCombat = S?.phase !== 'combat' && !!useSession.getState().actions &&
+      evs.some(ev => ['victory', 'boss9slain', 'dead', 'fled'].includes(ev.t));
     busy = true;
     updateActions();
     try{
@@ -1052,6 +1087,7 @@ export function bindGame(){
     }finally{
        speed=tempo()
        busy=false
+       finishingCombat=false
     }
     visHeroHp = null;   // v=20261215r: промежуточный hp героя больше не держим — финальный refresh
     // полный refresh, не только updateActions: контекстные кнопки (Торговец/сундук/
@@ -1193,7 +1229,7 @@ export function bindGame(){
         const rt = ev.res === 'crit' ? 'КРИТ!' : ev.res === 'hit' ? 'попадание' : 'мимо';
         b.insertAdjacentHTML('beforeend', `<div class="rb-res ${rc}">= ${ev.total} vs КД ${ev.ac} — ${rt}</div>`);
         // v=20261216f: исход — дуга клинка/свечение/искры; промах — откат или scatter о щит;
-        // крит — зум сцены и золотой взрыв (порт 2.0)
+        // крит — золотая вспышка на цели
         Dir.strike({ t: 'atk', target: ev.target, res: ev.res, spell: !!ev.spell, ranged: !!ev.ranged },
           S.cls, !!(S.eq && S.eq.shield));
         if (speed !== 0) Sound.result(ev, true);
@@ -1324,7 +1360,7 @@ export function bindGame(){
             if (st.shock) await Fx.shockRing(hm, st);
             await Fx.burst(p.x, p.y, st, { size: (st.size || 1) * 1.15 });
             if (st.flash) Fx.flash(st);
-            if (st.quake) Fx.quake();
+            if (st.impactRing) void Fx.shockRing(p, st);
             await sleep(180);
           } else if (aoe) {
             await Fx.burst(p.x, p.y, st, { size: (st.size || 1) * 0.85 });
@@ -1817,6 +1853,22 @@ export function bindGame(){
   let ocSel = 5;
 
   // ═══ ЗАКЛИНАНИЯ ═══
+  function showAbilities(anchor) {
+    if (popupFor === 'abilities') { closePopup(); return; }
+    const items = abilityOptions(S, smiteOn).filter(f => f.id !== 'smite').map(f => ({
+      label: f.name + (f.note ? ' · ' + f.note : ''),
+      tag: f.act === 'bonus' ? 'БОНУС' : f.act === 'free' ? 'БЕСПЛАТНО' : f.act === 'reaction' ? 'РЕАКЦИЯ' : 'ДЕЙСТВИЕ',
+      desc: f.desc,
+      disabled: !!f.note,
+      onClick: () => doAbility(f.id),
+    }));
+    showPopup(anchor, items, 'abilities');
+  }
+  function showSpells() {
+    closePopup();
+    renderSpells();
+    openModal('modal-spells');
+  }
   function renderSpells() {
     const body = $('#spells-body');
     const known = Engine.knownSpells(S);
@@ -1842,7 +1894,6 @@ export function bindGame(){
       list.forEach(id => {
         const sp = SPELLS[id];
         const locked = c > 0 && c > maxC;
-        const noSlots = c > 0 && left.slice(c - 1).every(x => x <= 0);
         const isReact = sp.act === 'reaction';
         let dots = '';
         if (c > 0) {
@@ -1852,8 +1903,7 @@ export function bindGame(){
         const tag = isReact ? 'реакция — автоматически'
           : sp.act === 'bonus' ? 'бонусное действие'
             : sp.conc ? 'действие · концентрация' : 'действие';
-        const castable = !isReact && !locked && !noSlots && Engine.isHeroTurn(S) && !busy &&
-          !(sp.lvl === 0 && S.cast2Offered);   // заговор — не заклинание: при оффере недоступен (v=20261215c)
+        const castable = Engine.isHeroTurn(S) && !busy && !spellNote(S, id);
         const hpv = sp.heal ? Engine.healPreview(S, sp) : null;
         const descNow = hpv ? `<br><span style="color:var(--gold2)">Сейчас (${S.level} ур.): ${hpv.dice}${hpv.ab ? ' + мод. ' + hpv.ab : ''}</span>` : '';
         h += `<div class="sp-row ${locked ? 'locked' : ''}">` +
@@ -2384,37 +2434,9 @@ export function bindGame(){
     };
     $('#btn-abilities').onclick = e => {
       e.stopPropagation();
-      if (popupFor === 'abilities') { closePopup(); return; }
-      const items = [];
-      CLASSES[S.cls].features.forEach(f => {
-        if (!Engine.featUnlocked(S, f.id) || f.act === 'passive' || f.id === 'smite') return;
-        let disabled = false, note = '';
-        if (f.act === 'bonus' && S.bonusUsed) { disabled = true; note = ' · бонус истрат.'; }
-        if (f.id === 'secondwind' && !S.uses.secondwind) { disabled = true; note = ' · истрат.'; }
-        if (f.id === 'actionsurge' && !S.uses.actionsurge) { disabled = true; note = ' · истрат.'; }
-        // v=20261215ab: «Пламенный клинок» — заряды кончились / уже пылает (второй заряд при
-        // горящем клинке не тратится — тот же гейт в движке)
-        if (f.id === 'flameblade' && !(S.uses.flameblade > 0)) { disabled = true; note = ' · истрат.'; }
-        if (f.id === 'flameblade' && S.flameBlade) { disabled = true; note = ' · уже пылает'; }
-        if (f.id === 'quicken' && (!S.uses.quicken || S.fx.quickenReady)) { disabled = true; note = S.fx.quickenReady ? ' · уже готово' : ' · истрат.'; }
-        if (f.id === 'layonhands' && S.lolLeft <= 0) { disabled = true; note = ' · запас пуст'; }
-        if (f.id === 'inspiration' && S.biLeft <= 0) { disabled = true; note = ' · кончились'; }
-        if (f.id === 'melt' && S.sorcPts < 2) { disabled = true; note = ' · нужно 2 очка'; }
-        // v=20261215e: «Переплавка» теперь есть в списке фич (data.js) — строка выше перестала
-        // быть мёртвым кодом; добавлено затемнение: пока ячейки 1-го круга целы, переплавлять нечего
-        if (f.id === 'melt' && !disabled && (S.slotsUsed[0] || 0) <= 0) { disabled = true; note = ' · ячейки 1-го круга целы'; }
-        if (f.id === 'recover' && S.recoverLeft <= 0) { disabled = true; note = ' · истрат.'; }
-        items.push({
-          label: f.name + note,
-          tag: f.act === 'bonus' ? 'БОНУС' : f.act === 'free' ? 'БЕСПЛАТНО' : 'ДЕЙСТВИЕ',
-          desc: f.desc,
-          disabled,
-          onClick: () => doAbility(f.id),
-        });
-      });
-      showPopup($('#btn-abilities'), items, 'abilities');
+      showAbilities(e.currentTarget);
     };
-    $('#btn-spells').onclick = () => { renderSpells(); openModal('modal-spells'); };
+    $('#btn-spells').onclick = showSpells;
     $('#btn-item').onclick = e => {
       e.stopPropagation();
       if (popupFor === 'item') { closePopup(); return; }
