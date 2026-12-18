@@ -1,0 +1,399 @@
+/* Спокойная поза, короткий порыв ветра и независимые движения суставов. */
+.ha-model { --breath: 5.4s; }
+.ha-model.ha-rogue { --breath: 3.8s; }
+.ha-model.ha-paladin { --breath: 6s; }
+.ha-model.ha-bard { --breath: 4.7s; }
+.ha-chest { animation: ha-breathe var(--breath) ease-in-out infinite; }
+.ha-head { animation: ha-look 11s ease-in-out -4s infinite; }
+.ha-eyes { animation: ha-blink 6.8s ease-in-out -1s infinite; }
+.ha-cape { animation: ha-gust 7s ease-in-out -3s infinite; }
+.ha-locks, .ha-plume { animation: ha-gust 7s ease-in-out -2.72s infinite; }
+.ha-wrist { animation: ha-ready 10s ease-in-out -2s infinite; }
+.ha-spark { animation: ha-magic 2.4s ease-in-out infinite alternate; }
+.ha-fire { filter: drop-shadow(0 0 5px #ff8e31); animation: ha-burn .5s ease-in-out infinite alternate; }
+.ha-halo { animation: ha-light 3s ease-in-out infinite alternate; }
+@keyframes ha-breathe { 0%, 90%, 100% { transform: none; } 45% { transform: scaleY(1.026) translateY(-.8px); } }
+@keyframes ha-look { 0%, 42%, 71%, 100% { transform: none; } 49%, 60% { transform: rotate(-5deg); } 66% { transform: rotate(2deg); } }
+@keyframes ha-blink { 0%, 34%, 37%, 87%, 90%, 100% { transform: none; } 35.5%, 88.5% { transform: scaleY(.1); } }
+@keyframes ha-gust { 0%, 39%, 90%, 100% { transform: none; } 54% { transform: rotate(4deg) skewX(-2deg); } 66% { transform: rotate(1deg); } 75% { transform: rotate(3deg); } }
+@keyframes ha-ready { 0%, 60%, 84%, 100% { transform: none; } 68% { transform: rotate(-6deg); } 77% { transform: rotate(2deg); } }
+@keyframes ha-magic { from { filter: drop-shadow(0 0 2px #c46aff); } to { transform: translateY(-5px); filter: drop-shadow(0 0 8px #f175ff); } }
+@keyframes ha-burn { to { transform: scale(.85,1.08); filter: drop-shadow(0 0 8px #ff5210); } }
+@keyframes ha-light { to { filter: drop-shadow(0 0 3px #ffd55c); } }
+.ha-portrait * { animation: none; }
+.dd-sp:has(.ha-model) { overflow: visible; }
+/* Один рисунок кладки на стене и в перспективе на полу. */
+.sc-wall::before { content: none; }
+.sc-wall svg { opacity: .8; mask-image: linear-gradient(transparent, #000 36%, #000 76%, transparent); }
+.sc-floor { overflow: hidden; }
+.sc-floor svg { height: 420%; transform: scaleY(.24) skewX(-18deg); transform-origin: 50% 0; width: 150%; margin-left: -10%; }
+/* Одна шкала сцены. Резервируем место для карточек и сужаем строй
+   только при нескольких противниках, не меняя размер героя в листе. */
+#scene { --hero-height: clamp(48px, min(46cqh, 29cqw), 182px); }
+#sc-hero .hero-sp { display: block; height: var(--hero-height); }
+#scene:has(#sc-enemies > :nth-child(3)) #sc-hero .hero-sp { max-height: 25cqw; }
+#sc-hero { left: 12%; }
+@media (min-width: 601px) and (max-width: 900px) and (min-height: 481px) {
+  #scene { flex: 1 1 340px; }
+}
+#sc-enemies {
+  --slot: min(48cqw, 360px);
+  --headroom: 82px;
+  right: 9%;
+  gap: min(1.7cqw, 18px);
+  flex-wrap: nowrap;
+}
+#sc-enemies:has(> :nth-child(2)) { --slot: 29cqw; right: 6%; }
+#sc-enemies:has(> :nth-child(3)) { --slot: 20cqw; right: 4%; }
+#sc-enemies .e-sprite .enemy-sp {
+  display: block;
+  height: min(calc(236px * (.47 + var(--sc) * .53)),
+              calc(var(--slot) * 1.4), max(54px, 84cqh - var(--headroom)));
+}
+#sc-enemies .e-card {
+  max-width: var(--slot);
+  min-width: min(110px, var(--slot));
+  overflow-wrap: anywhere;
+}
+#sc-enemies .e-name { white-space: normal; line-height: 1.12; }
+#sc-enemies .big { --headroom: 101px; margin-bottom: max(-64px, -11cqh); }
+#sc-enemies:has(> :nth-child(3)) .boss { --slot: 23cqw; }
+#sc-enemies:has(> :nth-child(3)) .enemy-unit:not(.boss) { --slot: 19cqw; }
+@container (max-width: 810px) {
+  #sc-hero { left: 5%; }
+}
+/* Крылья и когти могут выходить за рамку SVG во время замаха. */
+.enemy-sp { overflow: visible; }
+.enemy-unit:not(.shadow) .e-sprite {
+  filter: drop-shadow(-1px -1px .6px #bf89688c) drop-shadow(0 3px 4px #000);
+}
+.enemy-unit.targeted:not(.shadow) .e-sprite {
+  filter: brightness(1.1) drop-shadow(-1px -1px .6px #ffd890) drop-shadow(0 0 7px #f5923d55);
+}
+/* Пульс и короткие движения глаз происходят внутри суставов SVG.
+   На сцене с несколькими существами ритмы не совпадают. */
+@media all {
+  .enemy-unit { --be-delay: -.3s; }
+  .enemy-unit:nth-child(2) { --be-delay: -1.84s; }
+  .enemy-unit:nth-child(3) { --be-delay: -4.18s; }
+  .be-aim { opacity: 0; }
+  .be-body { animation: be-breathe 4.6s ease-in-out var(--be-delay, 0s) infinite; }
+  :is(.be-rat, .be-goblin, .be-kobold, .be-ghast) .be-body { animation-duration: 2.85s; }
+  .be-cloak { animation: be-draft 6s ease-in-out var(--be-delay, 0s) infinite; }
+  .dd-head .be-stare { animation: be-watch 6.7s ease-in-out var(--be-delay, 0s) infinite; }
+  .be-jaw { animation: be-gnash 6.3s ease-out var(--be-delay, 0s) infinite; }
+  .be-maw { animation: be-maw 6s ease-in-out alternate infinite; }
+  .be-erinni .dd-wing-r { animation: be-hum .22s ease-in-out infinite alternate; }
+  .be-harpy .dd-wing-r, .be-vrock .dd-wing-r { animation: be-draft 3s ease-in-out infinite; }
+}
+@keyframes be-breathe {
+  0%, 96%, 100% { transform: none; }
+  41% { transform: translateY(-1.3px) rotate(1.2deg) scaleY(1.025); }
+}
+@keyframes be-draft {
+  0%, 66%, 100% { transform: none; }
+  35% { transform: rotate(-6deg); }
+  48% { transform: rotate(-2deg); }
+}
+@keyframes be-hum { to { transform: rotate(-9deg); } }
+@keyframes be-maw { to { transform: rotate(-42deg); } }
+@keyframes be-watch {
+  0%, 46%, 72%, 100% { transform: none; }
+  48%, 60% { transform: translateX(-1.6px); }
+  62%, 70% { transform: translateX(.8px); }
+}
+@keyframes be-gnash {
+  0%, 52%, 60%, 66%, 100% { transform: none; }
+  55% { transform: rotate(-7deg); }
+  63% { transform: rotate(-4deg); }
+}
+.enemy-unit .e-card {
+  --dim: #cbb494; --faint: #b39371;
+  transition: border-color .15s, transform .2s ease-out;
+}
+@container (max-width: 619px) {
+  .dice-tray .dice-res {
+    top: 100%; left: 0; translate: 0; font-size: 12px;
+    max-width: 34cqw; white-space: normal; line-height: 1.15;
+  }
+  .roll-badge {
+    top: 8px !important; left: auto !important; right: 7px;
+    transform: none; animation: none; padding: 3px 6px;
+    max-width: 60cqw; white-space: normal; font-size: 12px;
+  }
+  .roll-badge .rb-main { font-size: 14px; }
+  .roll-badge .rb-sub { font-size: 11px; color: #bba082; }
+  #sc-hero { left: 3%; }
+  #sc-enemies { right: 7%; gap: 4px; --headroom: 90px; }
+  #sc-enemies:has(> :nth-child(2)) { --slot: 32cqw; right: 4%; }
+  #sc-enemies:has(> :nth-child(3)) { --slot: 22cqw; right: 3%; }
+  #sc-enemies:has(> :nth-child(3)) .boss { --slot: 26cqw; }
+  #sc-enemies:has(> :nth-child(3)) .enemy-unit:not(.boss) { --slot: 21cqw; }
+  #sc-enemies .e-card { min-width: min(88px, var(--slot)); }
+  #sc-enemies:has(> :nth-child(3)) .e-card { padding: 2px 3px; }
+  #sc-enemies:has(> :nth-child(3)) .e-name { font-size: 11px; }
+}
+@container (max-width: 619px) or (max-height: 405px) {
+  #sc-enemies .big { margin-bottom: 0; flex-direction: column; }
+  #sc-enemies .big .e-card { margin: 0 0 4px; }
+}
+@container (max-width: 619px) and (min-height: 306px) {
+  #sc-enemies .big.boss { --headroom: 126px; }
+}
+@container (max-height: 305px) {
+  #sc-enemies { bottom: 6%; }
+  #sc-enemies .enemy-unit { --headroom: 73px; }
+  #sc-enemies .e-card { padding: 2px 4px; margin-block: 0; }
+  #sc-enemies .e-sub { font-size: 10px; line-height: 1; }
+  #sc-enemies .e-name { font-size: 11px; }
+  #sc-enemies .e-hpbar { margin: 2px 0; height: 5px; }
+}
+@container (max-height: 245px) {
+  #sc-enemies .e-name {
+    position: relative; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    padding-right: 17px; line-height: 17px;
+  }
+  #sc-enemies .e-info { position: absolute; top: 0; right: 0; padding: 0 2px; height: 16px; }
+  #sc-enemies .e-hptxt { line-height: 12px; }
+}
+@container (max-height: 190px) {
+  #sc-enemies .enemy-unit { --headroom: 46px; }
+  #sc-enemies .e-sub { display: none; }
+}
+/* При повороте телефона карточки остаются над крупными моделями. */
+@media (max-height: 480px) and (orientation: landscape) {
+  #sc-enemies, #sc-enemies.crowded { left: auto; gap: 1cqw; }
+  #sc-enemies .enemy-unit { flex-direction: column; align-items: center; margin-bottom: 0; }
+  #sc-enemies .enemy-unit .e-card { align-self: center; }
+  #sc-enemies.crowded .enemy-unit .e-sprite { position: static; }
+  #sc-enemies:has(> :nth-child(4)) .enemy-unit:not(.boss) { --slot: 16cqw; }
+  #sc-enemies.crowded .enemy-unit .e-card { min-width: min(84px, var(--slot)); }
+}
+#sc-hero.ha-veiled .ha-model { opacity: .48; }
+#sc-hero.ha-poisoned .ha-model { filter: drop-shadow(0 0 6px #9dcc31); }
+#hero-panel { --dim: #bfaa8b; --faint: #ad9473; }
+#hero-portrait {
+  float: left;
+  width: 52px;
+  height: 52px;
+  position: relative;
+  border: 1px solid #ae8546;
+  border-radius: 50%;
+  overflow: hidden;
+  margin: 0 12px 6px 0;
+  background: radial-gradient(ellipse at bottom, var(--tone), #170e0a 85%);
+}
+#hero-portrait.ha-injured { border-color: #fa6044; box-shadow: 0 0 10px #991f10; }
+#hero-values .stat-line { clear: both; }
+#hero-values .hp-line { padding-top: 5px; }
+#hero-values .hpbar { border-radius: 3px; border-color: #704333; }
+#hero-values .hpbar i { background: linear-gradient(#da6c44 0, #b43625 32%, #801918 88%); }
+#hero-values .hpbar.low i { background: #e03722; }
+#hero-values .hp-txt { min-width: 46px; color: #ffe3af; }
+#hero-values .xp-line { color: #c3ae99; }
+@media (max-width: 900px) {
+  #hero-portrait { width: 39px; height: 39px; margin: 0 9px 3px 0; }
+  #hero-values .hp-line { padding-top: 1px; }
+}
+@media (max-height: 500px) { #hero-portrait { display: none; } }
+#sc-hero:has(.ha-model):not(.dd-hop), .doll .dd-sp:has(.ha-model):not(.dd-hop) { animation: none; }
+/* Оставляем свободным центр куклы между слотами. */
+.doll {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 114px minmax(0, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  height: 296px;
+  padding: 8px;
+  gap: 5px;
+  align-items: center;
+  background: radial-gradient(ellipse at 50% 44%, #493124, #1d1410 55%, #100c0a);
+}
+.doll .doll-slot { position: static; width: auto; overflow-wrap: anywhere; z-index: 1; }
+.doll .dd-sp { bottom: 46px; height: 200px; }
+.doll .dd-sp:has(.ha-rogue) { bottom: 57px; height: min(178px, 45vw); }
+.ds-armor { grid-area: 1/1; }
+.ds-shield { grid-area: 2/1; }
+.ds-weapon { grid-area: 2/3; }
+.ds-ring { grid-area: 3/3; }
+.ds-cloak { grid-area: 1/3; }
+
+/* Выбор героя: портретная лента, фигура и лист характеристик. */
+#scr-create { --dim: #bfaa8b; --faint: #ab9579; }
+#scr-create .scr-head { padding: 14px clamp(14px, 3vw, 56px); }
+#scr-create .scr-head h2 { font-weight: normal; color: #ffe4ab; }
+.create-body {
+  width: min(100%, 1580px);
+  margin: auto;
+  padding: clamp(14px, 2.2vw, 40px);
+  grid-template-columns: minmax(212px, .8fr) minmax(278px, 1.16fr) minmax(332px, 1.18fr);
+  gap: clamp(14px, 2.3vw, 44px);
+}
+.create-col { min-width: 0; min-height: 0; padding: 0; }
+.create-col h3 {
+  font-size: clamp(19px, 1.5vw, 24px);
+  color: #efcf97;
+  font-weight: normal;
+  margin-bottom: 16px;
+}
+.roster { display: flex; flex-direction: column; }
+.cls-grid { grid-template-columns: 1fr; gap: clamp(7px, 1.45vh, 18px); }
+.cls-card {
+  display: flex;
+  align-items: center;
+  position: relative;
+  text-align: left;
+  overflow: hidden;
+  min-height: clamp(76px, 11.6vh, 118px);
+  padding: 0 12px 0 0;
+  gap: 12px;
+  background: linear-gradient(110deg, #261c16, #150f0b);
+  border-color: #473226;
+  border-radius: 2px;
+}
+.cls-card.sel {
+  background: linear-gradient(105deg, color-mix(in srgb, var(--tone) 23%, #1a110c), #281a10);
+  border-color: #e8bb67;
+  box-shadow: inset 3px 0 #f7cd79, inset 0 0 0 4px #130c0755;
+}
+.cls-card.sel::after {
+  position: absolute; content: ''; right: 6px; top: 6px;
+  width: 6px; height: 6px; transform: rotate(45deg); background: #eec275;
+}
+.cc-art {
+  flex: 0 0 33%;
+  align-self: stretch;
+  position: relative;
+  background: radial-gradient(ellipse at 50% 70%,color-mix(in srgb, var(--tone) 60%, transparent), transparent 75%);
+}
+.ha-portrait { position: absolute; inset: auto 0 0; width: 100%; max-height: 98%; transition: transform .3s; transform-origin: 50% 100%; }
+.cls-card:is(:hover,.sel) .ha-portrait { transform: scale(1.08); }
+.cc-copy { display: block; min-width: 0; }
+.cc-name { color: #f5dab0; font-size: clamp(17px, 1.5vw, 24px); }
+.cc-tag { display: block; margin: 4px 0; font: 13px/1.35 'Segoe UI', sans-serif; }
+.cls-card:focus-visible, #scr-create .btn:focus-visible { outline: 2px solid white; outline-offset: -3px; }
+.atelier {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center;
+  padding: clamp(12px, 2.6vh, 28px) 12px;
+  border: 1px solid #674b2b;
+  background:
+    radial-gradient(ellipse at 50% 41%, color-mix(in srgb,var(--tone) 24%, transparent),transparent 66%),
+    linear-gradient(180deg,#100d11,#1d1313 68%,#110e0c);
+  box-shadow: inset 0 0 0 4px #120e0b, inset 0 0 0 5px #b5945033;
+}
+.hero-caption { text-align: center; }
+#cre-class {
+  font-weight: normal; font-size: clamp(30px, 3vw, 52px); color: #ffdd96;
+  line-height: 1.16; letter-spacing: .04em; text-shadow: 0 3px 10px #000;
+}
+#cre-tag { font: italic 16px/1.35 var(--serif); color: #e1caaa; margin-top: 5px; }
+.hero-stage {
+  position: relative; flex: 1; min-height: 200px; width: 100%;
+  display: grid; place-items: center;
+  isolation: isolate;
+}
+.ha-seal {
+  position: absolute; width: 100%; max-height: 92%; color: #ffd788;
+  opacity: .31; z-index: -1;
+}
+.hero-stage::after {
+  position: absolute; content: ''; width: 76%; height: 8%; bottom: 4%;
+  border: 1px solid #dcb47666; border-radius: 50%;
+  box-shadow: 0 0 0 4px #100b0b80, 0 0 0 5px #eabc6147, inset 0 0 18px #fbc36b38;
+  background: radial-gradient(ellipse, #9d725355, #271d19); z-index: -1;
+}
+#cre-figure { position: absolute; inset: 5% 0; display: flex; justify-content: center; }
+.ha-preview {
+  display: block; height: 100%; width: 90%;
+  filter: drop-shadow(0 6px 6px #0009); animation: ha-appear .38s ease-out;
+}
+@keyframes ha-appear { from { opacity: .2; transform: translateY(-8px); } }
+#btn-preview { padding: 6px 18px; border-radius: 30px; color: #f6d692; font-size: 13px; }
+#btn-preview::before { content: '▷'; margin-right: 8px; }
+.name-row { width: min(92%, 336px); flex-direction: column; gap: 5px; margin: 14px 0 0; font-size: 14px; }
+.name-row input { width: 100%; text-align: center; background: #0e0a09; font-size: 16px; }
+.gender-row { flex-wrap: wrap; justify-content: center; }
+.gender-row .g-btn { padding: 7px 12px; }
+.training { display: flex; flex-direction: column; overflow: hidden; }
+.training-scroll { min-height: 0; overflow-y: auto; padding-right: 10px; }
+.training .hint { display: block; margin-top: 4px; }
+.training .abil-row { gap: 5px; border-bottom: 1px solid #332418; padding: 0 0 7px; }
+.training .ab-name { width: 38px; }
+.training .ab-desc { color: #b6a384; margin-left: 0; }
+.training .ab-save { width: 15px; }
+.training .ab-mod { width: 29px; }
+.training .ab-val { width: 28px; }
+.training .cls-detail { background: #17110e; border-radius: 2px; padding: 14px; line-height: 1.5; }
+.training .cls-detail h4 { font-size: 18px; }
+.training .feat { margin-bottom: 10px; }
+#btn-start-run { flex-shrink: 0; width: 100%; margin-top: 12px; border-radius: 3px; }
+@media (max-width: 1100px) {
+  .create-body { padding: 14px; gap: 14px; }
+  .cls-card { gap: 6px; }
+  .cc-tag { font-size: 12px; }
+}
+@media (max-width: 900px) {
+  .create-body { grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); margin: 0; }
+  .training { grid-column: 1/-1; }
+  .training-scroll { overflow: visible; padding-right: 0; }
+  .atelier { min-height: 570px; }
+  .hero-stage { min-height: 285px; }
+}
+@media (max-width: 620px) {
+  .create-body { grid-template-columns: minmax(0, 1fr); padding: 12px; gap: 12px; }
+  .roster h3 { display: none; }
+  .cls-grid { grid-template-columns: repeat(5, minmax(0,1fr)); gap: 4px; margin: 0; }
+  .cls-card { flex-direction: column; justify-content: flex-end; gap: 0; padding: 0 0 4px; min-height: 0; }
+  .cc-art { flex: auto; aspect-ratio: 1; }
+  .cc-copy { text-align: center; }
+  .cc-name { font-size: clamp(10px, 3.2vw, 16px); letter-spacing: -.02em; }
+  .cc-tag { display: none; }
+  .atelier { min-height: 0; padding: 15px 8px; }
+  #cre-tag { font-size: 14px; }
+  .hero-stage { min-height: clamp(200px, 33svh, 330px); }
+  .name-row { margin-top: 8px; }
+  .training .ab-desc { margin-left: 44px; }
+  .training .ab-step { width: 40px; height: 34px; }
+  .training .abil-row { gap: 5px 8px; }
+  .doll { grid-template-columns: minmax(0,1fr) 33% minmax(0,1fr); }
+  .doll .dd-sp { height: min(200px, 45vw); bottom: 55px; }
+}
+@media not all {
+  .ha-model *, .ha-preview { animation: none; }
+  .ha-portrait { transition: none; }
+}
+
+/* Бран, торговец и кот. Портрет в строке цен остаётся статичным. */
+.tn-sp:has(.town-bran), .tn-sp:has(.town-merchant), .trader-sp { overflow: visible; }
+#sc-prop:has(.trader-sp) { left: 67%; gap: min(22px, 3cqw); }
+#sc-prop .trader-sp { height: calc(var(--hero-height) * .92); display: block; }
+#sc-prop:has(.trader-sp) .prop-label { bottom: -13px; color: #e7c491; }
+#sc-prop:has(.trader-sp) .prop-sp:not(.trader-sp) { height: clamp(60px, min(55cqh, 32cqw), 177px); }
+@container (max-width: 455px) {
+  #sc-prop:has(.trader-sp) { left: 64%; }
+  #sc-prop:has(.trader-sp) .prop-wrap { min-width: 26cqw; }
+  #sc-prop:has(.trader-sp) .prop-label { font-size: 11px; }
+  #sc-prop .trader-sp { margin: auto; }
+}
+.shop-prices { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.shop-prices .gold-line { margin: 0; }
+.shop-portrait {
+  width: 58px; height: 58px; flex: none; border: 1px solid #aa773d;
+  border-radius: 50%; background: radial-gradient(#8c502c, #190f14);
+}
+@media all {
+  .town-breath { animation: town-breathe 5.3s ease-in-out infinite; }
+  .town-breath .town-eyes { animation: ha-blink 7.6s ease-in-out -1s infinite; }
+  .town-toast, .town-grasp { animation: town-toast 8s ease-in-out -1s infinite; }
+  .town-toast { --lift: 24deg; }
+  .town-grasp { --lift: -21deg; }
+  .town-tail { animation: town-sway 2.4s ease-in-out infinite alternate; }
+  .town-lamp { animation: town-sway 3.1s ease-in-out infinite alternate; }
+  .town-fire { animation: town-flicker .54s ease-in-out infinite alternate; }
+  .town-breath .town-head { animation: ha-look 9s ease-in-out infinite; }
+  .shop-portrait .town-merchant * { animation: none; }
+}
+@keyframes town-breathe { 50% { transform: scaleY(1.02); } }
+@keyframes town-toast { 0%, 30%, 64%, 100% { transform: none; } 40%, 53% { transform: rotate(var(--lift)); } }
+@keyframes town-sway { from { transform: rotate(-6deg); } to { transform: rotate(7deg); } }
+@keyframes town-flicker { to { transform: scale(.88,1.15); filter: drop-shadow(0 0 7px #ffcf52); } }
