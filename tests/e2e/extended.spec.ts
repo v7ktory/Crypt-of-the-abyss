@@ -344,4 +344,8 @@ test('English sidebar and keyboard share the paladin smite toggle', async ({ pag
       .locator('.hero-key')
       .evaluateAll((nodes) => nodes.map((n) => n.getAttribute('aria-label')).join(' ')),
   ).not.toMatch(/[а-яё]/i)
+  await page.setViewportSize({ width: 568, height: 320 })
+  await expect(smite).toBeInViewport({ ratio: 1 })
+  const label = side.locator('#btn-attack .command-name')
+  expect(await label.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true)
 })

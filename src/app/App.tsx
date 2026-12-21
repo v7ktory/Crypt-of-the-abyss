@@ -1,4 +1,4 @@
-import { HeroActions } from '../ui/HeroActions'
+import { Commands } from '../ui/Commands'
 import { Creation } from '../ui/Creation'
 import { Inventory } from '../ui/Inventory'
 import { useEffect } from 'react'
@@ -93,14 +93,21 @@ function Game() {
             <div id="sc-banner-host"></div>
             <SkipTurn />
           </div>
-          <div id="init-strip"></div>
+          <div className="turn-line">
+            <div id="init-strip"></div>
+            <div id="combat-hint" role="status"></div>
+          </div>
           <div id="ctx-row"></div>
         </div>
         <aside id="side">
           <div id="hero-panel">
-            <div id="hero-portrait" aria-hidden="true"></div>
-            <div id="hero-values"></div>
-            <HeroActions />
+            <div className="hero-profile">
+              <div className="portrait-frame" aria-hidden="true">
+                <div id="hero-portrait"></div>
+              </div>
+              <div id="hero-values"></div>
+            </div>
+            <Commands />
           </div>
           <div id="log-panel">
             <div id="log-resizer" title="Потяни, чтобы изменить размер хроники">
@@ -111,47 +118,6 @@ function Game() {
           </div>
         </aside>
       </div>
-
-      <footer id="actionbar">
-        <div id="act-quick" className="hidden"></div>
-        <div id="act-row">
-          <div id="act-combat" className="hidden">
-            <button className="btn gold act" id="btn-attack">
-              ⚔ Атака
-            </button>
-            <button className="btn act hidden" id="btn-smite">
-              ✦ Кара
-            </button>
-            <button className="btn act" id="btn-abilities">
-              Умения
-            </button>
-            <button className="btn act" id="btn-spells">
-              Заклинания
-            </button>
-            <button className="btn act" id="btn-item">
-              Предмет
-            </button>
-            <button className="btn act hidden" id="btn-endturn">
-              ⏭ Завершить ход
-            </button>
-            <button className="btn red act" id="btn-flee">
-              🏃 Бежать
-            </button>
-          </div>
-          <div id="act-explore" className="hidden">
-            <button className="btn gold act" id="btn-advance">
-              🚪 Идти дальше
-            </button>
-            <button className="btn act" id="btn-shortrest">
-              🔥 Привал
-            </button>
-            <button className="btn act" id="btn-inv2">
-              🎒 Инвентарь
-            </button>
-          </div>
-          <div id="act-hint"></div>
-        </div>
-      </footer>
     </section>
   )
 }

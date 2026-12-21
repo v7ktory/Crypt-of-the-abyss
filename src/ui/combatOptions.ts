@@ -16,8 +16,6 @@ export interface CombatActions {
   secondCast: boolean
   abilities: CombatOption[]
   spells: CombatOption[]
-  showAbilities: (anchor: HTMLElement) => void
-  showSpells: () => void
   useAbility: (id: string) => void
   cast: (id: string) => void
 }

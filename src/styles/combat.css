@@ -30,79 +30,27 @@
   white-space: nowrap;
   flex: none;
 }
-#init-strip,
-#act-quick {
-  flex: none;
+#toast {
+  pointer-events: none;
+}
+#popups {
+  left: 50%;
+  translate: -50% 0;
+}
+#topbar .tb-right {
   flex-wrap: nowrap;
-  min-width: 0;
-  overflow: auto hidden;
-  scrollbar-width: none;
 }
-#init-strip::-webkit-scrollbar,
-#act-quick::-webkit-scrollbar {
-  display: none;
-}
-#init-strip .init-chip,
-#act-quick > * {
-  flex: none;
-  white-space: nowrap;
-}
-#init-strip .init-chip {
-  line-height: 1.45;
-}
-#act-combat {
-  flex-wrap: nowrap;
-  align-items: stretch;
-  min-width: 0;
-  max-width: 100%;
-}
-#act-combat .act {
-  min-width: 0;
-  min-height: 44px;
-  padding-block: 4px;
-  line-height: 1.15;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-:is(#act-row:has(#act-combat:not(.hidden)), .cleared #act-row) #act-hint {
-  line-height: 18px;
-  height: 18px;
-  overflow: auto;
-  margin: 0;
-  text-align: center;
-  width: 100%;
-  max-width: 100%;
-}
-@media (min-width: 901px) and (min-height: 481px) {
+@media (min-width: 901px), (max-height: 480px) {
   #topbar {
     flex-wrap: nowrap;
-  }
-  #topbar .tb-mid {
-    flex-shrink: 0;
   }
   #topbar .tb-left {
     overflow: hidden;
   }
-  #tb-floor {
-    flex: 0 2 auto;
-  }
-  #act-row {
-    flex-direction: column-reverse;
-    align-items: center;
-    gap: 7px;
-  }
-  #act-combat .act {
-    min-width: min(112px, 12vw);
-  }
-  #act-combat,
-  .cleared #act-explore {
-    height: 46px;
-  }
-  #act-combat #btn-attack {
-    min-width: 0;
-  }
-  #init-strip:not(:empty) {
-    height: 30px;
+}
+@media (min-width: 901px) {
+  #topbar .tb-mid {
+    flex-shrink: 0;
   }
 }
 @media (min-width: 601px) and (max-width: 900px) and (min-height: 481px) {
@@ -113,285 +61,260 @@
     max-width: 65%;
   }
 }
-@media (max-width: 900px), (max-height: 480px) {
-  #act-combat,
-  .cleared #act-explore {
-    height: 44px;
-  }
-  #act-combat .act {
-    padding-inline: 5px;
-  }
-  #act-row #act-combat #btn-attack {
-    flex-shrink: 1;
-  }
-  #init-strip:not(:empty) {
-    height: 23px;
-  }
-}
-@media (max-width: 900px) and (min-height: 481px) {
-  #scr-game #hero-panel {
-    height: calc(clamp(94px, 16dvh, 132px) + var(--freed, 0px));
-    max-height: none;
-  }
-  #scr-game #stage-col {
-    flex: 1 1 0;
-  }
-  :is(#act-row:has(#act-combat:not(.hidden)), .cleared #act-row) #act-hint {
-    display: grid;
-    align-content: safe center;
-    height: 32px;
-    line-height: 16px;
-  }
-}
-@media (max-width: 600px) {
-  #scr-game #hero-panel {
-    height: calc(clamp(76px, 14dvh, 124px) + var(--freed, 0px));
-  }
-  #act-row #act-combat .act {
-    flex: 1 1 0;
-    padding: 3px 2px;
-    font-size: clamp(11px, 3.2vw, 13px);
-  }
-  #act-quick .q-label {
-    display: none;
-  }
-  #act-quick {
-    padding: 3px 5px;
-  }
-  #act-quick button.quick {
-    min-height: 34px;
-    padding: 4px 6px;
-  }
+@container (max-width:619px) {
   #skip {
-    left: 4px;
-    top: 4px;
+    top: auto;
+    bottom: 4px;
+    left: 50%;
+    translate: -50% 0;
+    min-height: 30px;
     font-size: 11px;
-    padding: 4px 6px;
-  }
-}
-@media (max-height: 480px) and (orientation: landscape) {
-  #topbar {
-    flex-wrap: nowrap;
-  }
-  #topbar .tb-right {
-    flex-basis: auto;
-  }
-  #act-combat,
-  .cleared #act-explore {
-    height: 38px;
-  }
-  #act-combat .act {
-    min-height: 36px;
+    padding: 4px 7px;
   }
 }
 
-.hero-actions {
+/* Initiative and the selected target share a single, stable line. */
+.turn-line {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  height: 32px;
+}
+.turn-line:has(#init-strip:empty):has(#combat-hint:empty) {
   display: none;
 }
-@media (min-width: 1100px) and (min-height: 481px) {
-  /* The small-device quick bar remains available whenever the side column
-     collapses. Never take extra height from the arena for a spell list. */
-  #hero-panel {
-    overflow: hidden auto;
-    scrollbar-width: thin;
-    scrollbar-color: #765531 #151213;
-    padding: clamp(10px, 1vw, 16px);
-    gap: clamp(7px, 1.1dvh, 12px);
-    background: radial-gradient(ellipse at 50% 0%, #33251b77, transparent 48%), #181515;
-  }
-  #hero-portrait {
-    flex: none;
-    width: min(21dvh, 75%, 188px);
-    box-shadow:
-      0 0 0 3px #160f0c,
-      0 0 0 4px #74502988,
-      0 6px 12px #0007;
-  }
-  #hero-values {
-    flex: none;
-    gap: 5px;
-  }
-  #hero-values > * {
-    margin-block: 0;
-  }
-  #hero-values .stat-line {
-    justify-content: space-between;
-    gap: 2px 6px;
-    font-size: 13px;
-  }
-  #hero-values .save-line {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1px 5px;
-  }
-  #hero-values .res-line {
-    line-height: 1.32;
-  }
-  #hero-values .cast2-tog {
-    min-height: 26px;
-    margin: 3px 0 0;
-  }
-  #hero-panel:has(.hero-spells) #hero-portrait {
-    width: min(12dvh, 150px);
-  }
-  #hero-panel:has(.hero-spells) #hero-values {
-    gap: 3px;
-  }
+#init-strip {
+  flex: 1;
+  flex-wrap: nowrap;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto hidden;
+  scrollbar-width: none;
 }
-@media (min-width: 901px) and (max-width: 1099px) and (min-height: 481px) {
-  #hero-panel {
-    flex: none;
-    max-height: calc(100% - 112px);
-  }
-  #hero-values > * {
-    margin-block: 2px;
-  }
-  .hero-actions {
-    margin-top: 6px;
-  }
+#init-strip::-webkit-scrollbar {
+  display: none;
 }
-@media (min-width: 901px) and (min-height: 481px) {
-  #scr-game #act-quick {
-    display: none;
-  }
-  #hero-panel:has(.hero-actions) .skill-count,
-  .hero-skills .sigil-short {
-    display: none;
-  }
-  .hero-actions {
+#init-strip .init-chip {
+  flex: none;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+#combat-hint {
+  color: #e7c68c;
+  font-size: 13px;
+  max-width: 50%;
+  white-space: nowrap;
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+#combat-hint:empty {
+  display: none;
+}
+.run-totals {
+  color: var(--dim);
+  font-size: 12px;
+  margin: auto;
+  white-space: nowrap;
+}
+
+/* Keep the portrait and controls to the left when the log fits beneath them. */
+@media (min-width: 901px) and (max-width: 1099px) and (min-height: 481px),
+  (min-width: 740px) and (max-width: 900px) and (orientation: landscape) and (min-height: 481px),
+  (max-height: 480px) and (orientation: landscape) {
+  #scr-game #main {
     display: grid;
-    gap: 5px;
-    flex: none;
-    min-width: 0;
+    grid-template-columns: clamp(216px, 26%, 270px) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 8px;
+    padding: 8px;
   }
-  .hero-book {
-    background: transparent;
-    border: 0;
-    font:
-      600 14px/1.2 Georgia,
-      serif;
-    letter-spacing: 0.045em;
-    color: #eabe7b;
+  #scr-game #side {
     display: flex;
-    align-items: center;
-    gap: 9px;
-    padding-block: 4px;
-    min-height: 29px;
-    cursor: pointer;
-  }
-  .hero-book::before {
-    content: '';
-    width: 6px;
-    height: 6px;
-    transform: rotate(45deg);
-    background: #d3a157;
-    margin-left: 2px;
-  }
-  .hero-book::after {
-    content: '›';
-    flex: auto;
-    font-size: 20px;
-    line-height: 18px;
-    text-align: right;
-    background: linear-gradient(90deg, #76502c, #76502c40) left center / calc(100% - 15px) 1px no-repeat;
-  }
-  .hero-book:hover:enabled {
-    color: #ffe4a9;
-  }
-  .skill-unlock {
-    color: var(--dim);
-    border-top: 1px solid #76502c;
-    padding: 10px 0;
-    font-size: 13px;
-  }
-  .hero-skills,
-  .hero-spells {
-    display: grid;
+    grid-area: 1/1;
+    flex-direction: column;
+    width: auto;
+    min-width: 0;
+    min-height: 0;
     gap: 6px;
   }
-  .hero-spells {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  #scr-game #stage-col {
+    grid-area: 1/2;
+    margin: 0;
   }
-  .hero-spells:has(:nth-child(4):last-child) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  #scr-game #hero-panel {
+    order: 0;
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: none;
+    height: auto;
+    margin: 0;
   }
-  .hero-key {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    position: relative;
-    min-width: 0;
-    text-align: left;
-    cursor: pointer;
-    padding: 7px 10px;
-    min-height: clamp(42px, 6.6dvh, 60px);
-    border-radius: 5px;
-    border: 1px solid #664a32;
-    box-shadow:
-      inset 0 1px #ffdea211,
-      0 2px 4px #0004;
-    color: #eedbc0;
-    background: linear-gradient(145deg, #32251e, #201b19 65%, #241d17);
-    font-size: clamp(12px, 1vw, 15px);
-    line-height: 1.18;
-  }
-  .hero-key svg {
+  #scr-game #log-panel {
+    order: 1;
     flex: none;
-    width: 24px;
-    height: 24px;
-    filter: drop-shadow(0 2px 2px #0009);
+    margin: 0;
+    min-height: 0;
+    height: clamp(76px, 13dvh, 138px) !important;
   }
-  .hero-key small {
-    margin-left: auto;
-    color: #e8ba72;
-    font:
-      bold 12px Georgia,
-      serif;
+  #log-panel #log {
+    font-size: 12px;
+    padding: 4px 8px;
   }
-  .hero-key[aria-pressed='true'],
-  .hero-key:hover:enabled,
-  .hero-key:focus-visible {
-    background: linear-gradient(145deg, #4a331f, #291e14);
-    border-color: #dba052;
-    color: #fff1d2;
-  }
-  .hero-key[aria-pressed='true'] {
-    box-shadow: inset 0 0 12px #e58b2655;
-  }
-  .hero-key:disabled {
-    filter: grayscale(0.8);
-    opacity: 0.58;
-    cursor: default;
-  }
-  .hero-actions:has(.hero-spells) .hero-key {
-    min-height: clamp(33px, 4.6dvh, 48px);
-    padding: 4px 7px;
-  }
-  .hero-actions:has(.hero-spells) .hero-key svg {
-    width: 21px;
-    height: 21px;
-  }
-  .hero-actions .hero-spells .hero-key {
-    background-color: #211b1b;
-    flex-direction: column;
-    text-align: center;
-    justify-content: center;
-    padding: 5px 0;
-    gap: 4px;
-    font-size: clamp(11px, 0.88vw, 14px);
-    overflow-wrap: normal;
-    background-image: radial-gradient(ellipse at top, #36304177, transparent 80%);
-  }
-  .hero-spells small {
-    position: absolute;
-    top: 3px;
-    right: 4px;
-    font-size: 10px;
-  }
-  .hero-actions .hero-spells .hero-key:hover:enabled {
-    background-color: #52341e;
+  #log p {
+    padding: 3px 0;
   }
 }
+
+/* Portrait, health, shortcuts and commands use the same bronze frame. */
+#hero-panel {
+  --inset: clamp(10px, 1vw, 16px);
+  --control: clamp(44px, 6.1dvh, 58px);
+  --space: clamp(7px, 1.15dvh, 13px);
+  --key-gap: clamp(5px, 0.8dvh, 9px);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(ellipse at 50% 0%, #59361e52, transparent 58%),
+    linear-gradient(150deg, #1d1919, #141212 85%);
+  box-shadow:
+    inset 0 0 0 3px #100d0b77,
+    inset 0 1px #e8ab5c27;
+  border-color: #61492f;
+  gap: var(--space);
+  padding: var(--inset);
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: #775731 transparent;
+}
+.hero-profile,
+.hero-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space);
+  flex: none;
+  min-width: 0;
+}
+.portrait-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding-block: 4px;
+}
+.portrait-frame::before,
+.portrait-frame::after,
+#act-quick h3::before,
+#act-quick h3::after {
+  content: '';
+  flex: 1;
+  height: 9px;
+  background:
+    linear-gradient(to right, transparent, #a87a42) left center / calc(100% - 7px) 1px no-repeat,
+    linear-gradient(45deg, transparent 30%, #eac283 31% 68%, transparent 69%) right center / 6px 6px no-repeat;
+  clip-path: polygon(
+    0 42%,
+    calc(100% - 7px) 42%,
+    calc(100% - 3px) 10%,
+    100% 50%,
+    calc(100% - 3px) 90%,
+    calc(100% - 7px) 58%,
+    0 58%
+  );
+}
+.portrait-frame::after,
+#act-quick h3::after {
+  transform: scaleX(-1);
+}
+#hero-portrait {
+  flex: none;
+  display: block;
+  position: relative;
+  inset: auto;
+  float: none;
+  width: clamp(90px, 16dvh, 170px);
+  height: auto;
+  aspect-ratio: 1;
+  margin: 0;
+  box-shadow:
+    0 0 0 3px #120e0c,
+    0 0 0 4px #85562d,
+    0 6px 18px #000b;
+}
+#hero-portrait svg {
+  width: 100%;
+  height: 100%;
+}
+#hero-panel:has(.hero-spells) #hero-portrait {
+  width: clamp(66px, 10.5dvh, 128px);
+}
+#hero-values {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  min-width: 0;
+}
+#hero-values > * {
+  margin: 0;
+}
+#hero-values .hp-line {
+  padding: 0;
+}
+#hero-values .hpbar {
+  height: 13px;
+}
+#hero-values .hp-txt {
+  font-weight: 600;
+  white-space: nowrap;
+}
+#hero-values .stat-line {
+  justify-content: space-between;
+  font-size: clamp(12px, 0.95vw, 14px);
+  gap: 2px 6px;
+}
+#hero-values .stat-line span {
+  white-space: nowrap;
+}
+#hero-values .save-line {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px 5px;
+}
+#hero-values .res-line {
+  line-height: 1.3;
+}
+/* Reserve one status line even while the next attack is resolving. */
+#hero-values .chips {
+  min-width: 0;
+  height: 24px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  line-height: 16px;
+  flex: none;
+}
+#hero-values .chips:empty {
+  background: linear-gradient(90deg, transparent, #9b723d, transparent) center / 100% 1px no-repeat;
+}
+#hero-values .st-chip {
+  padding-inline: 5px;
+  white-space: normal;
+}
+#hero-values .sorcery {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+#hero-values .cast2-tog {
+  min-height: 30px;
+  padding: 3px 7px;
+  margin: 2px 0;
+}
+#hero-panel:has(#act-combat:not(.hidden)) .skill-count,
 .hero-slots .slot-label {
   display: none;
 }
@@ -404,7 +327,6 @@
   white-space: nowrap;
 }
 .hero-slots .slot-tier {
-  display: inline;
   margin-right: 4px;
   font-family: Georgia, serif;
 }
@@ -420,113 +342,749 @@
   background: transparent;
   border-color: #795535;
 }
-@media (min-width: 901px) and (min-height: 481px) and (max-height: 849px),
-  (min-width: 901px) and (max-width: 1099px) and (min-height: 481px) {
-  .hero-actions:has(.hero-spells) .hero-skills {
-    grid-template-columns: repeat(auto-fit, minmax(28%, 1fr));
+
+#act-combat,
+#act-explore {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--key-gap);
+  min-width: 0;
+}
+.primary-move,
+#btn-advance {
+  grid-column: 1/-1;
+}
+.primary-move {
+  display: flex;
+  gap: var(--key-gap);
+  min-width: 0;
+}
+#hero-panel .act,
+.hero-key {
+  min-width: 0;
+  min-height: var(--control);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  line-height: 1.15;
+  padding: 6px 4px;
+  border-radius: 6px;
+  border: 1px solid #6f5336;
+  background: linear-gradient(155deg, #36291f, #261e1a 72%, #2d2119);
+  box-shadow:
+    inset 0 1px #ffe2aa16,
+    0 2px 3px #0005;
+  color: #efdcbc;
+  font-weight: 500;
+  font-size: clamp(12px, 0.98vw, 15px);
+  text-shadow: 0 1px 2px #000;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+#hero-panel .act svg,
+.hero-key svg {
+  width: 21px;
+  height: 21px;
+  flex: none;
+  color: #edbc70;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px #0006);
+}
+#hero-panel #btn-spells svg {
+  color: #bba0ed;
+}
+#hero-panel #btn-item svg {
+  color: #8bd5b9;
+}
+#hero-panel #btn-flee {
+  color: #efb09a;
+  border-color: #7c4133;
+  background: linear-gradient(145deg, #38211b, #281918);
+}
+#hero-panel #btn-flee svg {
+  color: #ed866c;
+}
+#hero-panel .act.gold {
+  flex: 1;
+  min-height: calc(var(--control) + 13px);
+  padding: 6px 10px;
+  font: 600 clamp(17px, 1.25vw, 21px)/1.1 var(--serif);
+  letter-spacing: 0.02em;
+  color: #fff1ce;
+  border-color: #d6a253;
+  background:
+    radial-gradient(ellipse at 50% 0%, #d788344a, transparent 77%), linear-gradient(170deg, #94602c, #663711);
+  box-shadow:
+    inset 0 0 0 2px #45230c99,
+    inset 0 0 0 3px #ebbc6a5c,
+    0 2px 5px #0006;
+  gap: 10px;
+}
+#hero-panel .act.gold svg {
+  width: 27px;
+  height: 27px;
+  color: #ffe4a0;
+}
+.command-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#btn-attack .command-name {
+  flex: 1;
+  text-align: left;
+}
+#attack-weapon {
+  display: block;
+  font:
+    normal 11.5px/1.3 'Segoe UI',
+    sans-serif;
+  letter-spacing: 0;
+  color: #ffe3b2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 3px;
+}
+#attack-chance {
+  font: 600 clamp(15px, 1.2vw, 20px) var(--serif);
+  padding-left: 9px;
+  border-left: 1px solid #ffdc945e;
+  white-space: nowrap;
+}
+#attack-chance:empty,
+.short-name,
+#btn-smite .long-name,
+#cast2-tog .long-name {
+  display: none;
+}
+#hero-panel #btn-smite {
+  flex-direction: column;
+  gap: 1px;
+  min-width: 24%;
+}
+#btn-smite .short-name,
+#cast2-tog .short-name {
+  display: inline;
+}
+#hero-panel .act:disabled,
+.hero-key:disabled {
+  opacity: 0.55;
+  filter: saturate(0.6);
+  cursor: default;
+}
+#hero-panel .act:is(:hover:enabled, :focus-visible, [aria-pressed='true']),
+#hero-panel .hero-key:is(:hover:enabled, :focus-visible) {
+  color: #fff2cb;
+  border-color: #efb562;
+  box-shadow:
+    inset 0 0 18px #e9953833,
+    0 0 8px #f2a44122;
+}
+#hero-panel #btn-smite[aria-pressed='true'] {
+  background: linear-gradient(#955d1e, #543310);
+}
+#hero-panel button:enabled:active {
+  box-shadow: inset 0 2px 7px #0008;
+  transform: translateY(1px);
+}
+#act-hint,
+.skill-unlock {
+  margin-top: var(--space);
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 1.42;
+}
+
+#act-quick {
+  min-width: 0;
+}
+#act-quick h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #e3b77b;
+  font: 600 14px/1.3 var(--serif);
+  letter-spacing: 0.035em;
+  margin: 3px 0 var(--space);
+}
+.quick-keys,
+.hero-skills,
+.hero-spells {
+  display: grid;
+  gap: var(--key-gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+.hero-spells,
+.quick-keys:has(.hero-spells) .hero-skills {
+  grid-template-columns: repeat(auto-fit, minmax(28%, 1fr));
+}
+.hero-spells:has(:nth-child(4):last-child) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.hero-key {
+  position: relative;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 7px 10px;
+  gap: 10px;
+}
+.hero-key small {
+  margin-left: auto;
+  font:
+    bold 12px Georgia,
+    serif;
+  color: #e7bb76;
+}
+.hero-skills .sigil-short,
+.quick-keys:has(.hero-spells) .sigil-full {
+  display: none;
+}
+.quick-keys:has(.hero-spells) .sigil-short {
+  display: inline;
+}
+.quick-keys:has(.hero-spells) .hero-key {
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+  min-height: max(46px, var(--control));
+  padding: 5px 0;
+  font-size: clamp(11px, 0.88vw, 14px);
+}
+.quick-keys:has(.hero-spells) small {
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  font-size: 10px;
+}
+.hero-spells .hero-key {
+  background: radial-gradient(ellipse at 50% 0%, #3b304a, #211b1b);
+  border-color: #5a4554;
+}
+
+/* With Smite beside Attack the weapon name can use the whole second line. */
+@media (min-width: 901px) and (min-height: 481px),
+  (min-width: 740px) and (orientation: landscape) and (min-height: 481px) {
+  #hero-panel .primary-move:has(#btn-smite:not(.hidden)) #btn-attack {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-content: center;
+    gap: 2px 6px;
+    padding-inline: 7px;
+    text-align: left;
   }
-  .hero-actions:has(.hero-spells) .hero-skills .hero-key {
-    flex-direction: column;
-    justify-content: center;
-    padding: 5px 0;
-    gap: 4px;
-    font-size: clamp(11px, 0.88vw, 14px);
-    overflow-wrap: normal;
+  #btn-attack:has(+ #btn-smite:not(.hidden)) .command-name {
+    display: contents;
   }
-  .hero-actions:has(.hero-spells) .sigil-short {
-    display: inline;
+  #btn-attack svg {
+    grid-row: 1/3;
   }
-  .hero-actions:has(.hero-spells) .sigil-full {
+  #attack-weapon {
+    grid-area: 2/2/3/-1;
+  }
+  #attack-chance {
+    grid-area: 1/3;
+  }
+}
+/* Compact casters keep the last row of the spellbook within reach. */
+@media (max-height: 780px) {
+  #hero-panel:has(.hero-spells) {
+    --space: 6px;
+    --key-gap: 5px;
+  }
+  #hero-panel:has(.hero-spells) #hero-values .save-line {
     display: none;
   }
-  .hero-actions:has(.hero-spells) small {
+}
+@media (max-height: 715px) and (max-width: 1099px), (max-height: 600px) {
+  #hero-panel:has(.hero-spells) {
+    --control: 40px;
+    --space: 5px;
+    --key-gap: 4px;
+  }
+  #act-quick h3 {
+    display: none;
+  }
+  .quick-keys:has(.hero-spells) .hero-key {
+    gap: 2px;
+    padding-block: 3px;
+  }
+}
+/* Smaller desktop and short windows keep vitals level with the portrait. */
+@media (min-width: 901px) and (max-width: 1099px),
+  (max-height: 699px),
+  (max-width: 900px) and (orientation: landscape) {
+  #hero-panel {
+    --space: 7px;
+    --key-gap: 5px;
+    --inset: 9px;
+  }
+  .hero-profile {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    align-items: center;
+    gap: 4px 10px;
+  }
+  .portrait-frame {
+    grid-column: 1;
+    grid-row: 1/3;
+  }
+  #hero-panel .hero-profile #hero-portrait {
+    width: 49px;
+  }
+  .portrait-frame::after,
+  .portrait-frame::before {
+    display: none;
+  }
+  #hero-values {
+    display: contents;
+  }
+  #hero-values > * {
+    grid-column: 1/-1;
+  }
+  #hero-values .hp-line,
+  #hero-values .xp-line {
+    grid-column: 2;
+  }
+  #hero-values .save-line {
+    font-size: 10.5px;
+  }
+  #hero-panel .act {
+    gap: 4px;
+    font-size: 12px;
+  }
+  #hero-panel .act svg {
+    width: 18px;
+    height: 18px;
+  }
+  #btn-spells .long-name {
+    display: none;
+  }
+  #btn-spells .short-name {
+    display: inline;
+  }
+  .hero-profile:has(.hero-slots) #hero-values .save-line {
+    display: none;
+  }
+}
+@media (max-width: 900px), (max-height: 480px) {
+  .turn-line {
+    height: 25px;
+    gap: 4px;
+  }
+  #combat-hint {
+    font-size: 11.5px;
+  }
+  #hero-panel {
+    --space: 6px;
+    --key-gap: 5px;
+    --inset: 7px;
+  }
+  #hero-values .stat-line {
+    font-size: 11px;
+  }
+  #hero-values .hpbar {
+    height: 11px;
+  }
+  #hero-panel .act {
+    font-size: 12px;
+    gap: 4px;
+    padding-inline: 3px;
+  }
+  #hero-panel .act svg {
+    width: 18px;
+    height: 18px;
+  }
+  #hero-panel .act.gold {
+    font-size: 16px;
+    gap: 6px;
+  }
+  #act-quick h3 {
+    display: none;
+  }
+  #btn-spells .long-name {
+    display: none;
+  }
+  #btn-spells .short-name {
+    display: inline;
+  }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  #scr-game #main {
+    padding: 5px 7px;
+    gap: 6px;
+    grid-template-columns: clamp(178px, 27%, 256px) minmax(0, 1fr);
+  }
+  #scr-game #log-panel {
+    height: 32px !important;
+  }
+  #log-panel #log,
+  #log-panel .journal-label {
+    display: none;
+  }
+  #log-panel .drawer-tabs {
+    display: flex;
+    justify-content: space-between;
+  }
+  #log-panel .drawer-tabs button {
+    min-height: 32px;
+    background: transparent;
+    color: var(--gold);
+    border: none;
+    font: 14px var(--serif);
+  }
+  #hero-panel {
+    --control: clamp(35px, 10.4dvh, 44px);
+    --space: 5px;
+    --key-gap: 4px;
+    --inset: 6px;
+  }
+  #hero-panel .hero-profile {
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 2px 6px;
+  }
+  #hero-panel .hero-profile #hero-portrait {
+    width: 35px;
+  }
+  #hero-panel .stat-line {
+    grid-column: 2;
+    gap: 2px;
+  }
+  #hero-panel .stat-line span:nth-child(2) {
+    display: none;
+  }
+  #hero-panel .hp-txt {
+    font-size: 12px;
+  }
+  #hero-panel .act {
+    font-size: 11.5px;
+  }
+  #hero-panel .act.gold {
+    min-height: calc(var(--control) + 4px);
+    padding: 4px 6px;
+  }
+  #hero-panel .act.gold svg {
+    width: 22px;
+    height: 22px;
+  }
+  #attack-weapon {
+    display: none;
+  }
+  #hero-panel .act svg {
+    width: 16px;
+    height: 16px;
+  }
+  #hero-panel .hero-profile {
+    max-height: clamp(54px, 100dvh - 302px, 100px);
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  #hero-values .sorcery {
+    grid-area: 2/2;
+  }
+  #hero-values .points-label {
+    display: none;
+  }
+  #hero-panel .hero-profile:has(.sorcery) .stat-line {
+    grid-column: 1/-1;
+  }
+  #hero-panel .hero-profile .res-line {
+    font-size: 11px;
+  }
+  .quick-keys {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .quick-keys .hero-skills,
+  .quick-keys .hero-spells {
+    display: contents;
+  }
+  #hero-panel .hero-key {
+    flex: 1 0 62px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding: 4px 2px;
+    font-size: 11px;
+    min-height: 42px;
+  }
+  #hero-panel .sigil-short {
+    display: inline;
+  }
+  #hero-panel .sigil-full {
+    display: none;
+  }
+  #hero-panel .hero-key small {
     position: absolute;
     top: 3px;
     right: 4px;
     font-size: 10px;
   }
-  #hero-panel:has(.hero-spells) #hero-values {
-    line-height: 1.25;
-  }
 }
-
-@media (max-width: 600px) {
-  #act-quick {
-    gap: 3px;
-    justify-content: space-evenly;
-  }
-  #act-quick .btn.quick {
-    padding-inline: 4px;
-    font-size: clamp(10px, 2.85vw, 12px);
-  }
-}
-
-.run-totals {
-  color: var(--dim);
-  font-size: 12px;
-  margin: auto;
-  white-space: nowrap;
-}
-.cleared #act-explore {
-  flex-wrap: nowrap;
-  align-items: stretch;
-}
-.cleared #act-explore .btn {
-  padding-block: 4px;
-  line-height: 1.15;
-}
-@media (max-width: 900px), (max-height: 480px) {
-  #scr-game {
-    --quick-height: 42px;
-    --quick-gap: 4px;
-  }
-  #act-quick {
-    height: var(--quick-height);
-    padding-block: 2px;
-  }
-  #act-quick .btn.quick {
-    min-height: 34px;
-    padding-block: 3px;
-  }
-  #actionbar {
-    gap: var(--quick-gap);
-  }
-  .cleared #act-explore .act {
-    padding-inline: 3px;
-    min-height: 0;
-  }
-}
-@media (max-width: 900px) and (min-height: 481px) {
-  #scr-game:has(#act-quick:not(.hidden)) #cast2-tog {
+@media (orientation: landscape) and (max-height: 480px) and (max-width: 739px) {
+  #btn-attack:has(+ #btn-smite:not(.hidden)) svg {
     display: none;
   }
-  #scr-game.caster-cleared {
-    --freed: calc(var(--quick-height) + var(--quick-gap));
+  #hero-panel .stat-line span:last-child:nth-child(4) {
+    display: none;
   }
 }
-@media (min-width: 601px) and (max-height: 480px) and (orientation: landscape) {
-  .caster-cleared #act-row {
-    flex-direction: column-reverse;
-    gap: var(--quick-gap);
+@media (orientation: landscape) and (max-height: 355px) {
+  #scr-game #hero-panel {
+    --control: 35px;
+    --space: 3px;
+    --key-gap: 3px;
+    --inset: 4px;
   }
-  .caster-cleared #act-explore {
-    flex: none;
-    width: 100%;
+  #hero-panel #btn-smite {
+    padding-block: 2px;
   }
-  #scr-game.caster-cleared #act-hint {
+  #hero-panel .hero-key {
+    min-height: 40px;
+    padding-block: 1px;
+  }
+  #hero-panel .hero-profile {
+    max-height: 52px;
+  }
+  #hero-values .cast2-tog {
+    margin: 0;
+  }
+}
+/* Narrow portrait devices have room for a horizontal character panel.
+   Keep the health meter and primary actions reachable while the keys scroll. */
+@media (max-width: 900px) and (orientation: portrait), (max-width: 739px) and (min-height: 481px) {
+  #scr-game #stage-col {
+    flex: 1 1 0;
+    margin: 6px 8px 0;
+  }
+  #scr-game #hero-panel {
+    height: clamp(176px, 22dvh, 212px);
+    max-height: none;
+    min-height: 0;
     display: grid;
-    place-items: center;
-    height: var(--quick-height);
+    grid-template-columns: clamp(78px, 24%, 175px) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) 46px;
+    gap: 6px;
+    margin: 6px 8px 0;
+    --control: 44px;
+  }
+  .hero-actions {
+    display: contents;
+  }
+  #hero-panel .hero-profile {
+    display: flex;
+    flex-direction: column;
+    grid-area: 1/1;
+    min-height: 0;
+    gap: 3px;
+    align-items: stretch;
+  }
+  .portrait-frame {
+    padding-block: 3px;
+  }
+  .portrait-frame::before,
+  .portrait-frame::after {
+    display: none;
+  }
+  #hero-panel .hero-profile #hero-portrait {
+    width: clamp(39px, 5.75dvh, 63px);
+  }
+  #hero-values {
+    display: flex;
+    min-height: 0;
+    overflow: auto;
+    scrollbar-width: thin;
+    font-size: 11px;
+    gap: 3px;
+  }
+  #hero-values .chips:empty {
+    display: none;
+  }
+  #hero-values .sorcery {
+    display: contents;
+  }
+  #hero-values .cast2-tog {
+    order: -1;
+    flex: none;
+    margin: 0;
+    padding: 3px;
+    min-height: 32px;
+  }
+  #hero-values .hp-line {
+    order: -2;
+    flex-direction: column;
+    gap: 1px;
+  }
+  #hero-values .hp-txt {
+    text-align: center;
+    font-size: 12px;
+  }
+  #hero-values .hpbar {
+    width: 100%;
+    flex: none;
+    height: 9px;
+  }
+  #hero-values .xp-line,
+  #hero-values .save-line {
+    display: none;
+  }
+  #hero-values .stat-line {
+    line-height: 1.15;
+    gap: 1px 5px;
+  }
+  #hero-values .stat-line span {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+  }
+  #hero-values .stat-line span:nth-child(2) {
+    display: none;
+  }
+  #hero-values .res-line {
+    font-size: 10.5px;
+  }
+  #act-combat {
+    grid-area: 1/2;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+  .primary-move {
+    grid-column: span 2;
+  }
+  #hero-panel .act {
+    flex-direction: column;
+    gap: 3px;
+    font-size: clamp(10.5px, 2.95vw, 14px);
+    padding: 2px;
+    min-height: 42px;
+  }
+  #hero-panel .act.gold {
+    flex-direction: row;
+    gap: 4px;
+    font-size: 16px;
+    min-height: 42px;
+    padding: 3px 6px;
+  }
+  #hero-panel .act.gold svg {
+    width: 22px;
+    height: 22px;
+  }
+  #hero-panel .act svg {
+    width: 20px;
+    height: 20px;
+  }
+  #btn-smite {
+    min-width: 40px !important;
+  }
+  #hero-panel #btn-attack:has(+ #btn-smite:not(.hidden)) {
+    flex-direction: column;
+    gap: 0;
+  }
+  #btn-attack:has(+ #btn-smite:not(.hidden)) :is(svg, #attack-weapon) {
+    display: none;
+  }
+  #btn-attack:has(+ #btn-smite:not(.hidden)) :is(.command-name, #attack-chance) {
+    flex: none;
+    border: none;
+    padding: 0;
+  }
+  #attack-chance {
+    font-size: 13px;
+    border: 0;
+    padding: 0;
+  }
+  #attack-weapon {
+    max-width: 22vw;
+    font-size: 10px;
+  }
+  #btn-endturn .long-name {
+    display: none;
+  }
+  #btn-endturn .short-name {
+    display: inline;
+  }
+  #act-quick,
+  .skill-unlock {
+    grid-area: 2/1/3/3;
+    margin: 0;
+  }
+  .quick-keys {
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    gap: 5px;
+  }
+  .hero-skills,
+  .hero-spells {
+    display: contents;
+  }
+  #hero-panel .hero-key {
+    padding: 3px;
+    min-height: 46px;
+    flex: 1 0 60px;
+    justify-content: center;
+    font-size: 11px;
+    gap: 4px;
+  }
+  #hero-panel .hero-key .sigil-full {
+    font-size: 11px;
+    white-space: normal;
+  }
+  #hero-panel .hero-key small {
+    margin: 0;
+  }
+  .quick-keys:not(:has(.hero-spells)) .hero-key {
+    flex-basis: 26%;
+  }
+  #actionbar {
+    grid-area: 1/2/3/3;
+    min-height: 0;
+    overflow: auto;
+  }
+  #hero-panel:has(#actionbar:not(.hidden)) .hero-profile {
+    grid-row: 1/3;
+  }
+  #act-hint {
+    margin: 5px 0;
+    font-size: 12px;
+  }
+  #hero-panel #act-explore .act {
+    flex-direction: row;
+  }
+  #scr-game #log-panel {
+    height: clamp(69px, 11dvh, 122px) !important;
+    margin: 5px 8px 7px;
   }
 }
-/* The dice move into the upper left on a narrow stage. Keep the roll
-   and its result clear, even with two dice or a long translated label. */
-@container (max-width:619px) {
-  #skip {
-    top: auto;
-    bottom: 4px;
-    left: 50%;
-    translate: -50% 0;
-    min-height: 30px;
+@media (max-width: 600px) and (orientation: portrait) {
+  #combat-hint {
+    max-width: 40%;
+  }
+  #btn-attack .command-name {
+    flex: none;
+    text-align: center;
+  }
+  #attack-weapon {
+    display: none;
+  }
+  #hero-panel #btn-attack {
+    gap: 5px;
+  }
+  #hero-panel .act.gold {
+    font-size: 15px;
+  }
+}
+@media (max-width: 368px) and (orientation: portrait) {
+  #hero-panel .act.gold svg {
+    display: none;
+  }
+  #hero-panel .act.gold {
+    font-size: 14px;
   }
 }

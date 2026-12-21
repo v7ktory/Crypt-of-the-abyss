@@ -12,7 +12,9 @@ The Vite entry loads the local styles, opens the vault, applies the saved mix an
 
 ## Combat controls and motion
 
-The combat column reserves space for the turn order, action buttons and hints. Skip sits inside the arena. When a sidebar fits, `HeroActions` renders quick buttons using the same availability checks as the full menus in `combatOptions.ts`. Callbacks delegate to the presenter so actions follow the usual targeting, dispatch, playback and save path. These controls live only in session state.
+The arena shares one line below it with the turn order and selected target. Skip sits inside the arena. The hero panel contains `Commands`, which keeps the same native buttons across breakpoints and switches between combat and exploration. The main attack slot doubles as End Turn during a second cast offer. A reserved status line keeps new effects from displacing the buttons.
+
+`HeroActions` renders quick buttons using the same availability checks as the full menus in `combatOptions.ts`. Callbacks delegate to the presenter so actions follow the usual targeting, dispatch, playback and save path. These controls live only in session state.
 
 `travel.ts` measures distance in actor heights and plans one to three strides. The stage samples joint tracks by distance travelled in both directions. The same eased position drives the actor and its projected shadow. Limiting the amount of time consumed by one frame prevents a delayed paint from skipping the approach. Weapon contact is still timed from the start of the swing.
 

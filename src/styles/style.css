@@ -59,7 +59,6 @@ a { color: var(--gold); }
 .btn.red:hover:not(:disabled) { border-color: #a84a38; color: #f0b8a8; background: linear-gradient(#33140e, #24100a); }
 .btn.tiny { padding: 4px 9px; font-size: 12.5px; }
 .btn.big { padding: 13px 26px; font-size: 17px; font-family: var(--serif); letter-spacing: .05em; }
-.btn.act { min-width: 118px; padding: 11px 16px; font-size: 15px; }
 .btn.on { border-color: var(--gold2); color: var(--gold2); box-shadow: 0 0 10px rgba(201, 143, 60, .35) inset; }
 
 /* ═══ Экраны ═══ */
@@ -626,30 +625,6 @@ a { color: var(--gold); }
 #log .l-crit { color: #f0c060; }
 #log .l-levelup { color: var(--gold2); font-family: var(--serif); }
 
-/* ── Панель действий ── */
-#actionbar {
-  display: flex; flex-direction: column; align-items: stretch; gap: 8px;
-  padding: 10px 14px;
-  background: linear-gradient(180deg, #120d07, #0b0805);
-  border-top: 1px solid var(--line);
-}
-#act-row { display: flex; align-items: center; gap: 10px; }
-#act-combat, #act-explore { display: flex; gap: 10px; flex-wrap: wrap; }
-#act-hint { margin-left: auto; color: var(--dim); font-size: 13px; text-align: right; max-width: 40%; font-style: italic; }
-/* панель быстрых скиллов (фокусы и восстановление) — видна в бою */
-#act-quick {
-  display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
-  padding: 7px 10px;
-  background: linear-gradient(180deg, #1b1308, #120c06);
-  border: 1px solid var(--line); border-radius: 8px;
-  box-shadow: inset 0 1px 0 rgba(232, 160, 60, .05);
-}
-#act-quick .q-label {
-  font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase;
-  color: var(--faint); margin-right: 2px; white-space: nowrap;
-}
-.btn.quick { min-width: 0; padding: 8px 14px; font-size: 14px; }
-
 /* ═══ Модалки ═══ */
 .modal {
   position: fixed; inset: 0; z-index: 100;
@@ -1151,7 +1126,6 @@ a { color: var(--gold); }
   #side { display: contents; }
   #stage-col { order: 1; margin: 10px 12px 0; }
   #hero-panel { order: 2; margin: 10px 12px 0; }
-  #actionbar { order: 3; }
   #log-panel { order: 4; flex: none; height: 240px; margin: 10px 12px; }
   #scene { min-height: 340px; }
   .create-body { grid-template-columns: 1fr; overflow: visible; }
@@ -1196,18 +1170,6 @@ a { color: var(--gold); }
   .chips { margin-bottom: 4px; }
   .st-chip { padding: 0 6px; font-size: 10px; }
   .res-line { font-size: 11px; }
-  /* кнопки действий — В ОДИН РЯД: ширина по контенту, перенос запрещён (короткие
-     подписи — в ui.js); подсказка хода — тонкая строка под рядом кнопок */
-  #actionbar { order: 3; gap: 5px; padding: 6px 8px calc(7px + env(safe-area-inset-bottom, 0px)); }
-  #act-row { flex-wrap: wrap; row-gap: 4px; }
-  #act-combat, #act-explore { flex: 1 1 100%; flex-wrap: nowrap; justify-content: center; gap: 6px; min-width: 0; }
-  
-  #act-combat .btn.act, #act-explore .btn.act { flex: 1 1 0; }
-  .btn.act { min-width: 0; min-height: 48px; padding: 12px 4px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #act-hint { margin: 0; flex: 1 1 100%; max-width: 100%; text-align: center; font-size: 11px; }
-  /* скилл-хотбар компактный */
-  #act-quick { gap: 5px; padding: 5px 8px; }
-  #act-quick .btn.quick { padding: 6px 8px; font-size: 11px; }
   /* хроника: фиксированная высота, скролл внутри; ползунок спрятан (высота из
      localStorage не должна ломать app-frame) */
   #log-resizer { display: none; }
@@ -1223,8 +1185,6 @@ a { color: var(--gold); }
 }
 /* маленькие телефоны: ещё компактнее, чтобы ряд кнопок держался (паладин/чародей — 6 кнопок) */
 @media (max-width: 400px) {
-  #act-combat, #act-explore { gap: 5px; }
-  .btn.act { min-height: 46px; padding: 12px 2px; font-size: 11px; }
   .btn.tiny { padding: 4px 5px; font-size: 10.5px; }
 }
 /* низкий телефон в портрете: хроника и сцена ужимаются дальше */
@@ -1279,15 +1239,6 @@ a { color: var(--gold); }
   #log-panel { flex: 1 1 auto; min-height: 0; height: auto !important; max-height: none; margin: 0; }
   #log-resizer { display: none; }
   #log { font-size: 11.5px; padding: 6px 8px; }
-  /* кнопки действий — В ОДИН РЯД (короткие подписи для ландшафта ставит ui.js LAND_MQ) */
-  #actionbar { flex: none; gap: 4px; padding: 4px 8px calc(5px + env(safe-area-inset-bottom, 0px)); }
-  #act-quick { gap: 5px; padding: 4px 8px; }
-  #act-quick .btn.quick { padding: 5px 9px; font-size: 11.5px; }
-  #act-row { flex-wrap: wrap; row-gap: 4px; }
-  #act-combat, #act-explore { flex: 1 1 auto; flex-wrap: nowrap; justify-content: center; gap: 6px; min-width: 0; }
-  #act-combat .btn.act, #act-explore .btn.act { flex: 1 1 0; }
-  .btn.act { min-width: 0; min-height: 42px; padding: 9px 6px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #act-hint { margin: 0; flex: 1 1 100%; max-width: 100%; text-align: center; font-size: 10.5px; }
   /* модалки: лавка/инвентарь в две колонки, кукла короче, карточка выше */
   .modal-card { padding: 12px 14px 14px; max-height: 94vh; }
   .modal-card h2 { font-size: 17px; padding-right: 36px; margin-bottom: 8px; }
@@ -1307,13 +1258,12 @@ a { color: var(--gold); }
   .back-link { margin-top: 8px; }
 }
 /* телефон в ландшафте ≤600px: app-frame впритык — хроника минимальна, панель героя
-   без опыта/спасов, скилл-хотбар уступает место сцене (в ландшафте и так тесно) */
+   без опыта/спасов */
 @media (max-width: 600px) and (max-height: 480px) and (orientation: landscape) {
   #log-panel { height: 96px !important; min-height: 78px; max-height: 120px; }
   #scene { min-height: 88px; }
   #hero-panel { padding: 4px 9px; }
   .xp-line, .save-line { display: none; }
-  #act-quick { display: none !important; }
 }
 
 @media (max-height: 480px) and (orientation: landscape) {

@@ -2,7 +2,7 @@
 
 ## Combat regression checks
 
-Run `npm run test:e2e -- combat-ui.spec.ts` after building. The tests record the scene rectangle on each animation frame during melee and a fireball, including the second cast offer. They also check travel in both directions and compare quick buttons against the full menus. The desktop suite checks keyboard control of Divine Smite in English. The unit suite includes a simulated 240 ms between frames.
+Run `npm run test:e2e -- combat-ui.spec.ts` after building. The tests record the scene rectangle on each animation frame during melee and a fireball, including the second cast offer. They check travel in both directions, compare shortcuts with the full menus and verify that the center of each enabled command is clickable before scrolling. They also check the attack position after a buff and when End Turn takes its place. The desktop suite checks keyboard control of Divine Smite in English. The unit suite includes a simulated 240 ms between frames.
 
 ## Environment and reproduction
 

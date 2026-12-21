@@ -121,46 +121,33 @@ export function HeroActions() {
   const model = useSession((s) => s.actions)
   const t = useCopy()
   if (!model) return null
-  const { ready, secondCast, abilities, spells, showAbilities, showSpells, useAbility, cast } = model
-  const skills = abilities.filter((f) => f.act !== 'reaction')
+  const { ready, secondCast, abilities, spells, useAbility, cast } = model
+  const skills = abilities.filter((f) => f.act !== 'reaction' && f.id !== 'smite')
   const locked = !ready || secondCast
+  if (!skills.length && !spells.length)
+    return (
+      <p className="skill-unlock">
+        {t('Активные навыки откроются на 2-м уровне', 'Active skills unlock at level 2')}
+      </p>
+    )
+  const label = t('Быстрый доступ', 'Quick actions')
   return (
-    <div className="hero-actions">
-      {skills.length ? (
-        <>
-          <button
-            className="hero-book"
-            disabled={locked}
-            onClick={(e) => {
-              e.stopPropagation()
-              showAbilities(e.currentTarget)
-            }}
-          >
-            {t('Навыки', 'Skills')}
-          </button>
-          <div className="hero-skills">
-            {skills.map((f) => (
-              <ActionKey key={f.id} item={f} spell={false} locked={locked} activate={useAbility} />
-            ))}
-          </div>
-        </>
-      ) : (
-        <span className="skill-unlock">
-          {t('Активные навыки откроются на 2-м уровне', 'Active skills unlock at level 2')}
-        </span>
-      )}
-      {!!spells.length && (
-        <>
-          <button className="hero-book" disabled={!ready} onClick={showSpells}>
-            {t('Заклинания', 'Spells')}
-          </button>
+    <section id="act-quick" aria-label={label}>
+      <h3>{label}</h3>
+      <div className="quick-keys">
+        <div className="hero-skills">
+          {skills.map((f) => (
+            <ActionKey key={f.id} item={f} spell={false} locked={locked} activate={useAbility} />
+          ))}
+        </div>
+        {!!spells.length && (
           <div className="hero-spells">
             {spells.map((sp) => (
               <ActionKey key={sp.id} item={sp} spell locked={!ready} activate={cast} />
             ))}
           </div>
-        </>
-      )}
-    </div>
+        )}
+      </div>
+    </section>
   )
 }
