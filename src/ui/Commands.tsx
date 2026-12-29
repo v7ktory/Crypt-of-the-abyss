@@ -1,8 +1,5 @@
-import { useCopy } from '../app/session'
 import { HeroActions } from './HeroActions'
 
-// Keep a single native button per command across breakpoints. The presenter
-// binds each one once and updates the weapon and chance as the target changes.
 const icons = {
   attack:
     'M3 2l4 1 11 12-3 3L3 6zM14 19l5-5m-2 3 5 5m-3 0 3-3M14 8l4-5 4-1-1 4-4 5M10 15l-2 3-3-3 2-3M5 14l5 5m-3-2-5 5m0-3 3 3',
@@ -18,17 +15,7 @@ const icons = {
   inv2: 'M6 7V5a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v2M4 8l3-3h10l3 3v13H4zM4 11h16m-10 0v3h4v-3m-7 6h10',
 }
 
-function Command({
-  id,
-  label,
-  extra = '',
-  short,
-}: {
-  id: keyof typeof icons
-  label: string
-  extra?: string
-  short?: string
-}) {
+function Command({ id, label, extra = '' }: { id: keyof typeof icons; label: string; extra?: string }) {
   const hasMenu = id === 'abilities' || id === 'item'
   return (
     <button
@@ -51,12 +38,7 @@ function Command({
         <path d={icons[id]} />
       </svg>
       <span className="command-name">
-        <span className="long-name">{label}</span>
-        {short && (
-          <span className="short-name" aria-hidden="true">
-            {short}
-          </span>
-        )}
+        {id === 'smite' ? 'Кара' : label}
         {id === 'attack' && <small id="attack-weapon" />}
       </span>
       {id === 'attack' && <span id="attack-chance" />}
@@ -64,36 +46,25 @@ function Command({
   )
 }
 export function Commands() {
-  const t = useCopy()
   return (
     <div className="hero-actions">
       <div id="act-combat" className="hidden">
         <div className="primary-move">
-          <Command id="attack" label={t('Атака', 'Attack')} extra="gold" />
-          <Command
-            id="smite"
-            label={t('Божественная кара', 'Divine Smite')}
-            short={t('Кара', 'Smite')}
-            extra="hidden"
-          />
-          <Command
-            id="endturn"
-            label={t('Завершить ход', 'End turn')}
-            short={t('Конец хода', 'End turn')}
-            extra="hidden gold"
-          />
+          <Command id="attack" label="Атака" extra="gold" />
+          <Command id="smite" label="Божественная кара" extra="hidden" />
+          <Command id="endturn" label="Завершить ход" extra="hidden gold" />
         </div>
-        <Command id="abilities" label={t('Умения', 'Skills')} extra="hero-book" />
-        <Command id="spells" label={t('Заклинания', 'Spells')} short={t('Магия', 'Spells')} />
-        <Command id="item" label={t('Предмет', 'Item')} />
-        <Command id="flee" label={t('Бежать', 'Flee')} extra="red" />
+        <Command id="abilities" label="Умения" extra="hero-book" />
+        <Command id="spells" label="Заклинания" />
+        <Command id="item" label="Предмет" />
+        <Command id="flee" label="Бежать" extra="red" />
       </div>
       <HeroActions />
       <div id="actionbar" className="hidden">
         <div id="act-explore">
-          <Command id="advance" label={t('Идти дальше', 'Advance')} extra="gold" />
-          <Command id="shortrest" label={t('Привал', 'Rest')} />
-          <Command id="inv2" label={t('Инвентарь', 'Inventory')} />
+          <Command id="advance" label="Идти дальше" extra="gold" />
+          <Command id="shortrest" label="Привал" />
+          <Command id="inv2" label="Инвентарь" />
         </div>
         <div id="ctx-row"></div>
         <div id="act-hint"></div>

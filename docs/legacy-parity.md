@@ -8,14 +8,14 @@ Source of record is [v7ktory/Crypt-of-the-abyss at b23cf0b8a5bc2c1afe245c3f24f6f
 | --- | --- | --- |
 | js/data.js | src/engine/data.ts | Converted source tables. Counts and identifiers below |
 | js/engine.js | src/engine/{rules,dice,creation,character,items,combat,actions,enemyTurn,dungeon,exploration,merchant}.ts | Deterministic snapshots, direct rules tests, high-floor and trade round trips |
-| index.html, js/ui.js | src/app/App.tsx, src/ui, src/engine/dispatch.ts | New React screen tree, title and creation, inventory, settings, log and sheet. Existing presenters still manage battle, encounter and several dialog bodies |
-| js/ui.js storage, js/i18n.js | src/persistence, src/i18n/i18n.js | Migration, corruption, contention, language reload, JSON transport |
+| index.html, js/ui.js | src/app/App.tsx, src/ui, src/engine/dispatch.ts | New React screen tree, title and creation, inventory, settings, journal and hero panel. Existing presenters still manage battle, encounter and several dialog bodies |
+| js/ui.js storage | src/persistence | Migration, corruption, contention, Russian settings and JSON transport |
 | js/heroes.js, js/hero-motion.js | src/renderer/heroes.js, hero-motion.ts | Ten previews, all weapon combinations generated, real attacks by all five classes |
 | js/enemies.js, js/materials.js, js/sprites.js | src/renderer files of the same names, atlas.ts | Unique sprite and pivot checks. Same procedural paths, palettes and materials |
 | js/tavern.js, js/townsfolk.js | src/renderer/tavern.js, townsfolk.js | Bran's toast and mug angle, merchant scale and shop in the dungeon and tavern |
 | js/presentation.js, js/fx.js, js/ui.js | src/renderer/{stage,atlas,playback}.ts, presentation.js, fx.js, src/ui/presenters.js | Sampled movement, spell, ranged, skip, resize and reduced motion |
 | js/music.js, js/sound.js | src/audio | Original synthesis, shared context, persisted mix. No perceptual audio comparison |
-| css/{style,heroes,anim,tavern}.css | src/styles plus web.css | Responsive overrides, mobile sheets and desktop grid. Combat bounds checked in Chromium |
+| css/{style,heroes,anim,tavern}.css | src/styles plus web.css | Fixed Full HD grid. Combat bounds checked in Chromium |
 
 ## Content inventory
 

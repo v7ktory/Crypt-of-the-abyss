@@ -40,37 +40,14 @@
 #topbar .tb-right {
   flex-wrap: nowrap;
 }
-@media (min-width: 901px), (max-height: 480px) {
-  #topbar {
-    flex-wrap: nowrap;
-  }
-  #topbar .tb-left {
-    overflow: hidden;
-  }
+#topbar {
+  flex-wrap: nowrap;
 }
-@media (min-width: 901px) {
-  #topbar .tb-mid {
-    flex-shrink: 0;
-  }
+#topbar .tb-left {
+  overflow: hidden;
 }
-@media (min-width: 601px) and (max-width: 900px) and (min-height: 481px) {
-  #topbar .tb-left {
-    flex: 1 1 0;
-  }
-  #topbar .tb-mid {
-    max-width: 65%;
-  }
-}
-@container (max-width:619px) {
-  #skip {
-    top: auto;
-    bottom: 4px;
-    left: 50%;
-    translate: -50% 0;
-    min-height: 30px;
-    font-size: 11px;
-    padding: 4px 7px;
-  }
+#topbar .tb-mid {
+  flex-shrink: 0;
 }
 
 /* Text, including long room names, can change without adding a header row. */
@@ -80,27 +57,6 @@
 }
 #topbar .tb-right .btn {
   white-space: nowrap;
-}
-@media (max-width: 900px) and (min-height: 481px), (max-width: 480px) and (orientation: portrait) {
-  #topbar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
-    grid-template-rows: 20px 36px;
-  }
-  #topbar .tb-right {
-    grid-area: 2/1/3/-1;
-  }
-  #topbar .tb-mid {
-    width: 100%;
-    max-width: none;
-    justify-content: flex-end;
-  }
-}
-@media (max-width: 600px) and (min-height: 481px), (max-width: 480px) and (orientation: portrait) {
-  #topbar .tb-mid {
-    grid-column: 1/-1;
-    justify-content: space-between;
-  }
 }
 
 /* All turn information lives with the journal. Nothing shares the arena's track. */
@@ -168,66 +124,6 @@
   opacity: 0.5;
   text-decoration: line-through;
 }
-.drawer-tabs svg {
-  display: none;
-}
-@media (max-width: 1099px), (max-height: 480px) {
-  #log-panel {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-rows: 32px minmax(0, 1fr);
-    align-items: stretch;
-  }
-  #log-panel .journal-label,
-  #init-strip {
-    display: none;
-  }
-  #log-panel .drawer-tabs {
-    display: contents;
-  }
-  .drawer-tabs button {
-    background: transparent;
-    border: 0;
-    font: 15px var(--serif);
-    color: var(--gold);
-    padding: 0 8px;
-    min-width: 34px;
-    cursor: pointer;
-  }
-  .turn-line {
-    grid-area: 1/2;
-    max-height: none;
-    align-content: center;
-    text-align: center;
-    overflow: hidden;
-  }
-  #combat-hint,
-  .run-totals {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font:
-      12px/1.4 'Segoe UI',
-      sans-serif;
-    padding: 0;
-  }
-  #log {
-    grid-column: 1/-1;
-  }
-}
-@media (min-width: 901px) and (max-width: 1099px),
-  (min-width: 740px) and (max-width: 900px) and (orientation: landscape),
-  (max-height: 480px) and (orientation: landscape),
-  (max-width: 380px) {
-  .drawer-tabs button span {
-    display: none;
-  }
-  .drawer-tabs svg {
-    display: block;
-    width: 19px;
-    height: 19px;
-  }
-}
 
 #ctx-row {
   display: grid;
@@ -243,67 +139,20 @@
   line-height: 1.25;
   min-width: 0;
   min-height: var(--control);
-  font-size: clamp(13px, 1vw, 15px);
+  font-size: 15px;
   background: linear-gradient(#382b1d, #241b14);
 }
 #ctx-row .ctx-btn:is(:hover:enabled, :focus-visible) {
   border-color: #efb562;
   background: linear-gradient(#503821, #332515);
 }
-/* Keep the portrait and controls to the left when the log fits beneath them. */
-@media (min-width: 901px) and (max-width: 1099px) and (min-height: 481px),
-  (min-width: 740px) and (max-width: 900px) and (orientation: landscape) and (min-height: 481px),
-  (max-height: 480px) and (orientation: landscape) {
-  #scr-game #main {
-    display: grid;
-    grid-template-columns: clamp(216px, 26%, 270px) minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr);
-    gap: 8px;
-    padding: 8px;
-  }
-  #scr-game #side {
-    display: flex;
-    grid-area: 1/1;
-    flex-direction: column;
-    width: auto;
-    min-width: 0;
-    min-height: 0;
-    gap: 6px;
-  }
-  #scr-game #stage-col {
-    grid-area: 1/2;
-    margin: 0;
-  }
-  #scr-game #hero-panel {
-    order: 0;
-    flex: 1 1 0;
-    min-height: 0;
-    max-height: none;
-    height: auto;
-    margin: 0;
-  }
-  #scr-game #log-panel {
-    order: 1;
-    flex: none;
-    margin: 0;
-    min-height: 0;
-    height: clamp(76px, 13dvh, 138px) !important;
-  }
-  #log-panel #log {
-    font-size: 12px;
-    padding: 4px 8px;
-  }
-  #log p {
-    padding: 3px 0;
-  }
-}
 
 /* Portrait, health, shortcuts and commands use the same bronze frame. */
 #hero-panel {
-  --inset: clamp(10px, 1vw, 16px);
-  --control: clamp(44px, 6.1dvh, 58px);
-  --space: clamp(7px, 1.15dvh, 13px);
-  --key-gap: clamp(5px, 0.8dvh, 9px);
+  --inset: 16px;
+  --control: 58px;
+  --space: 12.42px;
+  --key-gap: 8.64px;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -365,7 +214,7 @@
   position: relative;
   inset: auto;
   float: none;
-  width: clamp(90px, 16dvh, 170px);
+  width: 170px;
   height: auto;
   aspect-ratio: 1;
   margin: 0;
@@ -379,7 +228,7 @@
   height: 100%;
 }
 #hero-panel:has(.hero-spells) #hero-portrait {
-  width: clamp(66px, 10.5dvh, 128px);
+  width: 113.4px;
 }
 #hero-values {
   display: flex;
@@ -403,7 +252,7 @@
 }
 #hero-values .stat-line {
   justify-content: space-between;
-  font-size: clamp(12px, 0.95vw, 14px);
+  font-size: 14px;
   gap: 2px 6px;
 }
 #hero-values .stat-line span {
@@ -508,7 +357,7 @@
     0 2px 3px #0005;
   color: #efdcbc;
   font-weight: 500;
-  font-size: clamp(12px, 0.98vw, 15px);
+  font-size: 15px;
   text-shadow: 0 1px 2px #000;
   transition:
     background-color 0.15s,
@@ -542,7 +391,7 @@
   flex: 1;
   min-height: calc(var(--control) + 13px);
   padding: 6px 10px;
-  font: 600 clamp(17px, 1.25vw, 21px)/1.1 var(--serif);
+  font: 600 21px/1.1 var(--serif);
   letter-spacing: 0.02em;
   color: #fff1ce;
   border-color: #d6a253;
@@ -581,25 +430,18 @@
   margin-top: 3px;
 }
 #attack-chance {
-  font: 600 clamp(15px, 1.2vw, 20px) var(--serif);
+  font: 600 20px var(--serif);
   padding-left: 9px;
   border-left: 1px solid #ffdc945e;
   white-space: nowrap;
 }
-#attack-chance:empty,
-.short-name,
-#btn-smite .long-name,
-#cast2-tog .long-name {
+#attack-chance:empty {
   display: none;
 }
 #hero-panel #btn-smite {
   flex-direction: column;
   gap: 1px;
   min-width: 24%;
-}
-#btn-smite .short-name,
-#cast2-tog .short-name {
-  display: inline;
 }
 #hero-panel .act:disabled,
 .hero-key:disabled {
@@ -651,8 +493,12 @@
 }
 .hero-spells,
 .quick-keys:has(.hero-spells) .hero-skills {
-  grid-template-columns: repeat(auto-fit, minmax(28%, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
+.quick-keys:has(.hero-spells) .hero-skills:has(:only-child) {
+  grid-template-columns: 1fr;
+}
+.quick-keys:has(.hero-spells) .hero-skills:has(:nth-child(2):last-child),
 .hero-spells:has(:nth-child(4):last-child) {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -682,9 +528,9 @@
   justify-content: center;
   gap: 4px;
   text-align: center;
-  min-height: max(46px, var(--control));
+  min-height: var(--control);
   padding: 5px 0;
-  font-size: clamp(11px, 0.88vw, 14px);
+  font-size: 14px;
 }
 .quick-keys:has(.hero-spells) small {
   position: absolute;
@@ -698,563 +544,23 @@
 }
 
 /* With Smite beside Attack the weapon name can use the whole second line. */
-@media (min-width: 901px) and (min-height: 481px),
-  (min-width: 740px) and (orientation: landscape) and (min-height: 481px) {
-  #hero-panel .primary-move:has(#btn-smite:not(.hidden)) #btn-attack {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-content: center;
-    gap: 2px 6px;
-    padding-inline: 7px;
-    text-align: left;
-  }
-  #btn-attack:has(+ #btn-smite:not(.hidden)) .command-name {
-    display: contents;
-  }
-  #btn-attack svg {
-    grid-row: 1/3;
-  }
-  #attack-weapon {
-    grid-area: 2/2/3/-1;
-  }
-  #attack-chance {
-    grid-area: 1/3;
-  }
+#hero-panel .primary-move:has(#btn-smite:not(.hidden)) #btn-attack {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-content: center;
+  gap: 2px 6px;
+  padding-inline: 7px;
+  text-align: left;
 }
-/* Compact casters keep the last row of the spellbook within reach. */
-@media (max-height: 780px) {
-  #hero-panel:has(.hero-spells) {
-    --space: 6px;
-    --key-gap: 5px;
-  }
-  #hero-panel:has(.hero-spells) #hero-values .save-line {
-    display: none;
-  }
+#btn-attack:has(+ #btn-smite:not(.hidden)) .command-name {
+  display: contents;
 }
-@media (max-height: 715px) and (max-width: 1099px), (max-height: 600px) {
-  #hero-panel:has(.hero-spells) {
-    --control: 40px;
-    --space: 5px;
-    --key-gap: 4px;
-  }
-  #act-quick h3 {
-    display: none;
-  }
-  .quick-keys:has(.hero-spells) .hero-key {
-    gap: 2px;
-    padding-block: 3px;
-  }
+#btn-attack svg {
+  grid-row: 1/3;
 }
-/* Smaller desktop and short windows keep vitals level with the portrait. */
-@media (min-width: 901px) and (max-width: 1099px),
-  (max-height: 699px),
-  (max-width: 900px) and (orientation: landscape) {
-  #hero-panel {
-    --space: 7px;
-    --key-gap: 5px;
-    --inset: 9px;
-  }
-  .hero-profile {
-    display: grid;
-    grid-template-columns: 52px minmax(0, 1fr);
-    align-items: center;
-    gap: 4px 10px;
-  }
-  .portrait-frame {
-    grid-column: 1;
-    grid-row: 1/3;
-  }
-  #hero-panel .hero-profile #hero-portrait {
-    width: 49px;
-  }
-  .portrait-frame::after,
-  .portrait-frame::before {
-    display: none;
-  }
-  #hero-values {
-    display: contents;
-  }
-  #hero-values > * {
-    grid-column: 1/-1;
-  }
-  #hero-values .hp-line,
-  #hero-values .xp-line {
-    grid-column: 2;
-  }
-  #hero-values .save-line {
-    font-size: 10.5px;
-  }
-  #hero-panel .act {
-    gap: 4px;
-    font-size: 12px;
-  }
-  #hero-panel .act svg {
-    width: 18px;
-    height: 18px;
-  }
-  #btn-spells .long-name {
-    display: none;
-  }
-  #btn-spells .short-name {
-    display: inline;
-  }
-  .hero-profile:has(.hero-slots) #hero-values .save-line {
-    display: none;
-  }
+#attack-weapon {
+  grid-area: 2/2/3/-1;
 }
-@media (max-width: 900px), (max-height: 480px) {
-  #hero-panel {
-    --space: 6px;
-    --key-gap: 5px;
-    --inset: 7px;
-  }
-  #hero-values .stat-line {
-    font-size: 11px;
-  }
-  #hero-values .hpbar {
-    height: 11px;
-  }
-  #hero-panel .act {
-    font-size: 12px;
-    gap: 4px;
-    padding-inline: 3px;
-  }
-  #hero-panel .act svg {
-    width: 18px;
-    height: 18px;
-  }
-  #hero-panel .act.gold {
-    font-size: 16px;
-    gap: 6px;
-  }
-  #act-quick h3 {
-    display: none;
-  }
-  #btn-spells .long-name {
-    display: none;
-  }
-  #btn-spells .short-name {
-    display: inline;
-  }
-}
-@media (orientation: landscape) and (max-height: 480px) {
-  #scr-game #main {
-    padding: 5px 7px;
-    gap: 6px;
-    grid-template-columns: clamp(178px, 27%, 256px) minmax(0, 1fr);
-  }
-  #scr-game #log-panel {
-    height: 32px !important;
-  }
-  #log-panel #log {
-    display: none;
-  }
-  #hero-panel {
-    --control: clamp(35px, 10.4dvh, 44px);
-    --space: 5px;
-    --key-gap: 4px;
-    --inset: 6px;
-  }
-  #hero-panel .hero-profile {
-    grid-template-columns: 40px minmax(0, 1fr);
-    gap: 2px 6px;
-  }
-  #hero-panel .hero-profile #hero-portrait {
-    width: 35px;
-  }
-  #hero-panel .stat-line {
-    grid-column: 2;
-    gap: 2px;
-  }
-  #hero-panel .stat-line span:nth-child(2) {
-    display: none;
-  }
-  #hero-panel .hp-txt {
-    font-size: 12px;
-  }
-  #hero-panel .act {
-    font-size: 11.5px;
-  }
-  #hero-panel .act.gold {
-    min-height: calc(var(--control) + 4px);
-    padding: 4px 6px;
-  }
-  #hero-panel .act.gold svg {
-    width: 22px;
-    height: 22px;
-  }
-  #attack-weapon {
-    display: none;
-  }
-  #hero-panel .act svg {
-    width: 16px;
-    height: 16px;
-  }
-  #hero-panel .hero-profile {
-    max-height: clamp(54px, 100dvh - 302px, 100px);
-    overflow: auto;
-    scrollbar-width: thin;
-  }
-  #hero-values .sorcery {
-    grid-area: 2/2;
-  }
-  #hero-values .points-label {
-    display: none;
-  }
-  #hero-panel .hero-profile:has(.sorcery) .stat-line {
-    grid-column: 1/-1;
-  }
-  #hero-panel .hero-profile .res-line {
-    font-size: 11px;
-  }
-  .quick-keys {
-    display: flex;
-    overflow-x: auto;
-    scrollbar-width: thin;
-  }
-  .quick-keys .hero-skills,
-  .quick-keys .hero-spells {
-    display: contents;
-  }
-  #hero-panel .hero-key {
-    flex: 1 0 62px;
-    flex-direction: column;
-    justify-content: center;
-    gap: 3px;
-    padding: 4px 2px;
-    font-size: 11px;
-    min-height: 42px;
-  }
-  #hero-panel .sigil-short {
-    display: inline;
-  }
-  #hero-panel .sigil-full {
-    display: none;
-  }
-  #hero-panel .hero-key small {
-    position: absolute;
-    top: 3px;
-    right: 4px;
-    font-size: 10px;
-  }
-}
-@media (orientation: landscape) and (max-height: 480px) and (max-width: 739px) {
-  #btn-attack:has(+ #btn-smite:not(.hidden)) svg {
-    display: none;
-  }
-  #hero-panel .stat-line span:last-child:nth-child(4) {
-    display: none;
-  }
-}
-@media (orientation: landscape) and (max-height: 355px) {
-  #scr-game #hero-panel {
-    --control: 35px;
-    --space: 3px;
-    --key-gap: 3px;
-    --inset: 4px;
-  }
-  #hero-panel #btn-smite {
-    padding-block: 2px;
-  }
-  #hero-panel .hero-key {
-    min-height: 40px;
-    padding-block: 1px;
-  }
-  #hero-panel .hero-profile {
-    max-height: 52px;
-  }
-  #hero-values .cast2-tog {
-    margin: 0;
-  }
-}
-/* Narrow portrait devices have room for a horizontal character panel.
-   Keep the health meter and primary actions reachable while the keys scroll. */
-@media (max-width: 900px) and (orientation: portrait), (max-width: 739px) and (min-height: 481px) {
-  #scr-game #stage-col {
-    order: 5;
-    flex: 1 1 0;
-    margin: 6px 8px 7px;
-  }
-  #scr-game #hero-panel {
-    height: clamp(176px, 22dvh, 212px);
-    max-height: none;
-    min-height: 0;
-    display: grid;
-    grid-template-columns: clamp(78px, 24%, 175px) minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) 46px;
-    gap: 6px;
-    margin: 6px 8px 0;
-    --control: 44px;
-  }
-  .hero-actions {
-    display: contents;
-  }
-  #hero-panel .hero-profile {
-    display: flex;
-    flex-direction: column;
-    grid-area: 1/1;
-    min-height: 0;
-    gap: 3px;
-    align-items: stretch;
-  }
-  .portrait-frame {
-    padding-block: 3px;
-  }
-  .portrait-frame::before,
-  .portrait-frame::after {
-    display: none;
-  }
-  #hero-panel .hero-profile #hero-portrait {
-    width: clamp(39px, 5.75dvh, 63px);
-  }
-  #hero-values {
-    display: flex;
-    min-height: 0;
-    overflow: auto;
-    scrollbar-width: thin;
-    font-size: 11px;
-    gap: 3px;
-  }
-  #hero-values .chips:empty {
-    display: none;
-  }
-  #hero-values .sorcery {
-    display: contents;
-  }
-  #hero-values .cast2-tog {
-    order: -1;
-    flex: none;
-    margin: 0;
-    padding: 3px;
-    min-height: 32px;
-  }
-  #hero-values .hp-line {
-    order: -2;
-    flex-direction: column;
-    gap: 1px;
-  }
-  #hero-values .hp-txt {
-    text-align: center;
-    font-size: 12px;
-  }
-  #hero-values .hpbar {
-    width: 100%;
-    flex: none;
-    height: 9px;
-  }
-  #hero-values .xp-line,
-  #hero-values .save-line {
-    display: none;
-  }
-  #hero-values .stat-line {
-    line-height: 1.15;
-    gap: 1px 5px;
-  }
-  #hero-values .stat-line span {
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-  }
-  #hero-values .stat-line span:nth-child(2) {
-    display: none;
-  }
-  #hero-values .res-line {
-    font-size: 10.5px;
-  }
-  #act-combat {
-    grid-area: 1/2;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: repeat(2, minmax(0, 1fr));
-  }
-  .primary-move {
-    grid-column: span 2;
-  }
-  #hero-panel .act {
-    flex-direction: column;
-    gap: 3px;
-    font-size: clamp(10.5px, 2.95vw, 14px);
-    padding: 2px;
-    min-height: 42px;
-  }
-  #hero-panel .act.gold {
-    flex-direction: row;
-    gap: 4px;
-    font-size: 16px;
-    min-height: 42px;
-    padding: 3px 6px;
-  }
-  #hero-panel .act.gold svg {
-    width: 22px;
-    height: 22px;
-  }
-  #hero-panel .act svg {
-    width: 20px;
-    height: 20px;
-  }
-  #btn-smite {
-    min-width: 40px !important;
-  }
-  #hero-panel #btn-attack:has(+ #btn-smite:not(.hidden)) {
-    flex-direction: column;
-    gap: 0;
-  }
-  #btn-attack:has(+ #btn-smite:not(.hidden)) :is(svg, #attack-weapon) {
-    display: none;
-  }
-  #btn-attack:has(+ #btn-smite:not(.hidden)) :is(.command-name, #attack-chance) {
-    flex: none;
-    border: none;
-    padding: 0;
-  }
-  #attack-chance {
-    font-size: 13px;
-    border: 0;
-    padding: 0;
-  }
-  #attack-weapon {
-    max-width: 22vw;
-    font-size: 10px;
-  }
-  #btn-endturn .long-name {
-    display: none;
-  }
-  #btn-endturn .short-name {
-    display: inline;
-  }
-  #act-quick,
-  .skill-unlock {
-    grid-area: 2/1/3/3;
-    margin: 0;
-  }
-  .quick-keys {
-    display: flex;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
-    gap: 5px;
-  }
-  .hero-skills,
-  .hero-spells {
-    display: contents;
-  }
-  #hero-panel .hero-key {
-    padding: 3px;
-    min-height: 46px;
-    flex: 1 0 60px;
-    justify-content: center;
-    font-size: 11px;
-    gap: 4px;
-  }
-  #hero-panel .hero-key .sigil-full {
-    font-size: 11px;
-    white-space: normal;
-  }
-  #hero-panel .hero-key small {
-    margin: 0;
-  }
-  .quick-keys:not(:has(.hero-spells)) .hero-key {
-    flex-basis: 26%;
-  }
-  #actionbar {
-    grid-area: 1/2/3/3;
-    min-height: 0;
-    overflow: auto;
-  }
-  #hero-panel:has(#actionbar:not(.hidden)) .hero-profile {
-    grid-row: 1/3;
-  }
-  #act-hint {
-    margin: 5px 0;
-    font-size: 12px;
-  }
-  #hero-panel #act-explore .act {
-    flex-direction: row;
-  }
-  #ctx-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  #ctx-row .ctx-btn {
-    padding: 4px 3px;
-    min-height: 42px;
-    font-size: clamp(11px, 3vw, 14px);
-  }
-  #ctx-row .ctx-btn:only-child {
-    grid-column: 1/-1;
-  }
-  #scr-game #log-panel {
-    height: clamp(69px, 10dvh, 115px) !important;
-    margin: 2px 8px 0;
-  }
-}
-@media (max-width: 600px) and (orientation: portrait) {
-  #btn-attack .command-name {
-    flex: none;
-    text-align: center;
-  }
-  #attack-weapon {
-    display: none;
-  }
-  #hero-panel #btn-attack {
-    gap: 5px;
-  }
-  #hero-panel .act.gold {
-    font-size: 15px;
-  }
-}
-@media (max-width: 368px) and (orientation: portrait) {
-  #hero-panel .act.gold svg {
-    display: none;
-  }
-  #hero-panel .act.gold {
-    font-size: 14px;
-  }
-}
-
-@media (max-width: 739px) and (min-height: 481px) and (max-height: 700px),
-  (orientation: portrait) and (max-height: 700px) {
-  #scr-game #log-panel {
-    min-height: 0;
-    height: 32px !important;
-  }
-  #log-panel #log {
-    display: none;
-  }
-}
-
-/* Compact room controls use two stacks when the room has several actions.
-   Three rows fit even when the tavern, chest and fountain are all available. */
-@media (max-width: 900px), (max-height: 600px) {
-  #actionbar:has(#ctx-row > :nth-child(2)) {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-content: start;
-    gap: var(--key-gap);
-  }
-  #actionbar:has(#ctx-row > :nth-child(2)) :is(#act-explore, #ctx-row) {
-    grid-template-columns: minmax(0, 1fr);
-    grid-auto-rows: minmax(var(--control), auto);
-    margin-top: 0;
-    align-content: start;
-  }
-  #actionbar:has(#ctx-row > :nth-child(2)) #btn-advance {
-    min-height: var(--control);
-    font-size: 13px;
-    padding: 2px;
-  }
-  #actionbar:has(#ctx-row > :nth-child(2)) #btn-advance svg {
-    display: none;
-  }
-  #btn-advance .command-name {
-    white-space: normal;
-  }
-  #ctx-row .ctx-btn {
-    font-size: clamp(11px, 2.85vw, 12px);
-    line-height: 1.15;
-    padding: 3px 2px;
-    min-height: var(--control);
-  }
-  #actionbar:has(#ctx-row > :nth-child(2)) #act-hint {
-    margin-top: 0;
-    grid-column: 1/-1;
-  }
+#attack-chance {
+  grid-area: 1/3;
 }

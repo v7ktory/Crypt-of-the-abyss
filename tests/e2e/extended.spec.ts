@@ -1,10 +1,18 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
 import fighter from '../fixtures/fighter.json' with { type: 'json' }
 import { Engine } from '../../src/engine/rules'
 import type { GameState, HeroClass } from '../../src/engine/types'
 import { open, hero, watchErrors } from './helpers'
 import { recordFrames } from './sceneBounds'
 watchErrors()
+
+async function setDesktopSize(page: Page, width: number, height: number) {
+  await page.setViewportSize({ width, height })
+  await expect
+    .poll(() => page.locator('#root').evaluate((node) => Math.round(node.getBoundingClientRect().width)))
+    .toBe(Math.round(Math.min(width, (height * 16) / 9, 1920)))
+}
+
 test.describe('extended desktop coverage', () => {
   test('all ten previews repeat without starting a run', async ({ page }) => {
     await page.goto('./')
@@ -27,31 +35,27 @@ test.describe('extended desktop coverage', () => {
     await page.click('#btn-create-back')
     await expect(page.locator('.slot-row.filled')).toHaveCount(0)
   })
-  test('combat viewport sweep', async ({ page }) => {
+  test('desktop viewport sweep keeps Full HD layout', async ({ page }) => {
     await open(page)
+    const layout = () =>
+      page.evaluate(() =>
+        ['root', 'hero-panel', 'scene', 'log-panel'].map((id) => {
+          const node = document.getElementById(id)!
+          return [node.offsetLeft, node.offsetTop, node.offsetWidth, node.offsetHeight]
+        }),
+      )
+    const baseline = await layout()
+    expect(baseline[0]).toEqual([0, 0, 1920, 1080])
     for (const [width, height] of [
-      [320, 568],
-      [360, 800],
-      [390, 844],
-      [430, 932],
-      [531, 800],
-      [568, 320],
-      [844, 390],
-      [740, 508],
-      [768, 1024],
-      [901, 658],
-      [1024, 768],
-      [1101, 650],
       [1280, 720],
       [1366, 768],
       [1440, 900],
       [1920, 1080],
       [2560, 1440],
-      [3440, 1440],
-      [3840, 2160],
+      [1920, 940],
     ]) {
-      await page.setViewportSize({ width, height })
-      await page.waitForTimeout(110)
+      await setDesktopSize(page, width, height)
+      expect(await layout()).toEqual(baseline)
       const errors = await page.evaluate(() => {
         const problems: string[] = []
         const scene = document.getElementById('scene')!.getBoundingClientRect()
@@ -195,23 +199,12 @@ test('instant attacks clear the encounter and rewards survive reload', async ({ 
   for (let i = 0; i < 4 && (await page.isVisible('#btn-attack')); i++) await page.click('#btn-attack')
   await expect(page.locator('#btn-advance')).toBeEnabled()
   const log = await page.locator('#log').innerText()
+  await expect(page.locator('#root')).not.toHaveAttribute('data-saving')
   await page.reload()
   await page.locator('.slot-row.filled .slot-choice').click()
   await expect(page.locator('#btn-advance')).toBeEnabled()
   expect(await page.locator('#log').innerText()).toEqual(log)
 })
-test('compact hero and journal panels support keyboard dismissal', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 800 })
-  await open(page)
-  await page.locator('.drawer-tabs button').last().click()
-  await expect(page.locator('#details')).toContainText('Nara')
-  await page.keyboard.press('Escape')
-  await page.locator('.drawer-tabs button').first().click()
-  await expect(page.locator('#details')).toContainText('Инициатива')
-  await page.locator('#details .modal-close').click()
-  await expect(page.locator('#btn-attack')).toBeEnabled()
-})
-
 // Exercise the actual director independently of enemy AI choosing an attack.
 // Bundle only the public module for this test, leaving the game build untouched.
 test('all 36 models articulate and die at 1x and 2.2x and stay still in instant mode', async ({ page }) => {
@@ -310,6 +303,7 @@ test('a new expedition reaches rewards, resumes and advances without replay', as
   const log = await page.locator('#log').innerText()
   await page.click('#btn-menu')
   await page.click('#menu-save-exit')
+  await expect(page.locator('#root')).not.toHaveAttribute('data-saving')
   await page.reload()
   await page.locator('.slot-row.filled .slot-choice').click()
   await expect(page.locator('#btn-advance')).toBeEnabled()
@@ -336,29 +330,28 @@ test('room nine guardian and second wind leave the main action available', async
   await expect(page.locator('.pp-item').filter({ hasText: 'Второе дыхание' })).toBeDisabled()
 })
 
-test('English sidebar and keyboard share the paladin smite toggle', async ({ page }) => {
+test('Russian sidebar and keyboard share the paladin smite toggle', async ({ page }) => {
   const run = encounter('paladin')
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.addInitScript((data) => localStorage.setItem('dnd-crypt-save-v1', JSON.stringify(data)), run)
   await page.goto('./')
-  await page.click('#btn-lang')
   await page.locator('.slot-row.filled .slot-choice').click()
   const side = page.locator('.hero-actions')
-  const smite = side.getByRole('button', { name: 'Divine Smite' })
+  const smite = side.getByRole('button', { name: 'Божественная кара' })
   await expect(smite).toHaveAttribute('aria-pressed', 'false')
   await smite.press('Enter')
   await expect(smite).toHaveAttribute('aria-pressed', 'true')
   await expect(page.locator('#btn-smite')).toHaveClass(/\bon\b/)
-  await expect(side.getByRole('button', { name: 'Shield of Faith' })).toBeEnabled()
+  await expect(side.getByRole('button', { name: 'Щит веры' })).toBeEnabled()
   await page.click('#btn-smite')
   await expect(smite).toHaveAttribute('aria-pressed', 'false')
   expect(
     await side
       .locator('.hero-key')
       .evaluateAll((nodes) => nodes.map((n) => n.getAttribute('aria-label')).join(' ')),
-  ).not.toMatch(/[а-яё]/i)
-  await page.setViewportSize({ width: 568, height: 320 })
-  await expect(smite).toBeInViewport({ ratio: 1 })
+  ).not.toMatch(/[a-z]/i)
+  await setDesktopSize(page, 1600, 900)
+  await expect(smite).toBeInViewport({ ratio: 0.999 })
   const label = side.locator('#btn-attack .command-name')
   expect(await label.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true)
 })
@@ -372,13 +365,11 @@ test('room actions stay within the hero panel when a fountain, chest and tavern 
   const actions = page.locator('#hero-panel #ctx-row button')
   await expect(actions).toHaveCount(3)
   for (const [width, height] of [
-    [568, 320],
-    [844, 390],
-    [320, 568],
-    [390, 844],
+    [1920, 1080],
+    [1920, 940],
     [1280, 720],
   ]) {
-    await page.setViewportSize({ width, height })
+    await setDesktopSize(page, width, height)
     const frames = await recordFrames(page)
     for (const button of await actions.all()) await expect(button).toBeInViewport({ ratio: 0.98 })
     if (width === 1280) {

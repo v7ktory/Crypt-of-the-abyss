@@ -6,14 +6,12 @@ import { Title } from '../ui/Title'
 import { Settings, SettingsButton } from '../ui/Settings'
 import { SkipTurn, Journal, Diagnostics, Details } from '../ui/Journal'
 import { useStage } from '../renderer/stage'
-import { locale } from '../i18n/i18n'
 import { bindGame } from '../ui/presenters'
 import { accessibility } from '../ui/accessibility'
 export function App() {
   useStage()
   useEffect(() => {
     bindGame()
-    locale.init()
     return accessibility()
   }, [])
   return (

@@ -12,7 +12,7 @@ it('migrates once, preserves older keys, backs up writes, and retains per-class 
   await v.open(legacy)
   const run = parseRun(fighter)
   expect(v.data.slots.fighter).toEqual(run)
-  expect(v.data.settings.lang).toBe('en')
+  expect(v.data.settings.lang).toBe('ru')
   expect(v.raw[legacyKey]).toEqual(JSON.stringify(fighter))
   await v.save({ ...run, cls: 'bard' }, 'save')
   await v.save(run, 'death')
@@ -24,6 +24,19 @@ it('migrates once, preserves older keys, backs up writes, and retains per-class 
   expect(other.data.records.fighter?.deaths).toBe(1)
   expect(warn).not.toHaveBeenCalled()
 })
+it('tracks overlapping save requests until the final transaction completes', async () => {
+  const v = new Vault(vi.fn(), 'pending')
+  await v.open(legacy)
+  const writes = vi.fn()
+  v.onWriting = writes
+  const settings = v.commit()
+  const gear = v.commit()
+  await settings
+  expect(writes.mock.calls).toEqual([[true]])
+  await gear
+  expect(writes.mock.calls).toEqual([[true], [false]])
+})
+
 it('prevents stale tabs from silently overwriting a newer expedition', async () => {
   const warn = vi.fn()
   const a = new Vault(warn, 'tabs'),
@@ -61,6 +74,8 @@ it('validates plain v1 and versioned backups with size, model, phase and key che
   const v = new Vault(() => {}, 'import')
   await v.open(legacy)
   expect(decode(JSON.stringify(v.data), v.data)).toEqual(v.data)
+  const old = { ...v.data, settings: { ...v.data.settings, lang: 'en' } }
+  expect(decode(JSON.stringify(old), v.data)).toEqual(v.data)
   expect(decode(JSON.stringify(fighter), v.data).slots.fighter).toEqual(fighter)
   for (const bad of [
     '{',

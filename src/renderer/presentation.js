@@ -1,3 +1,4 @@
+import { gameRect } from '../app/desktop'
 import { accent, emitter, follow, impact, projectile, wave } from './bestiary/effects'
 import { enemyAttack, enemyCast, enemyStyle, enemyContact, enemyRelease } from './enemy-motion'
 import { HeroMotion } from './hero-motion'
@@ -118,7 +119,8 @@ export function createCombatDirector({ scene, unit, point, tempo }) {
   function launch(uid, style) {
     const start = point(uid),
       end = point('hero')
-    const bounds = unit(uid)?.getBoundingClientRect()
+    const node = unit(uid)
+    const bounds = node && gameRect(node)
     start.x -= (bounds?.width || 0) * 0.24
     start.y -= (bounds?.height || 0) * 0.06
     const dx = end.x - start.x,

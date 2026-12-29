@@ -1,3 +1,4 @@
+import { gameRect } from '../app/desktop'
 const ns = 'http://www.w3.org/2000/svg'
 let nextId = 0
 
@@ -74,8 +75,8 @@ export class FloorShadows {
     const shadow = this.shadows.get(svg)
     if (!shadow) return
     this.travel.set(svg, travel)
-    const box = svg.getBoundingClientRect(),
-      scene = this.layer.getBoundingClientRect()
+    const box = gameRect(svg),
+      scene = gameRect(this.layer)
     if (!scene.width || !box.height) return
     const x = box.left - scene.left + travel,
       y = box.top - scene.top

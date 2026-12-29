@@ -1,3 +1,4 @@
+import { mountDesktop } from './app/desktop'
 import { createRoot } from 'react-dom/client'
 import { patch, vault } from './app/session'
 import { master } from './audio/mixer'
@@ -15,6 +16,15 @@ async function bootstrap() {
   patch({ settings: vault.data.settings, slots: vault.data.slots })
   master(vault.data.settings.master)
   const { App } = await import('./app/App')
-  createRoot(document.getElementById('root')!).render(<App />)
+  const root = document.getElementById('root')!
+  mountDesktop(root)
+  // Reloading during the last IndexedDB transaction can discard a settings or gear change.
+  const protectSave = (event: BeforeUnloadEvent) => event.preventDefault()
+  vault.onWriting = (writing) => {
+    root.toggleAttribute('data-saving', writing)
+    if (writing) window.addEventListener('beforeunload', protectSave)
+    else window.removeEventListener('beforeunload', protectSave)
+  }
+  createRoot(root).render(<App />)
 }
 void bootstrap()

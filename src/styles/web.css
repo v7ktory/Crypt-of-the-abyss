@@ -1,5 +1,13 @@
 @import 'tailwindcss/theme' layer(theme);
-@import 'tailwindcss/utilities' layer(utilities);
+@import 'tailwindcss/utilities' layer(utilities) source(none);
+@source '../ui';
+@source '../app';
+#root {
+  position: fixed;
+  inset: 0 auto auto 0;
+  transform-origin: top left;
+  overflow: hidden;
+}
 :root {
   --bg: #0d0e12;
   --panel: #1b191a;
@@ -12,7 +20,7 @@
   --line: #473b31;
   --line2: #72563a;
   color-scheme: dark;
-  --edge: clamp(10px, 1vw, 22px);
+  --edge: 19.2px;
   --round: 5px;
 }
 :focus-visible {
@@ -27,8 +35,7 @@ select {
   accent-color: var(--gold);
   font: inherit;
 }
-.btn,
-.lang-toggle {
+.btn {
   border-radius: var(--round);
   background: linear-gradient(#2c2926, #1c1817);
   color: var(--text);
@@ -40,10 +47,6 @@ select {
 }
 .btn:disabled {
   opacity: 0.59;
-}
-.screen {
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
-    env(safe-area-inset-left);
 }
 #scr-title {
   isolation: isolate;
@@ -91,13 +94,9 @@ select {
 }
 .title-tools {
   position: absolute;
-  right: max(3vw, env(safe-area-inset-right));
-  top: max(14px, env(safe-area-inset-top));
+  right: 57.6px;
+  top: 14px;
   z-index: 5;
-}
-.title-tools #btn-lang {
-  position: static;
-  height: 42px;
 }
 .settings-button {
   display: inline-flex;
@@ -123,13 +122,13 @@ select {
 }
 .eyebrow,
 .rune {
-  font: 600 clamp(11px, 1vw, 14px)/1.4 var(--serif);
+  font: 600 14px/1.4 var(--serif);
   text-transform: uppercase;
   letter-spacing: 0.23em;
   color: var(--gold);
 }
 .title-main {
-  font-size: clamp(38px, 4.1vw, 75px);
+  font-size: 75px;
   margin: 14px auto;
   letter-spacing: 0.045em;
   font-weight: 600;
@@ -140,14 +139,9 @@ select {
     0 0 42px #cf76352e;
   color: #ffe1a3;
 }
-.title-main small {
-  font-size: 0.41em;
-  vertical-align: middle;
-  letter-spacing: 0.03em;
-}
 .title-rule {
-  font-size: clamp(15px, 1.18vw, 21px);
-  margin: 0 auto 4vh;
+  font-size: 21px;
+  margin: 0 auto 43.2px;
   color: #c5b69d;
 }
 .rune {
@@ -169,7 +163,7 @@ select {
 }
 #slot-list {
   width: 100%;
-  gap: clamp(6px, 1vh, 12px);
+  gap: 10.8px;
   margin: 0;
 }
 #slot-list .slot-row {
@@ -194,7 +188,7 @@ select {
 .slot-choice {
   display: flex;
   align-items: center;
-  gap: clamp(8px, 1vw, 18px);
+  gap: 18px;
   flex: 1;
   min-width: 0;
   background: none;
@@ -207,7 +201,7 @@ select {
   border: 1px solid #795d41;
   background: #100f14;
   display: block;
-  width: clamp(48px, 7vh, 74px);
+  width: 74px;
   aspect-ratio: 1;
   flex: none;
   overflow: hidden;
@@ -225,12 +219,12 @@ select {
   font: 14px var(--serif);
 }
 .slot-main b {
-  font-size: clamp(18px, 1.5vw, 25px);
+  font-size: 25px;
   font-weight: 500;
   letter-spacing: 0.04em;
 }
 .slot-meta {
-  font-size: clamp(13px, 1vw, 16px);
+  font-size: 16px;
   color: var(--dim);
   padding: 0;
 }
@@ -255,8 +249,8 @@ select {
 #settings {
   margin: auto;
   padding: 26px;
-  width: min(440px, 96vw);
-  max-height: 92dvh;
+  width: 440px;
+  max-height: calc(100% - 48px);
   color: var(--text);
   background: linear-gradient(150deg, #302621, #121319);
   overflow: auto;
@@ -293,7 +287,7 @@ select {
   z-index: 180;
   bottom: 2px;
   left: 2px;
-  max-width: 95vw;
+  max-width: 1824px;
   background: #291510;
   color: #ffeec5;
   border: 1px solid #9a7641;
@@ -305,7 +299,6 @@ select {
   opacity: 0.8;
 }
 #scene {
-  container-type: size;
   isolation: isolate;
 }
 #scene canvas {
@@ -320,19 +313,14 @@ select {
   translate: var(--travel) 0;
 }
 #scr-game {
-  height: 100vh;
-  height: 100dvh;
   min-height: 0;
-  max-width: 2200px;
   margin: auto;
   overflow: clip;
 }
 #topbar {
-  flex-wrap: wrap;
   gap: 8px;
 }
 .tb-right {
-  flex-wrap: wrap;
   align-items: center;
 }
 .tb-right .settings-button span + span {
@@ -371,7 +359,7 @@ select {
   min-width: 0;
 }
 .modal-card {
-  max-height: 93dvh;
+  max-height: 1004.4px;
   overflow: auto;
   overscroll-behavior: contain;
 }
@@ -380,168 +368,27 @@ select {
   min-height: 40px;
 }
 #pop-panel {
-  max-width: 96vw;
-  max-height: 65dvh;
+  max-height: 702px;
   overflow: auto;
 }
-@media (min-width: 1100px) and (min-height: 481px) {
-  #main {
-    display: grid;
-    grid-template-columns: clamp(240px, 19.5%, 350px) minmax(0, 1fr) clamp(198px, 17%, 322px);
-    grid-template-rows: minmax(0, 1fr);
-    padding: var(--edge);
-    gap: var(--edge);
-  }
-  #side {
-    display: contents;
-  }
-  #hero-panel {
-    grid-area: 1/1;
-  }
-  #stage-col {
-    grid-area: 1/2;
-  }
-  #log-panel {
-    grid-area: 1/3;
-  }
+#main {
+  display: grid;
+  grid-template-columns: 350px 1fr 320px;
+  grid-template-rows: minmax(0, 1fr);
+  padding: var(--edge);
+  gap: var(--edge);
 }
-@media (max-width: 900px) {
-  #scr-title {
-    grid-template-columns: 100%;
-    background: #0b0c11;
-  }
-  .gate-frame {
-    right: 0;
-    opacity: 0.55;
-    mask-image: linear-gradient(#000, #0007);
-  }
-  #scr-title .title-box {
-    grid-column: 1;
-    justify-self: center;
-    margin: auto;
-    width: min(96%, 520px);
-  }
-  .title-main {
-    font-size: clamp(30px, 8vw, 52px);
-  }
-  .title-rule {
-    margin-bottom: 20px;
-  }
-  .title-tools {
-    right: 14px;
-    top: max(8px, env(safe-area-inset-top));
-  }
-  #scr-game {
-    display: flex;
-    position: fixed;
-    inset: 0;
-  }
-  #topbar {
-    order: 0;
-  }
-  #hero-panel {
-    order: 2;
-    flex: none;
-  }
-  #log-panel {
-    order: 4;
-    flex: none;
-    height: clamp(72px, 13dvh, 160px) !important;
-  }
-  #log {
-    font-size: 12px;
-  }
-  #log p {
-    padding: 3px 0;
-  }
-  .tb-right {
-    flex-basis: 100%;
-    justify-content: center;
-  }
-  .tb-right .btn {
-    font-size: 12px;
-    min-width: 30px;
-    padding: 4px 7px;
-    min-height: 36px;
-    height: auto;
-  }
-  #btn-rules {
-    display: none;
-  }
+#side {
+  display: contents;
 }
-@media (max-width: 600px) {
-  #topbar {
-    padding: 5px;
-    gap: 4px;
-  }
-  #tb-floor,
-  #tb-hero {
-    display: none;
-  }
-  #topbar .tb-mid {
-    width: 100%;
-    justify-content: space-between;
-    flex: 1 1 98%;
-  }
-  #topbar .tb-left {
-    display: none;
-  }
-  #btn-inv {
-    max-width: none;
-  }
-  #btn-sound,
-  #btn-music {
-    display: none;
-  }
-  .slot-choice {
-    padding: 4px 9px 4px 4px;
-  }
-  .slot-meta {
-    font-size: 12px;
-  }
-  .slot-re {
-    padding: 4px 9px;
-  }
-  .medallion {
-    width: clamp(40px, 12vw, 60px);
-  }
-  .slot-main b {
-    font-size: 17px;
-  }
-  .title-rule {
-    font-size: 15px;
-  }
-  .eyebrow {
-    font-size: 10px;
-  }
-  .rune {
-    font-size: 10px;
-  }
-  #scr-title .title-box {
-    padding: 64px 6px 12px;
-  }
-  .title-links {
-    margin-top: 6px;
-  }
+#hero-panel {
+  grid-area: 1/1;
 }
-@media (max-height: 480px) and (orientation: landscape) {
-  #topbar {
-    flex-wrap: nowrap;
-  }
-  #topbar .tb-right {
-    flex-basis: auto;
-    flex-wrap: nowrap;
-  }
-  #tb-floor,
-  #tb-hero,
-  #btn-sound,
-  #btn-music {
-    display: none;
-  }
-  #main {
-    display: flex;
-    min-height: 184px;
-  }
+#stage-col {
+  grid-area: 1/2;
+}
+#log-panel {
+  grid-area: 1/3;
 }
 html[data-motion='off'] *,
 html[data-motion='off'] *::before,
@@ -570,23 +417,4 @@ html[data-motion='off'] *::after {
 .shop-grid > * {
   min-width: 0;
   overflow-wrap: anywhere;
-}
-.drawer-tabs {
-  display: none;
-}
-#details {
-  margin: auto;
-  padding: 24px;
-  width: min(94vw, 480px);
-  max-height: 80dvh;
-  overflow: auto;
-  overflow-wrap: anywhere;
-  line-height: 1.55;
-}
-#details::backdrop {
-  background: #050407cc;
-}
-#details p {
-  border-bottom: 1px solid #55422c;
-  padding: 6px 0;
 }

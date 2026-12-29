@@ -1,3 +1,4 @@
+import { gameRect } from '../app/desktop'
 import { Application, Container, Graphics, RendererType } from 'pixi.js'
 import { useEffect } from 'react'
 import { patch, useSession } from '../app/session'
@@ -207,8 +208,8 @@ class Stage {
     const actor = this.actors.get(from)
     if (!actor) return false
     this.current = actor
-    const a = from.getBoundingClientRect(),
-      b = to.getBoundingClientRect()
+    const a = gameRect(from),
+      b = gameRect(to)
     const dx = distance(
       b.left + b.width / 2 - a.left - a.width / 2,
       hero ? a.height : b.height,
@@ -216,7 +217,7 @@ class Stage {
       hero,
     )
     const webgl = this.hasGPU && useSession.getState().settings.quality === 'high'
-    actor.begin(this.scene.getBoundingClientRect(), webgl)
+    actor.begin(gameRect(this.scene), webgl)
     if (this.hasGPU) this.app.ticker.maxFPS = 60
     if (actor.root.visible) {
       // Draw the first pose in the same frame in which the SVG is hidden.

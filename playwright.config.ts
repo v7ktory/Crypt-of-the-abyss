@@ -15,19 +15,25 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'], launchOptions: { args: ['--enable-unsafe-swiftshader'] } },
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1920, height: 1080 },
+        launchOptions: { args: ['--enable-unsafe-swiftshader'] },
+      },
     },
-    { name: 'firefox', testIgnore: '**/extended.spec.ts', use: { ...devices['Desktop Firefox'] } },
+    {
+      name: 'firefox',
+      testIgnore: '**/extended.spec.ts',
+      use: { ...devices['Desktop Firefox'], viewport: { width: 1920, height: 1080 } },
+    },
     {
       name: 'webkit',
       testIgnore: '**/extended.spec.ts',
-      use: { ...devices['Desktop Safari'], launchOptions: { executablePath: process.env.WEBKIT_BIN } },
-    },
-    { name: 'touch', testIgnore: '**/extended.spec.ts', use: { ...devices['Pixel 7'] } },
-    {
-      name: 'mobile-webkit',
-      testIgnore: '**/extended.spec.ts',
-      use: { ...devices['iPhone 13'], launchOptions: { executablePath: process.env.WEBKIT_BIN } },
+      use: {
+        ...devices['Desktop Safari'],
+        viewport: { width: 1920, height: 1080 },
+        launchOptions: { executablePath: process.env.WEBKIT_BIN },
+      },
     },
   ],
 })

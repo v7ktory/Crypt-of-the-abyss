@@ -1,3 +1,4 @@
+import { gameRect, WIDTH, HEIGHT } from '../app/desktop'
 import { abilityOptions, spellOptions, spellNote } from './combatOptions'
 import { playRest } from '../renderer/rest'
 import { revealChest } from '../renderer/treasure'
@@ -7,7 +8,7 @@ import {ABIL_RU,ABIL_SHORT,mod,DMG_RU,MAX_LEVEL,MAX_HARD_LEVEL,xpForLevel,CLASSE
 import { Engine } from '../engine/rules'
 import { dispatch, restore } from '../engine/dispatch'
 import { odds } from '../engine/odds'
-import { vault, configure, useSession, patch, copy } from '../app/session'
+import { vault, configure, useSession, patch } from '../app/session'
 import { HeroArt } from '../renderer/heroes'
 import { HeroMotion } from '../renderer/hero-motion'
 import { Materials } from '../renderer/materials'
@@ -136,26 +137,24 @@ export function bindGame(){
   }
   function positionPopup(anchor, below) {
     const p = $('#pop-panel')
-    const r = anchor.getBoundingClientRect()
-    // Leave commands exposed when a menu can fit between the sidebar and the right edge.
-    const side = anchor.closest('#hero-panel')?.getBoundingClientRect()
-    const space = side ? innerWidth - side.right - 16 : 0
-    const pw = Math.min(430, space >= 288 ? space : Math.round(innerWidth * 0.94))
+    const r = gameRect(anchor)
+    const panel = anchor.closest('#hero-panel')
+    const pw = 430
     p.style.width = pw + 'px';
-    p.style.left = Math.max(8, Math.min(r.left, window.innerWidth - pw - 8)) + 'px';
+    p.style.left = Math.max(8, Math.min(r.left, WIDTH - pw - 8)) + 'px';
     p.classList.remove('hidden');
     const ph = p.offsetHeight;
-    if (side && space >= pw) {
-      p.style.left = (side.right + 8) + 'px'
-      p.style.top = Math.max(8, Math.min(r.top, innerHeight - ph - 8)) + 'px'
+    if (panel) {
+      p.style.left = (gameRect(panel).right + 8) + 'px'
+      p.style.top = Math.max(8, Math.min(r.top, HEIGHT - ph - 8)) + 'px'
       p.style.bottom = 'auto'
     } else if (below) {   // карточка врага — ниже плиты
       let top = r.bottom + 8;
-      if (top + ph > window.innerHeight - 8) top = Math.max(8, window.innerHeight - ph - 8);
+      if (top + ph > HEIGHT - 8) top = Math.max(8, HEIGHT - ph - 8);
       p.style.top = top + 'px'; p.style.bottom = 'auto';
     } else {
-      let bot = window.innerHeight - r.top + 8;
-      bot = Math.min(bot, window.innerHeight - ph - 8);
+      let bot = HEIGHT - r.top + 8;
+      bot = Math.min(bot, HEIGHT - ph - 8);
       p.style.bottom = Math.max(8, bot) + 'px'; p.style.top = 'auto';
     }
   }
@@ -178,12 +177,12 @@ export function bindGame(){
       `<div class="it-desc">${Engine.itemDesc(it)}</div>` +
       (Engine.itemValue(it) ? `<div class="it-val">💰 ${Engine.itemValue(it)} зол.</div>` : '');
     t.classList.remove('hidden');
-    const r = sl.getBoundingClientRect();
+    const r = gameRect(sl);
     const tw = t.offsetWidth, th = t.offsetHeight;
     let x = r.right + 10;                       // справа от слота, если влезает
-    if (x + tw > window.innerWidth - 8) x = r.left - tw - 10;
+    if (x + tw > WIDTH - 8) x = r.left - tw - 10;
     if (x < 8) x = 8;
-    let y = Math.min(r.top, window.innerHeight - th - 8);
+    let y = Math.min(r.top, HEIGHT - th - 8);
     if (y < 8) y = 8;
     t.style.left = x + 'px';
     t.style.top = y + 'px';
@@ -203,7 +202,7 @@ export function bindGame(){
   function startRun(creCls,creGender,creAssign) {
     if (!creCls) return;
     const name = ($('#inp-name').value || '').trim() || 'Безымянный';
-    if(hasSlot(creCls)&&!confirm(copy('Заменить сохранённый поход этого класса?', 'Replace the saved expedition for this class?')))return
+    if(hasSlot(creCls)&&!confirm('Заменить сохранённый поход этого класса?'))return
     S = Engine.newGame({
       cls: creCls, name, gender: creGender,
       stats: Object.assign({}, creAssign),
@@ -558,14 +557,6 @@ export function bindGame(){
       d.onclick = () => { if(busy)return;targetUid = e.uid; renderTargeting(); updateActions(); };
       host.appendChild(d);
     });
-    // v=20261216ad: в телефонном ландшафте юнит врага — ряд [спрайт | плашка]; при 4+
-    // врагах или когда ряд не влезает в поле (scrollWidth шире зоны — например три
-    // крупных с длинными именами) вешаем .crowded: CSS откатывается на накладной
-    // расклад (плашка ПЕРЕД спрайтом). Класс снимаем ПЕРЕД замером — в .crowded бокс
-    // равен контенту и перелив не виден. Пересчёт и в die-кейсе — без пересборки
-    host.classList.remove('crowded');
-    const rowFits = host.scrollWidth <= host.clientWidth + 2;
-    host.classList.toggle('crowded', S.enemies.filter(e => e.alive).length >= 4 || !rowFits);
     // цель по умолчанию — первый живой
     if (targetUid == null || !S.enemies.some(e => e.uid === targetUid && e.alive)) {
       const first = S.enemies.find(e => e.alive);
@@ -662,7 +653,7 @@ export function bindGame(){
       }
     }) : []
     const runSummary = cleared
-      ? copy('Побеждено врагов ', 'Enemies defeated ') + S.kills + copy(' · Опыт ', ' · XP ') + S.xp
+      ? 'Побеждено врагов ' + S.kills + ' · Опыт ' + S.xp
       : undefined
     patch({turns, runSummary})
   }
@@ -682,7 +673,7 @@ export function bindGame(){
     if (fx.biHeld) out.push(['Вдохновение ' + fx.biHeld, 'good']);
     if (fx.quickenReady) out.push(['Ускор. заклинание', 'good']);
     if (S.cls === 'fighter' && S.flameBlade && S.phase === 'combat') out.push(['🔥 Пламенный клинок', 'good']);   // v=20261215ab
-    if (S.cast2Offered && S.cast2On !== false) out.push([copy('⚡ 2-е заклинание · −1 очко', '⚡ Second spell · −1 point'), 'good']);
+    if (S.cast2Offered && S.cast2On !== false) out.push(['⚡ 2-е заклинание · −1 очко', 'good']);
     if (fx.paralysis > 0) out.push(['Паралич', 'bad']);
     if (fx.charm > 0) out.push(['Очарован', 'bad']);
     if (fx.poison > 0) out.push(['Яд −2 к атаке', 'bad']);
@@ -727,7 +718,7 @@ export function bindGame(){
         const mx = slotArr[c] || 0;
         let dots = '';
         for (let i = 0; i < mx; i++) dots += i < left[c] ? '<span class="slot-dot"></span>' : '<span class="slot-dot used"></span>';
-        const label = copy('Ячейки ' + (c + 1) + '-го круга', 'Level ' + (c + 1) + ' slots');
+        const label = 'Ячейки ' + (c + 1) + '-го круга';
         slotsHtml += `<div class="res-line" title="${label} · ${left[c]}/${mx}"><span class="slot-label">${label}: </span><span class="slot-tier">${'I'.repeat(c+1)}</span><span class="slot-dots">${dots}</span></div>`;
       }
     }
@@ -736,8 +727,8 @@ export function bindGame(){
     // на 1-м уровне строка 0/0 только путала бы игрока
     if (S.cls === 'sorcerer' && S.sorcPtsMax > 0) {
       const c2on = S.cast2On !== false;
-      resExtra = `<div class="res-line sorcery"><span title="${copy('Очки колдовства','Sorcery points')}"><span class="points-label">Очки колдовства: </span><b>${S.sorcPts}/${S.sorcPtsMax}</b></span> ` +
-        `<button class="btn tiny cast2-tog${c2on ? ' on' : ''}" id="cast2-tog" title="Второе заклинание за очко колдовства: после первого заклинания 1-го круга и выше в бою ход не заканчивается — можно сотворить второе за 1 очко. Заговоры (например, Огненный снаряд) — не заклинания: ход они не удерживают. Выключите, если хотите заканчивать ход сразу после первого заклинания.">⚡ <span class="long-name">${copy('2-е заклинание','Second spell')}</span><span class="short-name">${copy('2-е','2nd')}</span>: ${c2on ? copy('вкл','on') : copy('выкл','off')}</button></div>`;
+      resExtra = `<div class="res-line sorcery"><span title="Очки колдовства"><span class="points-label">Очки колдовства: </span><b>${S.sorcPts}/${S.sorcPtsMax}</b></span> ` +
+        `<button class="btn tiny cast2-tog${c2on ? ' on' : ''}" id="cast2-tog" title="Второе заклинание за очко колдовства: после первого заклинания 1-го круга и выше в бою ход не заканчивается — можно сотворить второе за 1 очко. Заговоры (например, Огненный снаряд) — не заклинания: ход они не удерживают. Выключите, если хотите заканчивать ход сразу после первого заклинания.">⚡ 2-е: ${c2on ? 'вкл' : 'выкл'}</button></div>`;
     }
     if (S.cls === 'paladin') resExtra = `<div class="res-line skill-count">Возложение рук: <b>${S.lolLeft}</b></div>`;
     if (S.cls === 'bard') resExtra = `<div class="res-line skill-count">Вдохновение: <b>${S.biLeft}/${S.biMax}</b></div>`;
@@ -781,7 +772,7 @@ export function bindGame(){
     const t2 = $('#cast2-tog');
     if (t2) {
       t2.disabled = busy;
-      t2.setAttribute('aria-label',copy('Второе заклинание','Second spell'));
+      t2.setAttribute('aria-label','Второе заклинание');
       t2.setAttribute('aria-pressed', String(S.cast2On !== false));
       t2.onclick = cast2Toggle;
     }
@@ -795,7 +786,7 @@ export function bindGame(){
   function findItem(uid) { return S.inv.find(i => i.uid === uid) || null; }
 
   function renderLog(){
-    if(!busy){const {name,level,cls,stats,hp,maxHp,kills,xp}=S;patch({log:S.log.slice(-160),sheet:{name,level,cls,stats:{...stats},hp,maxHp,kills,xp}})}
+    if (!busy) patch({ log: S.log.slice(-160) })
   }
 
   function renderCtx() {
@@ -843,11 +834,11 @@ export function bindGame(){
     // боевые кнопки
     const w = findItem(S.eq.weapon);
     const enemy = S.enemies.find(e => e.uid === targetUid)
-    const weapon = w ? Engine.itemName(w) + ' ' + fmtB(Engine.heroAttackBonus(S)) : copy('Без оружия', 'Unarmed')
+    const weapon = w ? Engine.itemName(w) + ' ' + fmtB(Engine.heroAttackBonus(S)) : 'Без оружия'
     const hit = heroTurn && enemy && !offerLock ? Math.round(odds(S, enemy)*100) + '%' : ''
     $('#attack-weapon').textContent = weapon
     $('#attack-chance').textContent = hit
-    const attackName = copy('Атака', 'Attack') + ' · ' + weapon + (hit ? ' · ' + copy('Попадание', 'Hit') + ' ' + hit : '')
+    const attackName = 'Атака · ' + weapon + (hit ? ' · Попадание ' + hit : '')
     $('#btn-attack').title = attackName
     $('#btn-attack').setAttribute('aria-label', attackName)
     $('#btn-attack').classList.toggle('hidden', offerLock)
@@ -872,11 +863,11 @@ export function bindGame(){
     if (!dead) {
       if (combat) {
         if (heroTurn) {
-          hint = copy('Ваш ход','Your turn') + (enemy ? ' · ' + enemy.name : '') + (smiteOn ? copy(' · Кара',' · Smite') : '');
+          hint = 'Ваш ход' + (enemy ? ' · ' + enemy.name : '') + (smiteOn ? ' · Кара' : '');
           if (offerLock) hint = S.cast2On !== false
-            ? copy('⚡ Второе заклинание за 1 очко или завершите ход без траты', '⚡ Cast again for 1 point or end your turn for free')
-            : copy('Второе заклинание отключено — завершите ход', 'Second cast disabled — end your turn');
-        } else hint = finishingCombat ? copy('Конец боя', 'End of combat') : 'Ход противника…';
+            ? '⚡ Второе заклинание за 1 очко или завершите ход без траты'
+            : 'Второе заклинание отключено — завершите ход';
+        } else hint = finishingCombat ? 'Конец боя' : 'Ход противника…';
       } else if (S.section && S.section.active) {
         hint = 'Тёмный коридор: ' + S.section.idx + '/' + S.section.len +
           (S.roomType === 'keychest' ? ' — сундук с ключом и выход.'
@@ -893,8 +884,8 @@ export function bindGame(){
     $('#combat-hint').textContent = combat ? hint : ''
     $('#combat-hint').title = combat ? hint : ''
     $('#act-hint').textContent = combat ? '' : hint
-    $('#btn-flee').title=S.room===1?copy('Из первой комнаты нет выхода','Cannot flee the first room'):''
-    $('#btn-spells').title=!Object.keys(CLASSES[S.cls].spells).length?copy('Нет заклинаний','No known spells'):''
+    $('#btn-flee').title=S.room===1?'Из первой комнаты нет выхода':''
+    $('#btn-spells').title=!Object.keys(CLASSES[S.cls].spells).length?'Нет заклинаний':''
 
     patch({ actions: combat ? {
       ready: heroTurn, secondCast: offerLock,
@@ -923,10 +914,10 @@ export function bindGame(){
   }
   function unitCenter(uid) {
     const sc = $('#scene');
-    const s = sc.getBoundingClientRect();
+    const s = gameRect(sc);
     const el = unitEl(uid);
     if (el) {
-      const r = el.getBoundingClientRect();
+      const r = gameRect(el);
       lastPos[uid] = { x: r.left + r.width / 2 - s.left, y: r.top - s.top };
       return lastPos[uid];
     }
@@ -935,10 +926,10 @@ export function bindGame(){
   }
   // центр юнита (не верхушка, как unitCenter) — якорь снарядов и взрывов (fx.js)
   function unitMid(uid) {
-    const sc = $('#scene').getBoundingClientRect();
+    const sc = gameRect($('#scene'));
     const el = unitEl(uid);
     if (el) {
-      const r = el.getBoundingClientRect();
+      const r = gameRect(el);
       return { x: r.left + r.width / 2 - sc.left, y: r.top + r.height / 2 - sc.top };
     }
     const p = unitCenter(uid);
@@ -1081,7 +1072,7 @@ export function bindGame(){
       case 'camp': {
         const host = $('#scr-tavern:not(.hidden)') || $('#scene');
         const hero = Sprites.svg(heroSpriteKey(), 'camp-model', heroGear());
-        await playRest(host, { kind: 'camp', hero, skipLabel: copy('Пропустить', 'Skip') }, speed);
+        await playRest(host, { kind: 'camp', hero, skipLabel: 'Пропустить' }, speed);
         break;
       }
       case 'treasure':
@@ -1109,7 +1100,7 @@ export function bindGame(){
           if (eb && eb.etype === 'dragon') Sound.roar();
         }
         const p = unitCenter(ev.uid);
-        const scW = $('#scene').getBoundingClientRect().width;
+        const scW = gameRect($('#scene')).width;
         const d = document.createElement('div');
         d.className = 'boss-taunt';
         d.textContent = ev.text;
@@ -1123,10 +1114,10 @@ export function bindGame(){
       case 'merchantTalk': {
         // Реплика торговца: то же комикс-облачко, что и у босса, но над лавкой
         const wrap = document.querySelector('#sc-prop .prop-wrap');
-        const sr = $('#scene').getBoundingClientRect();
+        const sr = gameRect($('#scene'));
         let x = sr.width / 2, y = 150;
         if (wrap) {
-          const r = wrap.getBoundingClientRect();
+          const r = gameRect(wrap);
           x = r.left + r.width / 2 - sr.left;
           y = r.top - sr.top;
         }
@@ -1190,7 +1181,7 @@ export function bindGame(){
         if (flight) await flight;
         const rc = ev.res === 'crit' ? 'crit' : ev.res === 'hit' ? 'ok' : 'bad';
         const rt = ev.res === 'crit' ? 'КРИТ!' : ev.res === 'hit' ? 'попадание' : 'мимо';
-        b.insertAdjacentHTML('beforeend', `<div class="rb-res ${rc}">= ${ev.total} vs КД ${ev.ac} — ${rt}</div>`);
+        b.insertAdjacentHTML('beforeend', `<div class="rb-res ${rc}">= ${ev.total} против КД ${ev.ac} — ${rt}</div>`);
         // v=20261216f: исход — дуга клинка/свечение/искры; промах — откат или scatter о щит;
         // крит — золотая вспышка на цели
         Dir.strike({ t: 'atk', target: ev.target, res: ev.res, spell: !!ev.spell, ranged: !!ev.ranged },
@@ -1226,7 +1217,7 @@ export function bindGame(){
         await sleep(enemyContact);
         const rt = ev.res === 'crit' ? 'КРИТ!' : ev.res === 'hit' ? 'попадание' : 'мимо';
         const rc = ev.res === 'crit' ? 'crit' : ev.res === 'hit' ? 'ok' : 'bad';
-        b.insertAdjacentHTML('beforeend', `<div class="rb-res ${rc}">= ${ev.total} vs КД ${ev.ac} — ${rt}</div>`);
+        b.insertAdjacentHTML('beforeend', `<div class="rb-res ${rc}">= ${ev.total} против КД ${ev.ac} — ${rt}</div>`);
         // v=20261216f: исход по герою; промах при щите — рассеивание «блок» (порт 2.0)
         Dir.strike(cue, S.cls, !!(S.eq && S.eq.shield));
         if (speed !== 0) Sound.result(ev, false);
@@ -1287,7 +1278,7 @@ export function bindGame(){
         if (speed !== 0) { Dir.dice({ dice:ev.dice, roll: ev.roll, res: ev.ok ? 'hit' : 'miss', save: 1 }); Sound.dice(speed); }
         const b = badgeAt('hero',
           `<div class="rb-main">Спасбросок ${ABIL_SHORT[ev.ab]}</div>` +
-          `<div class="rb-sub">d20 ${ev.roll} ${fmtB(ev.bonus)} = ${ev.total} vs СЛ ${ev.dc}${ev.label ? ' · ' + ev.label : ''}</div>` +
+          `<div class="rb-sub">d20 ${ev.roll} ${fmtB(ev.bonus)} = ${ev.total} против СЛ ${ev.dc}${ev.label ? ' · ' + ev.label : ''}</div>` +
           `<div class="rb-res ${ev.ok ? 'ok' : 'bad'}">${ev.ok ? 'успех' : 'провал'}</div>`);
         await sleep(640);
         b.remove();
@@ -1297,7 +1288,7 @@ export function bindGame(){
         // v=20261216o — спасбросок ВРАГА: тот же красный лоток (foe: 1)
         if (speed !== 0) { Dir.dice({ dice:ev.dice, roll: ev.roll, res: ev.ok ? 'hit' : 'miss', save: 1, foe: 1 }); Sound.dice(speed); }
         const b = badgeAt(ev.uid,
-          `<div class="rb-main">${ABIL_SHORT[ev.ab]} ${ev.total} vs СЛ ${ev.dc}</div>` +
+          `<div class="rb-main">${ABIL_SHORT[ev.ab]} ${ev.total} против СЛ ${ev.dc}</div>` +
           `<div class="rb-res ${ev.ok ? 'bad' : 'ok'}">${ev.ok ? 'сопротивился' : 'не справился'}</div>`);
         await sleep(540);
         // v=20261216a: «Стойкость нежити» — бар возвращается на 1 хит (смертельный 'dmg'-событие
@@ -1405,13 +1396,6 @@ export function bindGame(){
         // удаления плиты на обычном темпе (640 обрезало затухание)
         await sleep(790);
         if (u) u.remove();
-        // v=20261216ad: .crowded обновляем на месте (без ожидания пересборки сцены):
-        // после смерти четвёртого врага остаток сразу получает рядовой расклад;
-        // класс снимаем ДО замера — в .crowded бокс равен контенту и перелив не виден
-        const hE = $('#sc-enemies');
-        hE.classList.remove('crowded');
-        const rowFitsE = hE.scrollWidth <= hE.clientWidth + 2;
-        hE.classList.toggle('crowded', S.enemies.filter(e => e.alive).length >= 4 || !rowFitsE);
         if (targetUid == null || !S.enemies.some(e => e.uid === targetUid && e.alive)) {
           const first = S.enemies.find(e => e.alive);
           targetUid = first ? first.uid : null;
@@ -2323,14 +2307,14 @@ export function bindGame(){
       speed=tempo()
       document.documentElement.dataset.motion=speed?'on':'off'
       $('#scene').classList.toggle('no-anim', !speed)
-      $('#btn-speed').textContent= speed===1?'1×':speed===2.2?'2.2×':copy('Миг','Instant')
+      $('#btn-speed').textContent= speed===1?'1×':speed===2.2?'2.2×':'Миг'
       stage.stop()
       stage.visibility()
       if(!speed)for(const a of $('#cre-figure').getAnimations({subtree:true}))a.cancel()
     }
     useSession.subscribe((s,prev)=>{
       const a=s.settings,b=prev.settings
-      if(a.motion!==b.motion||a.speed!==b.speed||a.lang!==b.lang)applyMotion()
+      if(a.motion!==b.motion||a.speed!==b.speed)applyMotion()
       syncMusicBtn()
       syncSoundBtn()
     })
@@ -2354,10 +2338,6 @@ export function bindGame(){
       updateActions();
       if (smiteOn) toast('Божественная кара: первое попадание этим ходом потратит ячейку');
     };
-    window.addEventListener('resize', () => {
-      const trigger = popupTrigger()
-      if (trigger) positionPopup(trigger, false)
-    })
     $('#btn-abilities').onclick = e => {
       e.stopPropagation();
       showAbilities(e.currentTarget);

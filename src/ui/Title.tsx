@@ -1,11 +1,10 @@
 import { classes } from '../persistence/schema'
-import { useCopy, useSession } from '../app/session'
+import { useSession } from '../app/session'
 import { HeroArt } from '../renderer/heroes'
 import { CLASSES } from '../engine/data'
 import { Gate } from './Gate'
 import { SettingsButton } from './Settings'
 export function Title() {
-  const t = useCopy()
   const choose = useSession((s) => s.choose)
   const slots = useSession((s) => s.slots)
   return (
@@ -15,15 +14,12 @@ export function Title() {
       </div>
       <div className="title-tools flex items-center gap-3">
         <SettingsButton />
-        <button id="btn-lang" className="lang-toggle" type="button" aria-label="Язык / Language" />
       </div>
       <main className="title-box">
-        <div className="eyebrow">{t('Подземелья и драконы', 'Dungeons & Dragons')} · 5e</div>
-        <h1 className="title-main" data-i18n-skip="">
-          {t('Склеп', 'Crypt')} <small>{t('', 'of the')}</small> {t('Бездны', 'Abyss')}
-        </h1>
-        <div className="title-rule">{t('Один герой. Бесконечный склеп.', 'One hero. An endless crypt.')}</div>
-        <div className="rune">{t('Выберите героя', 'Choose a hero')}</div>
+        <div className="eyebrow">Подземелья и драконы · 5e</div>
+        <h1 className="title-main">Склеп Бездны</h1>
+        <div className="title-rule">Один герой. Бесконечный склеп.</div>
+        <div className="rune">Выберите героя</div>
         <div id="slot-list">
           {classes.options.map((cls) => {
             const run = slots[cls]
@@ -37,14 +33,12 @@ export function Title() {
                   <span className="slot-main">
                     <b>{CLASSES[cls].name}</b>
                     {run && (
-                      <span className="block" data-i18n-skip="">
-                        {run.name} · {t('Ур.', 'Lv.')} {run.level} {run.won ? '♛' : ''}
+                      <span className="block">
+                        {run.name} · Ур. {run.level} {run.won ? '♛' : ''}
                       </span>
                     )}
                   </span>
-                  <span className="slot-meta">
-                    {run ? t('Продолжить', 'Continue') : t('Новая игра', 'New game')}
-                  </span>
+                  <span className="slot-meta">{run ? 'Продолжить' : 'Новая игра'}</span>
                   <svg
                     width="20"
                     height="20"
@@ -59,7 +53,7 @@ export function Title() {
                 {run && (
                   <button
                     className="btn slot-re"
-                    aria-label={t('Заменить', 'Replace') + ' ' + CLASSES[cls].name}
+                    aria-label={'Заменить' + ' ' + CLASSES[cls].name}
                     onClick={() => choose?.(cls, true)}
                   >
                     ↻

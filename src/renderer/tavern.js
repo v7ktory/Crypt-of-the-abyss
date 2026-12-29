@@ -1,8 +1,7 @@
 import {Materials} from './materials'
 'use strict';
 
-// Декорации привязаны к линии пола, а не к краям одного широкого рисунка:
-// в портретной ориентации камин и стойка остаются в кадре.
+// Декорации привязаны к линии пола.
 export const TavernArt = (() => {
   const ink = '#160e12', brass = '#c78843', ember = '#fc8730';
   const many = (count, draw) => Array.from({length:count}, (_,i)=>draw(i)).join('');

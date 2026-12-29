@@ -10,11 +10,17 @@ The Vite entry loads the local styles, opens the vault, applies the saved mix an
 4. Playback locks input while resolving the batch. The enemy pump advances initiative until control returns, combat ends or the defensive iteration limit is hit. Playback owns no game RNG. The journal and sheet take snapshots at rest. The vault copies run state for queued writes at action boundaries.
 5. The game menu can return to the title. Death writes records and removes that class from the current archive. The city route and victory modal use source progression flags.
 
+## Desktop coordinates
+
+`src/app/desktop.ts` centers one 1920×1080 surface and scales it down uniformly when browser chrome reduces the available area. The logical layout and renderer buffers stay fixed. Use `gameRect` for element positions and `gameMatrix` for SVG joint transforms when placing effects, tooltips, shadows and Pixi sprites. The chest and fountain directors already convert both endpoints using a shared measured unit. Native settings use the browser dialog layer.
+
+All displayed game text is Russian. The v2 archive still writes `lang: "ru"` for compatibility. Reading another value normalizes this field and leaves the rest of the archive intact. While a save is pending the root carries `data-saving` and the browser can warn about closing the tab.
+
 ## Combat controls and motion
 
-The arena fills the only grid cell in `#stage-col`. The hero panel owns the room actions and the journal owns initiative, the selected target and expedition totals. Compact screens show the full order inside the journal dialog. Portrait layouts put both panels above the arena, with heights set by viewport size. Skip is positioned inside the arena. Appearing and disappearing controls have no effect on the space available to the renderers.
+The arena fills the only grid cell in `#stage-col`. The hero panel owns the room actions and the journal owns initiative, the selected target and expedition totals. The two side panels remain in their own columns. Skip is positioned inside the arena. Appearing and disappearing controls have no effect on the space available to the renderers.
 
-CSS sizes the PixiJS and Three.js canvases to the scene. The renderers update their backing buffers when the viewport or resolution changes. A new light color or curse can redraw the crypt without allocating a new buffer. The hero panel contains `Commands`, which keeps the same native buttons across breakpoints and switches between combat and exploration. The main attack slot doubles as End Turn during a second cast offer. A reserved status line keeps new effects from displacing the buttons.
+CSS sizes the PixiJS and Three.js canvases to the scene. The renderers update their backing buffers when the logical scene bounds or rendering quality change. A new light color or curse can redraw the crypt without allocating a new buffer. The hero panel contains `Commands`, which keeps the same native buttons in the left column and switches between combat and exploration. The main attack slot doubles as End Turn during a second cast offer. A reserved status line keeps new effects from displacing the buttons.
 
 `HeroActions` renders quick buttons using the same availability checks as the full menus in `combatOptions.ts`. Callbacks delegate to the presenter so actions follow the usual targeting, dispatch, playback and save path. These controls live only in session state.
 
@@ -22,9 +28,9 @@ CSS sizes the PixiJS and Three.js canvases to the scene. The renderers update th
 
 ## UI ownership
 
-React owns the screens, creation controls, settings, slot rows, inventory, journal, mobile detail dialogs and HUD structure. CSS Grid and Flexbox reflow by available space. Tailwind supplies utilities. The original styles retain the artwork and theme. The scene, action, dialog and journal scroll areas are independent. Native dialogs and the legacy modal focus handler handle keyboard navigation separately.
+React owns the screens, creation controls, settings, slot rows, inventory, journal and HUD structure. Tailwind supplies utilities. The original styles retain the artwork and theme. The scene, action, dialog and journal scroll areas are independent. Native dialogs and the legacy modal focus handler handle keyboard navigation separately.
 
-The source-specific JS presenter still binds actions and populates parts of the HUD, shop, encounter, progression and modal bodies. Original JS art builders, Web Audio routines and the RU/EN dictionary remain imported ES modules. TypeScript strict checks apply to TS/TSX, with JavaScript imports allowed. Keep React children out of imperatively replaced subtrees. Generated SVG comes from project templates. Names and journal lines use React text or textContent. Imported model and equipment IDs are validated against the game tables.
+The source-specific JS presenter still binds actions and populates parts of the HUD, shop, encounter, progression and modal bodies. Original JS art builders and Web Audio routines remain imported ES modules. TypeScript strict checks apply to TS/TSX, with JavaScript imports allowed. Keep React children out of imperatively replaced subtrees. Generated SVG comes from project templates. Names and journal lines use React text or textContent. Imported model and equipment IDs are validated against the game tables.
 
 ## Dungeon rendering
 
@@ -50,7 +56,7 @@ Dexie opens the `living-heroes` database, schema 1, table `saves`. A row holds a
 | dnd-crypt-save-v1-{fighter,paladin,rogue,bard,sorcerer} | Per-class run, including signed seed, gender, equipment, resources, room and initiative |
 | dnd-crypt-save-v1 | Fallback only for a class without a valid regular slot |
 | dnd-crypt-records-v1 | Per-class records, independent of death |
-| dnd-lang, dnd-music, dnd-muted, dnd-log-h | Locale, music enabled, sound enabled, journal height |
+| dnd-music, dnd-muted, dnd-log-h | Music enabled, sound enabled, legacy journal height preserved for archive compatibility |
 | No persisted Living Heroes motion key | System motion preference, normal speed, high quality and master gain 0.8 by default |
 
 Each write snapshots its data, checks the current revision, copies the prior row to previous and replaces current in a transaction. The previous row is a rolling technical backup, not another slot. A stale writer switches to memory and warns. Export before closing that tab. Import validates the size, tree shape, catalog IDs, run schema, class ownership and preferences before confirmation. A warning exposes original values where available. JSON files are plaintext. No cloud synchronization is performed.

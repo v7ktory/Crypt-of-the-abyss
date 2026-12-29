@@ -3,7 +3,7 @@
 }
 #sc-prop:has(.spring):not(:has(.vc, .trader-sp)) .prop-sp {
   display: block;
-  height: min(60cqh, 39cqw, 230px);
+  height: 230px;
 }
 #sc-prop:has(.spring):not(:has(.vc, .trader-sp)) .prop-label {
   bottom: -16px;

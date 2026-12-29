@@ -14,7 +14,6 @@ interface Session {
   log: GameState['log']
   turns: { who: 'hero' | number; name: string; init: number; active: boolean; dead: boolean }[]
   runSummary?: string
-  sheet?: Pick<GameState, 'name' | 'level' | 'cls' | 'stats' | 'hp' | 'maxHp' | 'kills' | 'xp'>
   choose?: (id: HeroClass, replace: boolean) => void
   event: string
 }
@@ -35,9 +34,4 @@ export function configure(change: Partial<Preferences>) {
   vault.data.settings = settings
   patch({ settings })
   void vault.commit()
-}
-export const copy = (ru: string, en: string) => (useSession.getState().settings.lang === 'ru' ? ru : en)
-export function useCopy() {
-  const lang = useSession((state) => state.settings.lang)
-  return (ru: string, en: string) => (lang === 'en' ? en : ru)
 }

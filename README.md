@@ -1,74 +1,58 @@
-# Склеп Бездны · Crypt of the Abyss 3.0
+# Склеп Бездны · 3.0
 
-A single-player, turn-based dungeon crawler in Russian and English. Choose one of five heroes, fight through fifteen named floors, and decide whether to return to the city or venture deeper into the Abyss. The portraits, articulated figures, scenery, music and sound are generated locally.
+Пошаговое приключение для настольного браузера. Интерфейс игры на русском языке. Пять классов героев, пятнадцать именных этажей и бесконечный спуск после победы над драконом.
 
-![Dungeon in high graphics mode](docs/screenshots/crypt-3d.webp)
+![Бой в подземелье](docs/screenshots/desktop-combat.webp)
 
-**Settings → Graphics → High · 3D** uses WebGL 2 for the dungeon. The stonework, gate and steps cast shadows. The articulated heroes and enemies cast projected silhouettes during combat. **Low · 2D** keeps the original illustrated room and reduces GPU work. Devices without WebGL 2 use the illustrated room automatically.
+## Экран и управление
 
-[View the 38 enemy illustrations](docs/screenshots/bestiary.webp) · [Watch six attacks in slow motion](docs/screenshots/monster-attacks.gif)
+Игровое поле занимает 1920×1080 пикселей. Для масштаба 1∶1 на мониторе Full HD разверните браузер на весь экран. Если часть высоты занята вкладками и адресной строкой, игра уменьшается целиком. В большом окне поле остаётся по центру. Герой и команды всегда слева, арена по центру, порядок ходов и хроника справа.
 
-## Quick start
+1. Выберите класс на титульном экране. Кнопка ↻ позволяет заменить сохранение этого класса после подтверждения.
+2. Распределите 27 очков или оставьте предложенные характеристики. Выберите внешность, попробуйте приём и начните поход из таверны Брана.
+3. Щёлкните по противнику, чтобы выбрать цель. Кнопка атаки показывает шанс попадания. Умения и заклинания можно применить сразу из панели героя. У чародея есть возможность отказаться от второго заклинания и завершить ход.
+4. Меняйте снаряжение между боями. Заглядывайте к торговцу, отдыхайте и пользуйтесь фонтаном. После победы над драконом откройте все три сундука сокровищницы.
+5. Переключайте темп между 1×, 2,2× и мгновенным. В настройках можно выбрать объёмное подземелье с тенями или экономичный режим 2D.
 
-Use Node.js 22.12 or newer and npm. The Cloud verification used Node 24.22.3. From the repository root run
+Клавиши **I / Ш** открывают инвентарь, **Esc** закрывает обычные окна. **Tab** переносит фокус, **Enter** и **Пробел** нажимают выбранную кнопку или атакуют при фокусе на поле боя.
+
+[Бестиарий](docs/screenshots/bestiary.webp) · [Примеры атак](docs/screenshots/monster-attacks.gif)
+
+## Запуск
+
+Нужны Node.js версии 22.12 или новее и npm.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the URL Vite prints, normally [the local game](http://localhost:5173/Crypt-of-the-abyss/). For the static release run
+[Локальная игра](http://localhost:5173/Crypt-of-the-abyss/) открывается по адресу, который выводит Vite.
 
 ```sh
 npm run build
 npm run preview
 ```
 
-Open [the production preview](http://localhost:4173/Crypt-of-the-abyss/). Serve the **contents** of `dist/` under `/Crypt-of-the-abyss/`. The hosted build uses an internal screen switcher, hashed assets and no service worker, remote assets, account or backend. Development and preview ports have separate saves.
+[Предпросмотр сборки](http://localhost:4173/Crypt-of-the-abyss/) использует каталог `dist/`. Для GitHub Pages публикуйте его содержимое по пути `/Crypt-of-the-abyss/`. Исходный `index.html` требует Vite. Для запуска без сервера выполните `npm run build:portable` и откройте `portable/index.html`.
 
-For a separate local copy, run `npm run build:portable` and open **portable/index.html** directly. This inlines the scripts and styles in one file. The repository entry point and hosted build need a server. File storage policies vary between browsers and moving the file may change its storage origin. Make a backup before moving or replacing it. The original double-click edition remains available at [the source revision](https://github.com/v7ktory/Crypt-of-the-abyss/tree/b23cf0b8a5bc2c1afe245c3f24f6f8a99de53fda).
+## Сохранения
 
-## How to play
+Пять слотов, статистика и настройки хранятся в IndexedDB. При первом запуске игра читает старые сохранения из localStorage того же сайта. Приоритет у слота конкретного класса. Старые данные не удаляются. Смерть очищает только слот погибшего героя.
 
-1. Switch **RU / EN** on the title screen. Choose an empty class slot or continue a saved expedition. The circular arrow starts a replacement with confirmation at launch.
-2. Choose the class and appearance, assign 27 points or use the suggested scores, and try the attack preview. Start the expedition and leave Bran's tavern.
-3. Select an enemy by clicking or tapping it. Choose an attack, spell, skill or item. Most actions advance initiative automatically. A sorcerer can decline the extra cast with End Turn. The journal shows the rolls and outcomes.
-4. Equip gear outside combat. Check the merchant, rest when possible and use the contextual room controls. Defeat the dragon and open all three vault chests for victory. Death clears only the fallen class slot. Records survive.
-5. The speed button cycles through 1×, 2.2× and instant. Skip finishes playback. Settings include motion, quality and sound. Try low graphics on slow devices. The game follows reduced motion by default.
+Для переноса между браузерами, адресами и локальными файлами используйте **Настройки → Экспорт JSON**. На титульном экране доступен импорт отдельного похода v1 или архива v2 размером до 8 МиБ. Прежняя настройка языка не влияет на интерфейс. Текст, введённый игроком, сохраняется.
 
-The hero panel groups combat actions under the portrait. On narrow screens the panel sits above the arena, with the commands beside the portrait. Select a target to see the hit chance on **Attack**. Paladins can toggle **Smite** beside it. After combat, **Advance**, **Rest**, **Inventory** and room actions take the place of combat commands. Use the hero panel or tap the fountain, chest or other object directly in the room. The journal shows initiative and highlights the current turn. On small screens, open the journal to see the full order.
+Ведите поход в одной вкладке. При конфликте с другой вкладкой или отказе хранилища экспортируйте данные перед выходом.
 
-Use a shortcut to cast a spell or use a skill immediately. Swipe the shortcut row on small screens to see more. Numbers show remaining uses, Roman numerals show spell level and ∞ marks a cantrip. Open **Skills** or **Spells** for descriptions and additional options, including sorcerer overchannel.
+## Разработка
 
-On the keyboard, use Tab to focus controls, Enter or Space to activate them, I or Ш for inventory and Escape to dismiss ordinary dialogs. Enter or Space attacks when the battlefield has focus. Use **Menu → Save and exit** before closing. Some progression choices require an answer. On small screens the hero and journal controls expand into scrollable dialogs.
+[Проверки](docs/testing.md) · [Архитектура](docs/architecture.md) · [Сопоставление с оригиналом](docs/legacy-parity.md) · [Состояние версии](docs/implementation-status.md)
 
-## Saves and backups
+GitHub Actions проверяет запросы на слияние в `feature/living-heroes-vctr` и сохраняет артефакт `living-heroes`. Публикация Pages предусмотрена только при ручном запуске из целевой ветки с параметром `deploy`.
 
-- Five slots share an IndexedDB archive with settings and per-class statistics. The first visit reads same-origin Living Heroes localStorage data without deleting it. A class-specific save wins over the older single slot. The original edition does not read later progress back.
-- On the title screen, use **Settings → Export JSON** before changing devices, origins, browser profiles or file paths. Import accepts a single v1 run or a complete v2 backup up to 8 MiB. Confirming a full import replaces all slots, records and preferences. A single run replaces only its class.
-- A different GitHub Pages host, browser or local file cannot read the old origin. If only the original edition is available, copy the JSON value of `dnd-crypt-save-v1-<class>` from that origin's browser storage into a local JSON file. Import each class separately. Keep the originals.
-- Use one tab per game. If another tab saves first, the stale tab stops writing. Export any changes before reloading. A storage warning means the current session may be temporary. Export before leaving. For unreadable data, the warning also offers the original values for recovery.
+## Зависимости и права
 
-## Verification and release
-
-```sh
-npm run typecheck
-npm run lint
-npm test
-npx playwright install --with-deps chromium firefox webkit
-npm run build
-npm run test:e2e
-```
-
-See [test results and screenshots](docs/testing.md), [architecture](docs/architecture.md), [source parity](docs/legacy-parity.md) and [implementation status](docs/implementation-status.md).
-
-GitHub Actions verifies pull requests targeting `feature/living-heroes-vctr`. Download the **living-heroes** artifact from the workflow run. Pages is optional. Only after review and permission to redistribute, configure Settings → Pages → GitHub Actions, protect the github-pages environment and make the workflow available on the default branch for manual dispatch. Select the reviewed `feature/living-heroes-vctr` branch in the Living Heroes workflow and opt into deployment. Only that ref in `v7ktory/Crypt-of-the-abyss` can deploy, after all checks pass. No automatic publication on push.
-
-## Dependencies and assets
-
-The procedural art, game data, translated text and synthesized music come from the Living Heroes branch. The gate illustration is local SVG. No third-party game artwork or recorded music is included. React, PixiJS, Three.js, Zustand, Tailwind CSS, Vite and Zod use MIT terms. Dexie and TypeScript use Apache-2.0. GSAP uses its [Standard License](https://gsap.com/standard-license/). See the lockfile and installed package notices for exact versions and terms. Dependency licenses grant no rights to the game itself.
-
-## Права / Rights
+Игровая графика, данные, тексты и синтез музыки взяты из Living Heroes. Ворота на титульном экране нарисованы в SVG. React, PixiJS, Three.js, Zustand, Tailwind CSS, Vite и Zod используют MIT, Dexie и TypeScript — Apache-2.0. Для GSAP действует [Standard License](https://gsap.com/standard-license/). Лицензии зависимостей не предоставляют прав на игру.
 
 © 2026 671Games. Все права защищены. Копирование, переиздание и распространение без разрешения автора не допускаются.
 

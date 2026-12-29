@@ -3,7 +3,6 @@ import { Engine } from '../engine/rules'
 import { CLASSES } from '../engine/data'
 import { Sprites } from '../renderer/sprites'
 import type { GameState, Item } from '../engine/types'
-import { useCopy } from '../app/session'
 interface View {
   state: GameState
   equip: (uid: number) => void
@@ -39,7 +38,6 @@ const labels: Record<string, string> = {
 }
 const rarity = (it?: Item) => (it?.rarity ? 'rar-' + it.rarity : '')
 export function Inventory() {
-  const t = useCopy()
   const view = useInventory((s) => s.view)
   if (!view) return null
   const { state: s, equip, drink, read } = view
@@ -54,7 +52,8 @@ export function Inventory() {
   const groups = new Map<string, Item[]>()
   for (const it of [...s.inv].sort(
     (a, b) =>
-      order.indexOf(a.kind) - order.indexOf(b.kind) || Engine.itemName(a).localeCompare(Engine.itemName(b)),
+      order.indexOf(a.kind) - order.indexOf(b.kind) ||
+      Engine.itemName(a).localeCompare(Engine.itemName(b), 'ru'),
   )) {
     const signature = [it.kind, it.id, it.plus, it.rarity, [...(it.props ?? [])].sort()].join('|')
     if (!groups.has(signature)) groups.set(signature, [])
@@ -95,11 +94,7 @@ export function Inventory() {
               </>
             )}
           </div>
-          {combat && (
-            <p className="dim text-sm">
-              {t('В бою переодевание запрещено', 'Gear cannot be changed in combat.')}
-            </p>
-          )}
+          {combat && <p className="dim text-sm">В бою переодевание запрещено</p>}
         </div>
         <div className="inv-list">
           <h3>

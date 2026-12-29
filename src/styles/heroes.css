@@ -29,36 +29,30 @@
 .sc-floor svg { height: 420%; transform: scaleY(.24) skewX(-18deg); transform-origin: 50% 0; width: 150%; margin-left: -10%; }
 /* Одна шкала сцены. Резервируем место для карточек и сужаем строй
    только при нескольких противниках, не меняя размер героя в листе. */
-#scene { --hero-height: clamp(48px, min(46cqh, 29cqw), 182px); }
+#scene { --hero-height: 182px; }
 #sc-hero .hero-sp { display: block; height: var(--hero-height); }
-#scene:has(#sc-enemies > :nth-child(3)) #sc-hero .hero-sp { max-height: 25cqw; }
 #sc-hero { left: 12%; }
 #sc-enemies {
-  --slot: min(48cqw, 360px);
-  --headroom: 82px;
+  --slot: 360px;
   right: 9%;
-  gap: min(1.7cqw, 18px);
+  gap: 18px;
   flex-wrap: nowrap;
 }
-#sc-enemies:has(> :nth-child(2)) { --slot: 29cqw; right: 6%; }
-#sc-enemies:has(> :nth-child(3)) { --slot: 20cqw; right: 4%; }
+#sc-enemies:has(> :nth-child(2)) { --slot: 340px; right: 6%; }
+#sc-enemies:has(> :nth-child(3)) { --slot: 234px; right: 4%; }
 #sc-enemies .e-sprite .enemy-sp {
   display: block;
-  height: min(calc(236px * (.47 + var(--sc) * .53)),
-              calc(var(--slot) * 1.4), max(54px, 84cqh - var(--headroom)));
+  height: min(calc(236px * (.47 + var(--sc) * .53)), calc(var(--slot) * 1.4));
 }
 #sc-enemies .e-card {
   max-width: var(--slot);
-  min-width: min(110px, var(--slot));
+  min-width: 110px;
   overflow-wrap: anywhere;
 }
 #sc-enemies .e-name { white-space: normal; line-height: 1.12; }
-#sc-enemies .big { --headroom: 101px; margin-bottom: max(-64px, -11cqh); }
-#sc-enemies:has(> :nth-child(3)) .boss { --slot: 23cqw; }
-#sc-enemies:has(> :nth-child(3)) .enemy-unit:not(.boss) { --slot: 19cqw; }
-@container (max-width: 810px) {
-  #sc-hero { left: 5%; }
-}
+#sc-enemies .big { margin-bottom: -64px; }
+#sc-enemies:has(> :nth-child(3)) .boss { --slot: 269px; }
+#sc-enemies:has(> :nth-child(3)) .enemy-unit:not(.boss) { --slot: 222px; }
 /* Крылья и когти могут выходить за рамку SVG во время замаха. */
 .enemy-sp { overflow: visible; }
 .enemy-unit:not(.shadow) .e-sprite {
@@ -69,20 +63,18 @@
 }
 /* Пульс и короткие движения глаз происходят внутри суставов SVG.
    На сцене с несколькими существами ритмы не совпадают. */
-@media all {
-  .enemy-unit { --be-delay: -.3s; }
-  .enemy-unit:nth-child(2) { --be-delay: -1.84s; }
-  .enemy-unit:nth-child(3) { --be-delay: -4.18s; }
-  .be-aim { opacity: 0; }
-  .be-body { animation: be-breathe 4.6s ease-in-out var(--be-delay, 0s) infinite; }
-  :is(.be-rat, .be-goblin, .be-kobold, .be-ghast) .be-body { animation-duration: 2.85s; }
-  .be-cloak { animation: be-draft 6s ease-in-out var(--be-delay, 0s) infinite; }
-  .dd-head .be-stare { animation: be-watch 6.7s ease-in-out var(--be-delay, 0s) infinite; }
-  .be-jaw { animation: be-gnash 6.3s ease-out var(--be-delay, 0s) infinite; }
-  .be-maw { animation: be-maw 6s ease-in-out alternate infinite; }
-  .be-erinni .dd-wing-r { animation: be-hum .22s ease-in-out infinite alternate; }
-  .be-harpy .dd-wing-r, .be-vrock .dd-wing-r { animation: be-draft 3s ease-in-out infinite; }
-}
+.enemy-unit { --be-delay: -.3s; }
+.enemy-unit:nth-child(2) { --be-delay: -1.84s; }
+.enemy-unit:nth-child(3) { --be-delay: -4.18s; }
+.be-aim { opacity: 0; }
+.be-body { animation: be-breathe 4.6s ease-in-out var(--be-delay, 0s) infinite; }
+:is(.be-rat, .be-goblin, .be-kobold, .be-ghast) .be-body { animation-duration: 2.85s; }
+.be-cloak { animation: be-draft 6s ease-in-out var(--be-delay, 0s) infinite; }
+.dd-head .be-stare { animation: be-watch 6.7s ease-in-out var(--be-delay, 0s) infinite; }
+.be-jaw { animation: be-gnash 6.3s ease-out var(--be-delay, 0s) infinite; }
+.be-maw { animation: be-maw 6s ease-in-out alternate infinite; }
+.be-erinni .dd-wing-r { animation: be-hum .22s ease-in-out infinite alternate; }
+.be-harpy .dd-wing-r, .be-vrock .dd-wing-r { animation: be-draft 3s ease-in-out infinite; }
 @keyframes be-breathe {
   0%, 96%, 100% { transform: none; }
   41% { transform: translateY(-1.3px) rotate(1.2deg) scaleY(1.025); }
@@ -108,64 +100,6 @@
   --dim: #cbb494; --faint: #b39371;
   transition: border-color .15s, transform .2s ease-out;
 }
-@container (max-width: 619px) {
-  .dice-tray .dice-res {
-    top: 100%; left: 0; translate: 0; font-size: 12px;
-    max-width: 34cqw; white-space: normal; line-height: 1.15;
-  }
-  .roll-badge {
-    top: 8px !important; left: auto !important; right: 7px;
-    transform: none; animation: none; padding: 3px 6px;
-    max-width: 60cqw; white-space: normal; font-size: 12px;
-  }
-  .roll-badge .rb-main { font-size: 14px; }
-  .roll-badge .rb-sub { font-size: 11px; color: #bba082; }
-  #sc-hero { left: 3%; }
-  #sc-enemies { right: 7%; gap: 4px; --headroom: 90px; }
-  #sc-enemies:has(> :nth-child(2)) { --slot: 32cqw; right: 4%; }
-  #sc-enemies:has(> :nth-child(3)) { --slot: 22cqw; right: 3%; }
-  #sc-enemies:has(> :nth-child(3)) .boss { --slot: 26cqw; }
-  #sc-enemies:has(> :nth-child(3)) .enemy-unit:not(.boss) { --slot: 21cqw; }
-  #sc-enemies .e-card { min-width: min(88px, var(--slot)); }
-  #sc-enemies:has(> :nth-child(3)) .e-card { padding: 2px 3px; }
-  #sc-enemies:has(> :nth-child(3)) .e-name { font-size: 11px; }
-}
-@container (max-width: 619px) or (max-height: 405px) {
-  #sc-enemies .big { margin-bottom: 0; flex-direction: column; }
-  #sc-enemies .big .e-card { margin: 0 0 4px; }
-}
-@container (max-width: 619px) and (min-height: 306px) {
-  #sc-enemies .big.boss { --headroom: 126px; }
-}
-@container (max-height: 305px) {
-  #sc-enemies { bottom: 6%; }
-  #sc-enemies .enemy-unit { --headroom: 73px; }
-  #sc-enemies .e-card { padding: 2px 4px; margin-block: 0; }
-  #sc-enemies .e-sub { font-size: 10px; line-height: 1; }
-  #sc-enemies .e-name { font-size: 11px; }
-  #sc-enemies .e-hpbar { margin: 2px 0; height: 5px; }
-}
-@container (max-height: 245px) {
-  #sc-enemies .e-name {
-    position: relative; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    padding-right: 17px; line-height: 17px;
-  }
-  #sc-enemies .e-info { position: absolute; top: 0; right: 0; padding: 0 2px; height: 16px; }
-  #sc-enemies .e-hptxt { line-height: 12px; }
-}
-@container (max-height: 190px) {
-  #sc-enemies .enemy-unit { --headroom: 46px; }
-  #sc-enemies .e-sub { display: none; }
-}
-/* При повороте телефона карточки остаются над крупными моделями. */
-@media (max-height: 480px) and (orientation: landscape) {
-  #sc-enemies, #sc-enemies.crowded { left: auto; gap: 1cqw; }
-  #sc-enemies .enemy-unit { flex-direction: column; align-items: center; margin-bottom: 0; }
-  #sc-enemies .enemy-unit .e-card { align-self: center; }
-  #sc-enemies.crowded .enemy-unit .e-sprite { position: static; }
-  #sc-enemies:has(> :nth-child(4)) .enemy-unit:not(.boss) { --slot: 16cqw; }
-  #sc-enemies.crowded .enemy-unit .e-card { min-width: min(84px, var(--slot)); }
-}
 #sc-hero.ha-veiled .ha-model { opacity: .48; }
 #sc-hero.ha-poisoned .ha-model { filter: drop-shadow(0 0 6px #9dcc31); }
 #hero-panel { --dim: #bfaa8b; --faint: #ad9473; }
@@ -188,11 +122,6 @@
 #hero-values .hpbar.low i { background: #e03722; }
 #hero-values .hp-txt { min-width: 46px; color: #ffe3af; }
 #hero-values .xp-line { color: #c3ae99; }
-@media (max-width: 900px) {
-  #hero-portrait { width: 39px; height: 39px; margin: 0 9px 3px 0; }
-  #hero-values .hp-line { padding-top: 1px; }
-}
-@media (max-height: 500px) { #hero-portrait { display: none; } }
 #sc-hero:has(.ha-model):not(.dd-hop), .doll .dd-sp:has(.ha-model):not(.dd-hop) { animation: none; }
 /* Оставляем свободным центр куклы между слотами. */
 .doll {
@@ -207,7 +136,7 @@
 }
 .doll .doll-slot { position: static; width: auto; overflow-wrap: anywhere; z-index: 1; }
 .doll .dd-sp { bottom: 46px; height: 200px; }
-.doll .dd-sp:has(.ha-rogue) { bottom: 57px; height: min(178px, 45vw); }
+.doll .dd-sp:has(.ha-rogue) { bottom: 57px; height: 178px; }
 .ds-armor { grid-area: 1/1; }
 .ds-shield { grid-area: 2/1; }
 .ds-weapon { grid-area: 2/3; }
@@ -216,31 +145,31 @@
 
 /* Выбор героя: портретная лента, фигура и лист характеристик. */
 #scr-create { --dim: #bfaa8b; --faint: #ab9579; }
-#scr-create .scr-head { padding: 14px clamp(14px, 3vw, 56px); }
+#scr-create .scr-head { padding: 14px 56px; }
 #scr-create .scr-head h2 { font-weight: normal; color: #ffe4ab; }
 .create-body {
-  width: min(100%, 1580px);
+  width: 1580px;
   margin: auto;
-  padding: clamp(14px, 2.2vw, 40px);
+  padding: 40px;
   grid-template-columns: minmax(212px, .8fr) minmax(278px, 1.16fr) minmax(332px, 1.18fr);
-  gap: clamp(14px, 2.3vw, 44px);
+  gap: 44px;
 }
 .create-col { min-width: 0; min-height: 0; padding: 0; }
 .create-col h3 {
-  font-size: clamp(19px, 1.5vw, 24px);
+  font-size: 24px;
   color: #efcf97;
   font-weight: normal;
   margin-bottom: 16px;
 }
 .roster { display: flex; flex-direction: column; }
-.cls-grid { grid-template-columns: 1fr; gap: clamp(7px, 1.45vh, 18px); }
+.cls-grid { grid-template-columns: 1fr; gap: 15.66px; }
 .cls-card {
   display: flex;
   align-items: center;
   position: relative;
   text-align: left;
   overflow: hidden;
-  min-height: clamp(76px, 11.6vh, 118px);
+  min-height: 118px;
   padding: 0 12px 0 0;
   gap: 12px;
   background: linear-gradient(110deg, #261c16, #150f0b);
@@ -265,13 +194,13 @@
 .ha-portrait { position: absolute; inset: auto 0 0; width: 100%; max-height: 98%; transition: transform .3s; transform-origin: 50% 100%; }
 .cls-card:is(:hover,.sel) .ha-portrait { transform: scale(1.08); }
 .cc-copy { display: block; min-width: 0; }
-.cc-name { color: #f5dab0; font-size: clamp(17px, 1.5vw, 24px); }
+.cc-name { color: #f5dab0; font-size: 24px; }
 .cc-tag { display: block; margin: 4px 0; font: 13px/1.35 'Segoe UI', sans-serif; }
 .cls-card:focus-visible, #scr-create .btn:focus-visible { outline: 2px solid white; outline-offset: -3px; }
 .atelier {
   position: relative;
   display: flex; flex-direction: column; align-items: center;
-  padding: clamp(12px, 2.6vh, 28px) 12px;
+  padding: 28px 12px;
   border: 1px solid #674b2b;
   background:
     radial-gradient(ellipse at 50% 41%, color-mix(in srgb,var(--tone) 24%, transparent),transparent 66%),
@@ -280,7 +209,7 @@
 }
 .hero-caption { text-align: center; }
 #cre-class {
-  font-weight: normal; font-size: clamp(30px, 3vw, 52px); color: #ffdd96;
+  font-weight: normal; font-size: 52px; color: #ffdd96;
   line-height: 1.16; letter-spacing: .04em; text-shadow: 0 3px 10px #000;
 }
 #cre-tag { font: italic 16px/1.35 var(--serif); color: #e1caaa; margin-top: 5px; }
@@ -307,7 +236,7 @@
 @keyframes ha-appear { from { opacity: .2; transform: translateY(-8px); } }
 #btn-preview { padding: 6px 18px; border-radius: 30px; color: #f6d692; font-size: 13px; }
 #btn-preview::before { content: '▷'; margin-right: 8px; }
-.name-row { width: min(92%, 336px); flex-direction: column; gap: 5px; margin: 14px 0 0; font-size: 14px; }
+.name-row { width: 336px; flex-direction: column; gap: 5px; margin: 14px 0 0; font-size: 14px; }
 .name-row input { width: 100%; text-align: center; background: #0e0a09; font-size: 16px; }
 .gender-row { flex-wrap: wrap; justify-content: center; }
 .gender-row .g-btn { padding: 7px 12px; }
@@ -324,72 +253,29 @@
 .training .cls-detail h4 { font-size: 18px; }
 .training .feat { margin-bottom: 10px; }
 #btn-start-run { flex-shrink: 0; width: 100%; margin-top: 12px; border-radius: 3px; }
-@media (max-width: 1100px) {
-  .create-body { padding: 14px; gap: 14px; }
-  .cls-card { gap: 6px; }
-  .cc-tag { font-size: 12px; }
-}
-@media (max-width: 900px) {
-  .create-body { grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); margin: 0; }
-  .training { grid-column: 1/-1; }
-  .training-scroll { overflow: visible; padding-right: 0; }
-  .atelier { min-height: 570px; }
-  .hero-stage { min-height: 285px; }
-}
-@media (max-width: 620px) {
-  .create-body { grid-template-columns: minmax(0, 1fr); padding: 12px; gap: 12px; }
-  .roster h3 { display: none; }
-  .cls-grid { grid-template-columns: repeat(5, minmax(0,1fr)); gap: 4px; margin: 0; }
-  .cls-card { flex-direction: column; justify-content: flex-end; gap: 0; padding: 0 0 4px; min-height: 0; }
-  .cc-art { flex: auto; aspect-ratio: 1; }
-  .cc-copy { text-align: center; }
-  .cc-name { font-size: clamp(10px, 3.2vw, 16px); letter-spacing: -.02em; }
-  .cc-tag { display: none; }
-  .atelier { min-height: 0; padding: 15px 8px; }
-  #cre-tag { font-size: 14px; }
-  .hero-stage { min-height: clamp(200px, 33svh, 330px); }
-  .name-row { margin-top: 8px; }
-  .training .ab-desc { margin-left: 44px; }
-  .training .ab-step { width: 40px; height: 34px; }
-  .training .abil-row { gap: 5px 8px; }
-  .doll { grid-template-columns: minmax(0,1fr) 33% minmax(0,1fr); }
-  .doll .dd-sp { height: min(200px, 45vw); bottom: 55px; }
-}
-@media not all {
-  .ha-model *, .ha-preview { animation: none; }
-  .ha-portrait { transition: none; }
-}
 
 /* Бран, торговец и кот. Портрет в строке цен остаётся статичным. */
 .tn-sp:has(.town-bran), .tn-sp:has(.town-merchant), .trader-sp { overflow: visible; }
-#sc-prop:has(.trader-sp) { left: 67%; gap: min(22px, 3cqw); }
+#sc-prop:has(.trader-sp) { left: 67%; gap: 22px; }
 #sc-prop .trader-sp { height: calc(var(--hero-height) * .92); display: block; }
 #sc-prop:has(.trader-sp) .prop-label { bottom: -13px; color: #e7c491; }
-#sc-prop:has(.trader-sp) .prop-sp:not(.trader-sp) { height: clamp(60px, min(55cqh, 32cqw), 177px); }
-@container (max-width: 455px) {
-  #sc-prop:has(.trader-sp) { left: 64%; }
-  #sc-prop:has(.trader-sp) .prop-wrap { min-width: 26cqw; }
-  #sc-prop:has(.trader-sp) .prop-label { font-size: 11px; }
-  #sc-prop .trader-sp { margin: auto; }
-}
+#sc-prop:has(.trader-sp) .prop-sp:not(.trader-sp) { height: 177px; }
 .shop-prices { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 .shop-prices .gold-line { margin: 0; }
 .shop-portrait {
   width: 58px; height: 58px; flex: none; border: 1px solid #aa773d;
   border-radius: 50%; background: radial-gradient(#8c502c, #190f14);
 }
-@media all {
-  .town-breath { animation: town-breathe 5.3s ease-in-out infinite; }
-  .town-breath .town-eyes { animation: ha-blink 7.6s ease-in-out -1s infinite; }
-  .town-toast, .town-grasp { animation: town-toast 8s ease-in-out -1s infinite; }
-  .town-toast { --lift: 24deg; }
-  .town-grasp { --lift: -21deg; }
-  .town-tail { animation: town-sway 2.4s ease-in-out infinite alternate; }
-  .town-lamp { animation: town-sway 3.1s ease-in-out infinite alternate; }
-  .town-fire { animation: town-flicker .54s ease-in-out infinite alternate; }
-  .town-breath .town-head { animation: ha-look 9s ease-in-out infinite; }
-  .shop-portrait .town-merchant * { animation: none; }
-}
+.town-breath { animation: town-breathe 5.3s ease-in-out infinite; }
+.town-breath .town-eyes { animation: ha-blink 7.6s ease-in-out -1s infinite; }
+.town-toast, .town-grasp { animation: town-toast 8s ease-in-out -1s infinite; }
+.town-toast { --lift: 24deg; }
+.town-grasp { --lift: -21deg; }
+.town-tail { animation: town-sway 2.4s ease-in-out infinite alternate; }
+.town-lamp { animation: town-sway 3.1s ease-in-out infinite alternate; }
+.town-fire { animation: town-flicker .54s ease-in-out infinite alternate; }
+.town-breath .town-head { animation: ha-look 9s ease-in-out infinite; }
+.shop-portrait .town-merchant * { animation: none; }
 @keyframes town-breathe { 50% { transform: scaleY(1.02); } }
 @keyframes town-toast { 0%, 30%, 64%, 100% { transform: none; } 40%, 53% { transform: rotate(var(--lift)); } }
 @keyframes town-sway { from { transform: rotate(-6deg); } to { transform: rotate(7deg); } }

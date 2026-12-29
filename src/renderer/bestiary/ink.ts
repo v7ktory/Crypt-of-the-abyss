@@ -93,7 +93,7 @@ export const flare =
   fill('M-2 -3L-4 -15L2 -11L6 -34L8 -7Z', '#ffec98')
 export const bones = (x: number, y: number, s = 1) => at(x, y, skull, s, -12)
 
-// A broken fetter. Alternating profiles keep the links legible at phone scale.
+// A broken fetter. Alternating profiles keep the links legible at a distance.
 export const chain = (length: number) =>
   repeat(length, (i) =>
     at(

@@ -1,5 +1,4 @@
-// Plan in actor heights, so a short lunge on a phone takes the same time
-// as the equivalent movement on a larger monitor.
+// Measure travel in actor heights to keep the stride proportional to the model.
 export function travelPlan(dx: number, height: number, returning: boolean) {
   const lengths = Math.abs(dx) / Math.max(1, height)
   const cycles = Math.min(3, Math.max(1, Math.round(lengths / 1.15)))

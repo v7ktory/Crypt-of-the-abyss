@@ -1,3 +1,4 @@
+import { gameRect, gameMatrix } from '../../app/desktop'
 import type { Kind, Style, Special } from '../enemy-motion'
 import { at, bone, fill, repeat, scratch } from './ink'
 
@@ -132,9 +133,9 @@ export function emitter(model: SVGGElement, kind: Kind, type: Special, scene: HT
   const [x, y] = anchors[kind] ?? [85, 92]
   const local = new DOMPoint(x, y)
   return () => {
-    const transform = joint?.getScreenCTM()
+    const transform = joint && gameMatrix(joint)
     if (!transform) return
-    const rect = scene.getBoundingClientRect()
+    const rect = gameRect(scene)
     const p = local.matrixTransform(transform)
     return { x: p.x - rect.left, y: p.y - rect.top }
   }

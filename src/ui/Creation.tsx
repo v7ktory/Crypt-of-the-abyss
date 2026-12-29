@@ -1,7 +1,7 @@
 import { memo, useRef, type CSSProperties } from 'react'
 import { create } from 'zustand'
 import { CLASSES, ABIL_SHORT, ABIL_RU, ABIL as ABILS, mod } from '../engine/data'
-import { useCopy, useSession, vault } from '../app/session'
+import { useSession, vault } from '../app/session'
 import { classes } from '../persistence/schema'
 import type { HeroClass, GameState } from '../engine/types'
 import { HeroArt } from '../renderer/heroes'
@@ -66,7 +66,6 @@ export function Creation() {
   const { cls, stats, gender, start } = draft()
   const stage = useRef<HTMLDivElement>(null)
   const c = CLASSES[cls]
-  const t = useCopy()
   const settings = useSession((s) => s.settings)
   const left = POINT_BUY - pointsSpent(stats)
   const change = (id: HeroClass) => draft.setState({ cls: id, stats: CLASS_PRESET[id] })
@@ -168,10 +167,7 @@ export function Creation() {
             <h3>
               Характеристики{' '}
               <span className="hint" id="abil-hint">
-                {t(
-                  '— покупка очков: ' + left + ' из 27 осталось (★ — спасброски класса)',
-                  '— point buy: ' + left + ' of 27 left (★ class saves)',
-                )}
+                {'— покупка очков: ' + left + ' из 27 осталось (★ — спасброски класса)'}
               </span>
             </h3>
             <div id="abil-list">
@@ -244,7 +240,7 @@ export function Creation() {
                       <tr>
                         <th>Ур.</th>
                         {[1, 2, 3].map((n) => (
-                          <th key={n}>{t(n + '-й круг', 'Circle ' + n)}</th>
+                          <th key={n}>{n + '-й круг'}</th>
                         ))}
                       </tr>
                     </thead>

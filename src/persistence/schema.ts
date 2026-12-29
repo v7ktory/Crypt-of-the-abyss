@@ -201,7 +201,8 @@ export function parseRun(value: unknown): GameState {
   return { ...(value as GameState), gender: run.gender ?? 'm' }
 }
 export const preferences = z.object({
-  lang: z.enum(['ru', 'en']),
+  // Keep the v2 backup shape, including when importing an older language setting.
+  lang: z.literal('ru').catch('ru'),
   speed: z.union([z.literal(1), z.literal(2.2), z.literal(0)]),
   motion: z.enum(['system', 'on', 'off']),
   quality: z.enum(['high', 'low']),

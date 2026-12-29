@@ -8,7 +8,7 @@ run.hp = run.maxHp = run.enemies[0].hp = run.enemies[0].maxHp = 5000
 const endurance = process.argv.includes('--endurance')
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] })
 try {
-  const page = await browser.newPage({ viewport: { width: 1366, height: 768 } })
+  const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } })
   page.on('pageerror', console.error)
   await page.addInitScript((data) => localStorage.setItem('dnd-crypt-save-v1', JSON.stringify(data)), run)
   await page.goto('http://127.0.0.1:' + (process.env.PREVIEW_PORT || 4173) + '/Crypt-of-the-abyss/')

@@ -27,55 +27,49 @@ function duel(caster = false) {
 
 // Check the controls before Playwright has a chance to scroll them into view.
 // A button can be inside the viewport but covered by a sticky panel or an overlay.
-async function checkBattlePanel(page: Page, layout: 'left' | 'above') {
+async function checkBattlePanel(page: Page) {
   const actions = page.locator('#hero-panel #act-combat')
   await expect(actions).toBeVisible()
   await expect(page.locator('#actionbar')).toBeHidden()
-  const { sceneHeight, leftGap, topGap, portraitHeight, portraitGap, targets } = await actions.evaluate(
-    (row) => {
-      const box = (id: string) => document.getElementById(id)!.getBoundingClientRect()
-      const panel = box('hero-panel')
-      const portrait = box('hero-portrait')
-      const scene = box('scene')
-      const targets = [...row.querySelectorAll('button')].map((button) => {
-        const { x, y, width, height } = button.getBoundingClientRect()
-        const center = document.elementFromPoint(x + width / 2, y + height / 2)
-        return { id: button.id, height, blocked: !button.disabled && !!height && !button.contains(center) }
-      })
-      return {
-        sceneHeight: scene.height,
-        leftGap: scene.left - panel.right,
-        topGap: scene.top - panel.bottom,
-        portraitHeight: portrait.height,
-        portraitGap: row.getBoundingClientRect().top - portrait.bottom,
-        targets,
-      }
-    },
-  )
+  const { sceneHeight, leftGap, portraitHeight, portraitGap, targets } = await actions.evaluate((row) => {
+    const box = (id: string) => document.getElementById(id)!.getBoundingClientRect()
+    const panel = box('hero-panel')
+    const portrait = box('hero-portrait')
+    const scene = box('scene')
+    const targets = [...row.querySelectorAll('button')].map((button) => {
+      const { x, y, width, height } = button.getBoundingClientRect()
+      const center = document.elementFromPoint(x + width / 2, y + height / 2)
+      return { id: button.id, height, blocked: !button.disabled && !!height && !button.contains(center) }
+    })
+    return {
+      sceneHeight: scene.height,
+      leftGap: scene.left - panel.right,
+      portraitHeight: portrait.height,
+      portraitGap: row.getBoundingClientRect().top - portrait.bottom,
+      targets,
+    }
+  })
   expect(targets.map((target) => target.id)).toEqual(
     expect.arrayContaining(['btn-attack', 'btn-abilities', 'btn-spells', 'btn-item', 'btn-flee']),
   )
   expect(targets.filter((target) => target.blocked)).toEqual([])
-  expect(layout === 'left' ? leftGap : topGap).toBeGreaterThanOrEqual(-1)
+  expect(leftGap).toBeGreaterThanOrEqual(-1)
+  expect(portraitHeight).toBeGreaterThan(0)
+  expect(portraitGap).toBeGreaterThanOrEqual(-1)
   const { width, height } = page.viewportSize()!
-  if (width >= 901 && height >= 481) {
-    expect(portraitHeight).toBeGreaterThan(0)
-    expect(portraitGap).toBeGreaterThanOrEqual(-1)
-  }
-  if (width === 1280 && height === 720) {
-    expect(sceneHeight).toBeGreaterThan(height * 0.75)
-    for (const target of targets) {
-      if (target.height) expect(target.height, target.id).toBeGreaterThanOrEqual(40)
-    }
+  const scale = Math.min(1, width / 1920, height / 1080)
+  expect(sceneHeight / scale).toBeGreaterThan(1080 * 0.75)
+  for (const target of targets) {
+    if (target.height) expect(Math.round(target.height / scale), target.id).toBeGreaterThanOrEqual(40)
   }
 }
 
 test('combat frame stays fixed while both fighters approach, strike and retreat', async ({ page }) => {
-  if (page.viewportSize()!.width > 900) await page.setViewportSize({ width: 1010, height: 740 })
+  await page.setViewportSize({ width: 1366, height: 768 })
   // The first d20 for this save is a natural 20, which used to zoom the entire room.
   await open(page, { ...duel(), seed: 36 })
   await page.waitForSelector('.enemy-sp')
-  await checkBattlePanel(page, page.viewportSize()!.width > 900 ? 'left' : 'above')
+  await checkBattlePanel(page)
   const frames = await recordFrames(page)
   await page.click('#btn-attack')
   await expect(page.locator('#skip')).toBeVisible()
@@ -95,10 +89,10 @@ test('combat frame stays fixed while both fighters approach, strike and retreat'
 })
 
 test('sidebar skills share charges and bonus restrictions with the menu', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.setViewportSize({ width: 1920, height: 1080 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await open(page, duel())
-  await checkBattlePanel(page, 'left')
+  await checkBattlePanel(page)
   const blade = page.locator('[data-hero-skill=flameblade]')
   await expect(blade.locator('small')).toHaveText('2')
   const attack = page.locator('#btn-attack')
@@ -111,20 +105,20 @@ test('sidebar skills share charges and bonus restrictions with the menu', async 
   await page.locator('.hero-book').click()
   await expect(page.locator('.pp-item').filter({ hasText: 'Второе дыхание' })).toBeDisabled()
   await page.keyboard.press('Escape')
-  await page.setViewportSize({ width: 844, height: 390 })
-  await checkBattlePanel(page, 'left')
+  await page.setViewportSize({ width: 1600, height: 900 })
+  await checkBattlePanel(page)
   await page.locator('#hero-panel #btn-item').click()
   const menu = page.locator('#pop-panel')
   await expect(menu).toBeVisible()
   await expect(page.locator('#btn-item')).toHaveAttribute('aria-expanded', 'true')
-  await page.setViewportSize({ width: 390, height: 844 })
+  await page.setViewportSize({ width: 1920, height: 960 })
   await expect(menu).toBeInViewport({ ratio: 0.99 })
   await page.keyboard.press('Escape')
   await expect(page.locator('#btn-item')).toHaveAttribute('aria-expanded', 'false')
 })
 
 test('sidebar spellbook and quick cast keep the room fixed through a second cast offer', async ({ page }) => {
-  await page.setViewportSize({ width: 1120, height: 740 })
+  await page.setViewportSize({ width: 1920, height: 1080 })
   await open(page, duel(true))
   await expect(page.locator('[data-hero-spell]')).toHaveCount(6)
   await expect(page.locator('[data-hero-spell=fireball]')).toBeInViewport({ ratio: 1 })
@@ -142,7 +136,7 @@ test('sidebar spellbook and quick cast keep the room fixed through a second cast
   const endPosition = await endTurn.boundingBox()
   expect(Math.abs(endPosition!.x - attackPosition!.x)).toBeLessThan(2)
   expect(Math.abs(endPosition!.y - attackPosition!.y)).toBeLessThan(2)
-  await checkBattlePanel(page, 'left')
+  await checkBattlePanel(page)
   await expect(page.locator('[data-hero-spell=firebolt]')).toBeDisabled()
   await expect(page.locator('[data-hero-skill=recover]')).toBeDisabled()
   await expect(page.locator('[data-hero-spell=burninghands]')).toBeEnabled()
@@ -151,31 +145,31 @@ test('sidebar spellbook and quick cast keep the room fixed through a second cast
   await expect(attack).toBeVisible()
   await expect(page.locator('[data-hero-spell=firebolt]')).toBeEnabled()
   expect((await frames.evaluate((stop) => stop())).bounds).toHaveLength(1)
-  await page.setViewportSize({ width: 667, height: 375 })
-  await checkBattlePanel(page, 'left')
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await checkBattlePanel(page)
   const toggle = page.locator('#cast2-tog')
   await expect(toggle).toBeInViewport({ ratio: 0.95 })
   await toggle.click()
   await expect(toggle).toHaveAttribute('aria-pressed', 'false')
 })
 
-test('victory keeps the arena still through the last hit and replaces the mobile quick bar', async ({
+test('victory keeps the arena still through the last hit and switches the sidebar to exploration', async ({
   page,
 }) => {
   const run = duel(true)
   run.seed = 36
   run.enemies[0].hp = 1
-  await page.setViewportSize({ width: 390, height: 844 })
+  await page.setViewportSize({ width: 1920, height: 1080 })
   await open(page, run)
   await page.locator('#topbar .settings-button').click()
   await page.locator('#settings select:has(option[value="high"])').selectOption('low')
   await page.keyboard.press('Escape')
-  await checkBattlePanel(page, 'above')
+  await checkBattlePanel(page)
   const frames = await recordFrames(page)
   await page.click('#btn-attack')
   await expect(page.locator('#btn-advance')).toBeVisible({ timeout: 25000 })
   await expect(page.locator('#btn-advance')).toBeEnabled()
-  await expect(page.locator('#act-quick')).toBeHidden()
+  await expect(page.locator('#act-combat')).toBeHidden()
   await expect(page.locator('.run-totals')).toBeVisible()
   expect((await frames.evaluate((stop) => stop())).bounds).toHaveLength(1)
 })

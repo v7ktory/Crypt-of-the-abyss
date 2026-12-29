@@ -18,6 +18,8 @@ export class Vault {
   raw: Record<string, string> = {}
   private queue = Promise.resolve()
   private writable = false
+  private pending = 0
+  onWriting?: (writing: boolean) => void
   constructor(
     private warn: (reason: Warning) => void,
     name = 'living-heroes',
@@ -31,7 +33,6 @@ export class Vault {
       return raw
     }
     const settings = this.data.settings
-    settings.lang = read('dnd-lang') === 'en' ? 'en' : 'ru'
     settings.music = read('dnd-music') !== '0'
     settings.sound = read('dnd-muted') !== '1'
     settings.logHeight = Math.max(0, parseInt(read('dnd-log-h') ?? '0') || 0)
@@ -84,25 +85,30 @@ export class Vault {
   }
   commit() {
     const data = structuredClone(this.data)
-    this.queue = this.queue.then(async () => {
-      if (!this.writable) return
-      try {
-        await this.db.transaction('rw', this.db.saves, async () => {
-          const prior = await this.db.saves.get('current')
-          if (!prior || prior.revision !== this.revision) {
-            this.writable = false
-            this.warn('conflict')
-            return
-          }
-          await this.db.saves.put({ ...prior, id: 'previous' })
-          await this.db.saves.put({ id: 'current', revision: this.revision + 1, data })
-        })
-        this.revision++
-      } catch {
-        this.writable = false
-        this.warn('temporary')
-      }
-    })
+    if (++this.pending === 1) this.onWriting?.(true)
+    this.queue = this.queue
+      .then(async () => {
+        if (!this.writable) return
+        try {
+          await this.db.transaction('rw', this.db.saves, async () => {
+            const prior = await this.db.saves.get('current')
+            if (!prior || prior.revision !== this.revision) {
+              this.writable = false
+              this.warn('conflict')
+              return
+            }
+            await this.db.saves.put({ ...prior, id: 'previous' })
+            await this.db.saves.put({ id: 'current', revision: this.revision + 1, data })
+          })
+          this.revision++
+        } catch {
+          this.writable = false
+          this.warn('temporary')
+        }
+      })
+      .finally(() => {
+        if (--this.pending === 0) this.onWriting?.(false)
+      })
     return this.queue
   }
   save(run: GameState, mode: 'start' | 'save' | 'death') {

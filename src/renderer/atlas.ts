@@ -1,3 +1,4 @@
+import { gameRect, gameMatrix } from '../app/desktop'
 import { Container, Matrix, Rectangle, Sprite, Texture } from 'pixi.js'
 
 // A model is an ordered tree. Split only at moving joints, leaving static
@@ -78,7 +79,7 @@ export class Actor {
     })
   }
   begin(scene: DOMRect, webgl: boolean) {
-    const rect = this.svg.getBoundingClientRect()
+    const rect = gameRect(this.svg)
     this.root.position.set(rect.left + rect.width / 2 - scene.left, rect.bottom - scene.top)
     this.startX = rect.left
     // Idle and very small decorations stay live vectors. The GPU takes over
@@ -92,10 +93,10 @@ export class Actor {
       this.svg.style.setProperty('--travel', this.motion.x + 'px')
       return
     }
-    const rect = this.svg.getBoundingClientRect()
+    const rect = gameRect(this.svg)
     this.parts.forEach(({ parent }, i) => {
       const sprite = this.pose.children[i]
-      const m = parent.getScreenCTM()
+      const m = gameMatrix(parent)
       if (!m) return
       const mat = new Matrix(m.a, m.b, m.c, m.d, m.e - this.startX - rect.width / 2, m.f - rect.bottom)
       mat.append(new Matrix(1, 0, 0, 1, -origin, -origin))
