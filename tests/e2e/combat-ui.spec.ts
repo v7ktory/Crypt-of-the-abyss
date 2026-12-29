@@ -73,7 +73,8 @@ test('combat frame stays fixed while both fighters approach, strike and retreat'
   const frames = await recordFrames(page)
   await page.click('#btn-attack')
   await expect(page.locator('#skip')).toBeVisible()
-  await expect(page.locator('#btn-attack')).toBeEnabled({ timeout: 25000 })
+  // Two complete round trips on software WebGL can take over 25s with tracing.
+  await expect(page.locator('#btn-attack')).toBeEnabled({ timeout: 45000 })
   const { bounds, tracks } = await frames.evaluate((stop) => stop())
   await expect(page.locator('#log')).toContainText('крит ×2')
   expect(bounds).toHaveLength(1)

@@ -55,7 +55,7 @@ it('uses class features for rogue, bard and paladin, including passive reactions
   }
 })
 
-it('continues a slow but active walk instead of skipping its remaining frames', async () => {
+it('continues an active walk after a long render stall without skipping the remaining frames', async () => {
   vi.useFakeTimers()
   const actor = { x: 0 }
   const playback = new Playback()
@@ -65,8 +65,10 @@ it('continues a slow but active walk instead of skipping its remaining frames', 
     const trip = playback.tween(actor, 200, 400, () => positions.push(actor.x))
     const step = ticker.mock.calls[0][0]
     for (let i = 1; i <= 10; i++) {
-      await vi.advanceTimersByTimeAsync(240)
-      step(i * 0.24, 240, i, 240 * i)
+      const delay = i === 2 ? 1500 : 240
+      await vi.advanceTimersByTimeAsync(delay)
+      const now = performance.now()
+      step(now / 1000, delay, i, now)
       if (i < 10) expect(actor.x).toBeLessThan(200)
     }
     await trip

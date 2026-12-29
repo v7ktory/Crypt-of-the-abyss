@@ -1,4 +1,5 @@
 import { it, expect, vi } from 'vitest'
+import { gsap } from 'gsap'
 import fighter from '../fixtures/fighter.json'
 import { Engine } from '../../src/engine/rules'
 import { dispatch } from '../../src/engine/dispatch'
@@ -172,16 +173,28 @@ it('finishes interrupted timelines at the intended position without reviving can
   const p = new Playback(),
     target = { x: 0 }
   vi.useFakeTimers()
+  // Fake timers alone can still let GSAP wake and draw its first frame.
+  const ticker = vi.spyOn(gsap.ticker, 'add').mockImplementation((callback) => callback)
   try {
     const stalled = p.tween(target, 84, 150, () => {})
     await vi.advanceTimersByTimeAsync(500)
     await stalled
     expect(target.x).toEqual(84)
-    const interrupted = p.tween(target, 0, 180, () => {})
+    const moving = p.tween(target, 0, 180, () => {})
+    await vi.advanceTimersByTimeAsync(20)
+    ticker.mock.calls[1][0](0.02, 20, 1, 20)
+    await vi.advanceTimersByTimeAsync(1500)
+    expect(target.x).toBeGreaterThan(0)
+    expect(target.x).toBeLessThan(84)
+    await vi.advanceTimersByTimeAsync(1100)
+    await moving
+    expect(target.x).toBe(0)
+    const interrupted = p.tween(target, 84, 180, () => {})
     p.cancel()
     await interrupted
-    expect(target.x).toEqual(84)
+    expect(target.x).toEqual(0)
   } finally {
+    ticker.mockRestore()
     vi.useRealTimers()
   }
 })

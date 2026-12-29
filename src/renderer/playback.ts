@@ -26,7 +26,10 @@ export class Playback {
     this.skip = !this.idle
     for (const finish of [...this.pending]) finish()
   }
-  private bounded(ms: number, start: (done: () => void, progress: () => void) => void | (() => void)) {
+  private bounded(
+    ms: number,
+    start: (done: () => void, progress: (timeout: number) => void) => void | (() => void),
+  ) {
     if (this.skip || ms <= 0) return Promise.resolve()
     return new Promise<void>((resolve) => {
       let cleanup: void | (() => void)
@@ -51,8 +54,8 @@ export class Playback {
       this.pending.add(finish)
       try {
         handle = setTimeout(check, ms)
-        cleanup = start(finish, () => {
-          deadline = performance.now() + ms
+        cleanup = start(finish, (timeout) => {
+          deadline = performance.now() + timeout
         })
       } catch (error) {
         finish()
@@ -81,7 +84,12 @@ export class Playback {
         node.x = elapsed === ms ? to : from + (to - from) * ease(elapsed / ms)
         draw()
         if (elapsed === ms) done()
-        else progress()
+        else {
+          // A first draw of the next combatant can block software WebGL for
+          // longer than the entire walk. Once moving, time out only after a
+          // sustained stall. Skip and tab visibility still cancel immediately.
+          progress(2500)
+        }
       }
       gsap.ticker.add(tick)
       return () => {

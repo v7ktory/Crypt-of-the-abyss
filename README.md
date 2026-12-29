@@ -34,7 +34,13 @@ npm run build
 npm run preview
 ```
 
-[Предпросмотр сборки](http://localhost:4173/Crypt-of-the-abyss/) использует каталог `dist/`. Для GitHub Pages публикуйте его содержимое по пути `/Crypt-of-the-abyss/`. Исходный `index.html` требует Vite. Для запуска без сервера выполните `npm run build:portable` и откройте `portable/index.html`.
+[Предпросмотр сборки](http://localhost:4173/Crypt-of-the-abyss/) использует каталог `dist/`. Для запуска без сервера выполните `npm run build:portable` и откройте `portable/index.html`.
+
+## GitHub Pages
+
+В **Settings → Pages** выберите **Deploy from a branch**, ветку `gh-pages` и папку `/ (root)`. Публикуйте в корне этой ветки содержимое `dist/` после `npm run build`. При смене ветки разработки источник Pages остаётся прежним.
+
+У [опубликованной игры](https://v7ktory.github.io/Crypt-of-the-abyss/) файл `index.html` запрашивает JavaScript из `/Crypt-of-the-abyss/assets/`. Запрос `/src/main.tsx` с ошибкой 404 означает, что опубликованы исходники Vite. Проверки Playwright запускаются отдельно от публикации.
 
 ## Сохранения
 
@@ -48,7 +54,7 @@ npm run preview
 
 [Проверки](docs/testing.md) · [Архитектура](docs/architecture.md) · [Сопоставление с оригиналом](docs/legacy-parity.md) · [Состояние версии](docs/implementation-status.md)
 
-GitHub Actions проверяет запросы на слияние в `feature/living-heroes-vctr` и сохраняет артефакт `living-heroes`. Публикация Pages предусмотрена только при ручном запуске из целевой ветки с параметром `deploy`.
+GitHub Actions проверяет запросы на слияние в `feature/living-heroes-vctr` и сохраняет артефакт `living-heroes`. Шаг `deploy` внутри этого workflow доступен только при ручном запуске из целевой ветки. Публикация из `gh-pages` выполняется отдельным процессом GitHub Pages.
 
 ## Зависимости и права
 
