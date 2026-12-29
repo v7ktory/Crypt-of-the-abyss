@@ -12,7 +12,6 @@ import {
   CC_ONLY_SPECIALS,
   applyDamageToEnemy,
   applyDamageToHero,
-  heroDies,
 } from './combat'
 
 // ─── ИИ врагов ───
@@ -198,7 +197,7 @@ export function enemyTurn(state: GameState): GameEvent[] {
       applyDamageToHero(state, dmg, s.t!, evs, { note: s.name, saved: ok })
       // Высасывание жизни (Рыцарь смерти, забестиарий 2026-12-13): враг лечится
       // на половину нанесённого урона (healSelf в карточке особого)
-      if (s.healSelf && e.alive && e.hp < e.maxHp) {
+      if (state.phase === 'combat' && s.healSelf && e.alive && e.hp < e.maxHp) {
         const heal = Math.max(1, Math.floor(dmg / 2))
         const before = e.hp
         e.hp = Math.min(e.maxHp, e.hp + heal)
@@ -213,11 +212,12 @@ export function enemyTurn(state: GameState): GameEvent[] {
     const atk = atkList[ri(state, 0, atkList.length - 1)]
     const count = atk.count || 1
     for (let i = 0; i < count; i++) {
-      if (state.phase !== 'combat') break
+      if (state.phase !== 'combat' || !e.alive) break
       enemyAttackOnce(state, e, atk, evs)
     }
     if (
       state.phase === 'combat' &&
+      e.alive &&
       state.floor >= 6 &&
       state.floor <= 13 &&
       !e.boss &&
@@ -245,8 +245,15 @@ export function enemyAttackOnce(
     dis = false
   if (base.pack && aliveEnemies(state).some((x) => x.alive && x.uid !== e.uid)) adv = true
   if (state.fx.invis > 0) dis = true
-  if (state.fx.reactor === 'disengage') dis = true
-  if (e.disadNext > 0) dis = true
+  // Разовая помеха расходуется на попытку атаки, даже если удар промахнулся.
+  if (state.fx.reactor === 'disengage') {
+    dis = true
+    state.fx.reactor = null
+  }
+  if (e.disadNext > 0) {
+    dis = true
+    e.disadNext -= 1
+  }
   const r1 = ri(state, 1, 20),
     r2 = ri(state, 1, 20)
   let roll = r1
@@ -424,13 +431,8 @@ export function enemyAttackOnce(
               ' урона ядом!',
             'bad',
           )
-          evs.push({ t: 'dmg', before: state.hp, target: 'hero', amt: xt, dtype: oh.extra.t })
-          state.hp -= xt
-          state.curseDmg = (state.curseDmg || 0) + xt // яд тоже боль (Кровавое проклятие)
-          if (state.hp <= 0) {
-            heroDies(state, evs, 'от яда')
-            return
-          }
+          applyDamageToHero(state, xt, oh.extra.t, evs, { note: 'от яда' })
+          if (state.phase !== 'combat') return
         }
         if (oh.effect === 'paralysis') {
           if (applyHeroCC(state, 'paralysis', evs)) {

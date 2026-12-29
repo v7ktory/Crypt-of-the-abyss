@@ -1042,7 +1042,7 @@ export function bindGame(){
   async function playAll(evs) {
     if (!evs || !evs.length) { refresh(); return; }
     finishingCombat = S?.phase !== 'combat' && !!useSession.getState().actions &&
-      evs.some(ev => ['victory', 'boss9slain', 'dead', 'fled'].includes(ev.t));
+      evs.some(ev => ['victory', 'boss9slain', 'dead', 'fled', 'revive'].includes(ev.t));
     busy = true;
     updateActions();
     try{
@@ -1275,7 +1275,8 @@ export function bindGame(){
       }
       case 'revive':
         // ☥ Талисман бессмертия сгорел — герой восстал (баннер + золотая пульсация)
-        banner('☥ ТАЛИСМАН БЕССМЕРТИЯ<br><small>' + (ev.room <= 1 ? 'герой восстаёт прямо посреди боя' : 'герой восстаёт в предыдущем зале') + '</small>', 'boss', 2600);
+        visHeroHp = ev.hp;
+        banner('☥ ТАЛИСМАН БЕССМЕРТИЯ<br><small>' + (ev.inCombat ? 'герой восстаёт прямо посреди боя' : 'герой восстаёт в предыдущем зале') + '</small>', 'boss', 2600);
         animClass('hero', 'pulse', 1200);
         await sleep(1000);
         break;

@@ -1,3 +1,4 @@
+import { clearAfflictions, endCombatEffects, setConcentration, tickRoundEffects } from './effects'
 import type { GameEvent, GameState, Enemy, Options, Turn } from './types'
 import {
   ABIL_RU,
@@ -122,19 +123,8 @@ export function advanceTurn(state: GameState, evs: GameEvent[]) {
       if (e.breathCd > 0) e.breathCd -= 1
       if (e.gazeCd > 0) e.gazeCd -= 1
       if (e.advOn > 0) e.advOn -= 1
-      if (e.disadNext > 0) e.disadNext -= 1
     })
-    const fx = state.fx
-    ;(['bless', 'favor', 'acSof', 'invis', 'fireShield'] as const).forEach((k) => {
-      if (fx[k] > 0) fx[k] -= 1
-    })
-    ;(['poison', 'curse'] as const).forEach((k) => {
-      if (fx[k] > 0) fx[k] -= 1
-    })
-    if (fx.concLeft > 0) {
-      fx.concLeft -= 1
-      if (fx.concLeft <= 0) fx.concSpell = null
-    }
+    tickRoundEffects(state.fx)
     evs.push({ t: 'round', n: state.round })
     lg(state, '— Раунд ' + state.round + ' —', 'sys')
   }
@@ -567,15 +557,12 @@ export function tryTalismanRevive(state: GameState, evs: GameEvent[]) {
   if (idx < 0) return false
   state.inv.splice(idx, 1) // талисман сгорает
   state.hp = state.maxHp
-  state.fx.paralysis = 0
-  state.fx.charm = 0
-  state.fx.poison = 0
-  state.fx.curse = 0
+  if (state.section?.active || state.room > 1) endCombatEffects(state)
+  else clearAfflictions(state.fx) // В первом зале бой продолжается.
   if (state.section && state.section.active) {
     state.enemies = []
     state.turnQueue = []
     state.turnIdx = 0
-    state.fx.shieldBuff = 0
     state.chestOpened = true
     state.fountainUsed = true
     state.merchant = null
@@ -603,7 +590,7 @@ export function tryTalismanRevive(state: GameState, evs: GameEvent[]) {
         'levelup',
       )
     }
-    evs.push({ t: 'revive', room: state.room })
+    evs.push({ t: 'revive', room: state.room, hp: state.hp, inCombat: false })
     return true
   }
   const deathRoom = state.room
@@ -624,7 +611,6 @@ export function tryTalismanRevive(state: GameState, evs: GameEvent[]) {
     state.enemies = []
     state.turnQueue = []
     state.turnIdx = 0
-    state.fx.shieldBuff = 0
     state.roomType = 'combat' // нейтральное убежище: без лута, фонтана и торговца (как при побеге)
     state.roomCursed = false // убежище не проклято (проклятая комната — в stash)
     state.chestOpened = true
@@ -638,7 +624,7 @@ export function tryTalismanRevive(state: GameState, evs: GameEvent[]) {
       'levelup',
     )
   }
-  evs.push({ t: 'revive', room: state.room })
+  evs.push({ t: 'revive', room: state.room, hp: state.hp, inCombat: state.phase === 'combat' })
   return true
 }
 
@@ -739,12 +725,7 @@ export function endCombatVictory(state: GameState, evs: GameEvent[], hunt?: { na
   state.enemies = []
   state.turnQueue = []
   state.turnIdx = 0
-  state.fx.shieldBuff = 0 // «Щит» действует до конца боя
-  state.flameBlade = false // «Пламенный клинок» гаснет с концом боя (v=20261215ab)
-  state.fx.poison = 0
-  state.fx.curse = 0
-  state.fx.paralysis = 0
-  state.fx.charm = 0
+  endCombatEffects(state)
   if (hasProp(state, 'regen')) {
     const r = rollDice(state, '1d4')
     healHero(state, r.total, evs, 'Исцеление ' + dieStr('1d4', r.parts))
@@ -765,6 +746,7 @@ export function applyDamageToHero(
   evs: GameEvent[],
   opts: Options,
 ) {
+  if (state.phase === 'dead') return
   opts = opts || {}
   // черта «Стойкий к стихиям»: сопротивление урону огнём и холодом
   if ((dtype === 'fire' || dtype === 'cold') && hasFeat(state, 'elemental_tough') && amt > 0) {
@@ -808,6 +790,8 @@ export function applyDamageToHero(
   if (state.hp <= 0) heroDies(state, evs, opts.note || '')
 }
 export function heroDies(state: GameState, evs: GameEvent[], cause: string) {
+  if (state.phase === 'dead') return
+  setConcentration(state.fx, null, 0)
   if (tryTalismanRevive(state, evs)) return // Талисман бессмертия: воскрешение вместо смерти
   state.hp = 0
   state.phase = 'dead'

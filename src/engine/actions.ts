@@ -1,3 +1,4 @@
+import { endCombatEffects, setConcentration } from './effects'
 import { healHero } from './character'
 import type { GameEvent, GameState, Options, Spell } from './types'
 import { ABIL_SHORT, DMG_RU, SPELLS, WEAPONS, POTIONS, SCROLLS } from './data'
@@ -365,6 +366,7 @@ export function useAbility(state: GameState, id: string, opts: Options = {}): Ga
 }
 
 export function usePotion(state: GameState, uid: number): GameEvent[] {
+  if (state.phase === 'dead') return [{ t: 'err', msg: 'Герой погиб.' }]
   const evs: GameEvent[] = []
   const it = state.inv.find((i) => i.uid === uid && i.kind === 'potion')
   if (!it) {
@@ -428,19 +430,14 @@ export function fleeSuccess(state: GameState, evs: GameEvent[], txt?: string) {
   state.enemies = []
   state.turnQueue = []
   state.turnIdx = 0
-  state.fx.shieldBuff = 0 // бой окончен — «Щит» гаснет
-  state.flameBlade = false // «Пламенный клинок» гаснет при отступлении (v=20261215ab)
-  state.fx.poison = 0
-  state.fx.curse = 0
-  state.fx.paralysis = 0
-  state.fx.charm = 0
+  endCombatEffects(state)
   state.roomType = 'combat' // нейтральное убежище: без лута, фонтана и торговца
   state.roomCursed = false // убежище не проклято (проклятая комната — в stash)
   state.chestOpened = true
   state.fountainUsed = true
   state.merchant = null
   evs.push({ t: 'fled', room: state.room })
-  lg(state, txt!, 'sys')
+  if (txt) lg(state, txt, 'sys')
   lg(
     state,
     'Твари не стали бежать в догонку — но при возвращении встретят вас снова: их раны не зажили.',
@@ -676,13 +673,7 @@ function resolveSpell(state: GameState, spellId: string, opts: Options, fromScro
     if (state.fx.concSpell && state.fx.concSpell !== spellId) {
       lg(state, state.name + ': концентрация (' + SPELLS[state.fx.concSpell].name + ') прервана.', 'info')
     }
-    state.fx.concSpell = spellId
-    state.fx.concLeft = sp.conc
-    if (spellId === 'bless') state.fx.bless = sp.conc
-    if (spellId === 'divinefavor') state.fx.favor = sp.conc
-    if (spellId === 'shieldoffaith') state.fx.acSof = sp.conc
-    if (spellId === 'invisibility') state.fx.invis = sp.conc
-    if (spellId === 'flameshield') state.fx.fireShield = sp.conc
+    setConcentration(state.fx, spellId, sp.conc)
   }
   if (spellId === 'flameshield') {
     lg(

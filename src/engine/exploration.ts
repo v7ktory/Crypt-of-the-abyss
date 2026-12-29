@@ -1,3 +1,4 @@
+import { clearAfflictions, setConcentration } from './effects'
 import { checkVictory } from './character'
 import type { GameEvent, GameState, Bet } from './types'
 import {
@@ -843,12 +844,8 @@ export function restoreAll(state: GameState) {
   state.sorcPts = state.sorcPtsMax
   state.cast2Offered = false
   state.cast2Spent = false // предложение второго заклинания свежее
-  state.fx.paralysis = 0
-  state.fx.charm = 0
-  state.fx.poison = 0
-  state.fx.curse = 0
-  state.fx.concSpell = null
-  state.fx.concLeft = 0
+  clearAfflictions(state.fx)
+  setConcentration(state.fx, null, 0)
 }
 export function longRest(state: GameState, evs: GameEvent[], note: string) {
   restoreAll(state)

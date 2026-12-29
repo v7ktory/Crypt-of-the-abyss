@@ -427,3 +427,21 @@ test('exhausted feat choices in a legacy save grant one usable stat reward', asy
   await expect(page.locator('#modal-level')).toBeHidden()
   await expect(page.locator('#log')).toContainText('Улучшение характеристик применено.')
 })
+
+test('talisman retreat restores the hero and survives reload', async ({ page }) => {
+  const run = structuredClone(fighter) as GameState
+  run.room = 2
+  run.hp = 1
+  run.turnIdx = 1
+  Object.assign(run.enemies[0], { atkAdd: 100, dmgAdd: 100 })
+  Engine.grantTalisman(run, [])
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await open(page, run)
+  await expect(page.locator('#btn-advance')).toBeEnabled()
+  await expect(page.locator('#log')).toContainText('восстаёт из небытия и отступает')
+  await expect(page.locator('#root')).not.toHaveAttribute('data-saving')
+  await page.reload()
+  await page.locator('.filled .slot-choice').click()
+  await expect(page.locator('#btn-advance')).toBeEnabled()
+  await expect(page.locator('#log')).toContainText('восстаёт из небытия и отступает')
+})

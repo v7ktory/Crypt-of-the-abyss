@@ -1,3 +1,4 @@
+import { setConcentration } from './effects'
 import { convertExhaustedFeat } from './character'
 import { Engine } from './rules'
 import type { GameEvent, GameState } from './types'
@@ -44,17 +45,22 @@ type Args<K extends Action> =
   Parameters<(typeof actions)[K]> extends [GameState, ...infer Rest] ? Rest : never
 export type Command = { [K in Action]: { type: K; args: Args<K> } }[Action]
 export function dispatch(state: GameState, command: Command) {
+  if (state.phase === 'dead') {
+    const events: GameEvent[] = [{ t: 'err', msg: 'Герой погиб.' }]
+    return { state, events }
+  }
   // The discriminated union enforces the argument tuple at the boundary.
   const run = actions[command.type] as (state: GameState, ...args: Args<Action>) => GameEvent[]
   const events = run(state, ...command.args).filter((e) => e.t !== 'dmg' || !e.preview)
   for (const event of events) {
     if (event.t === 'eatk' && event.deflected) event.res = 'miss'
-    if (event.t === 'dmg' && event.hp === undefined && event.before !== undefined)
-      event.hp = event.before - event.amt
+    if (event.t === 'dmg' && event.before !== undefined)
+      event.hp = Math.max(0, event.hp ?? event.before - event.amt)
   }
   return { state, events }
 }
 export function restore(state: GameState) {
+  setConcentration(state.fx, state.fx.concSpell, state.fx.concLeft)
   Engine.twohandShieldFix(state)
   convertExhaustedFeat(state)
   if (state.cls === 'fighter' && typeof state.uses.flameblade !== 'number') state.uses.flameblade = 2
