@@ -2,7 +2,7 @@
 
 ## Combat regression checks
 
-Run `npm run test:e2e -- combat-ui.spec.ts` after building. The tests record the scene rectangle on each animation frame during melee and a fireball, including the second cast offer. They check travel in both directions, compare shortcuts with the full menus and verify that the center of each enabled command is clickable before scrolling. They also check the attack position after a buff and when End Turn takes its place. The desktop suite checks keyboard control of Divine Smite in English. The unit suite includes a simulated 240 ms between frames.
+Run `npm run test:e2e -- combat-ui.spec.ts rest.spec.ts treasure.spec.ts` after building. The tests compare the arena and its container on every animation frame, including the first and final states. They cover melee and fireball turns, the second cast offer, victory, camping, fountains, chests and exiting the secret corridor. A stable but unused strip under the arena fails this check too. They check travel in both directions, compare shortcuts with the full menus and verify that the center of each enabled command is clickable before scrolling. They also check the attack position after a buff and when End Turn takes its place. The desktop suite checks keyboard control of Divine Smite in English. The unit suite includes a simulated 240 ms between frames.
 
 ## Environment and reproduction
 
@@ -45,7 +45,7 @@ All five reported the Pixi actor layer and returned to zero. The test samples th
 
 Desktop checks include ten repeated previews, fast melee and enemy responses with every class, bow and spell projectiles, area casting and declining an extra cast, the guardian of room nine, Second Wind, item holds in the floor 20 tavern, mobile keyboard dismissal, a seeded new expedition through rewards and room two, instant combat, permadeath and a prepared vault victory. A screenshot cannot verify sequencing. Tests fail on uncaught page errors, error console output or HTTP errors.
 
-The combat viewport check inspects visible button, stage, sprite and HUD bounds and horizontal scroll widths at 320×568, 360×800, 390×844, 430×932, 531×800, 844×390, 768×1024, 901×658, 1024×768, 1101×650, 1280×720, 1366×768, 1440×900, 1920×1080, 2560×1440, 3440×1440 and 3840×2160. It caught an overflowing action hint and fog bounds. Under CPU contention WebKit exposed a travel deadline that could stop short of contact. The fix completes travel on timeout while preserving genuine cancellation. A separate mobile test caught a legacy close handler attached to native dialogs.
+The combat viewport check inspects visible button, stage, sprite and HUD bounds and horizontal scroll widths at 320×568, 360×800, 390×844, 430×932, 531×800, 568×320, 844×390, 740×508, 768×1024, 901×658, 1024×768, 1101×650, 1280×720, 1366×768, 1440×900, 1920×1080, 2560×1440, 3440×1440 and 3840×2160. It caught an overflowing action hint and fog bounds. Under CPU contention WebKit exposed a travel deadline that could stop short of contact. The fix completes travel on timeout while preserving genuine cancellation. A separate mobile test caught a legacy close handler attached to native dialogs.
 
 ## Captures
 

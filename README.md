@@ -36,7 +36,7 @@ For a separate local copy, run `npm run build:portable` and open **portable/inde
 4. Equip gear outside combat. Check the merchant, rest when possible and use the contextual room controls. Defeat the dragon and open all three vault chests for victory. Death clears only the fallen class slot. Records survive.
 5. The speed button cycles through 1×, 2.2× and instant. Skip finishes playback. Settings include motion, quality and sound. Try low graphics on slow devices. The game follows reduced motion by default.
 
-The hero panel groups combat actions under the portrait. On narrow portrait screens the panel sits below the arena, with the commands beside the portrait. Select a target to see the hit chance on **Attack**. Paladins can toggle **Smite** beside it. After combat, **Advance**, **Rest** and **Inventory** take the place of combat commands.
+The hero panel groups combat actions under the portrait. On narrow screens the panel sits above the arena, with the commands beside the portrait. Select a target to see the hit chance on **Attack**. Paladins can toggle **Smite** beside it. After combat, **Advance**, **Rest**, **Inventory** and room actions take the place of combat commands. Use the hero panel or tap the fountain, chest or other object directly in the room. The journal shows initiative and highlights the current turn. On small screens, open the journal to see the full order.
 
 Use a shortcut to cast a spell or use a skill immediately. Swipe the shortcut row on small screens to see more. Numbers show remaining uses, Roman numerals show spell level and ∞ marks a cantrip. Open **Skills** or **Spells** for descriptions and additional options, including sorcerer overchannel.
 

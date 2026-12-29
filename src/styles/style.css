@@ -205,12 +205,12 @@ a { color: var(--gold); }
 .tb-right { display: flex; gap: 6px; }
 
 #main { flex: 1; min-height: 0; display: flex; gap: 10px; padding: 10px 12px 4px; }
-#stage-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+#stage-col { min-width: 0; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
 
 /* ── Сцена ── */
 #scene {
-  position: relative; flex: 1; min-height: 0;
-  overflow: hidden;
+  position: relative; min-height: 0; min-width: 0;
+  overflow: clip;
   background: #0a0704;
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -556,19 +556,6 @@ a { color: var(--gold); }
 /* режим мгновенных анимаций */
 #scene.no-anim * { animation: none !important; transition: none !important; }
 
-/* ── Полоса инициативы / контекст ── */
-#init-strip { display: flex; gap: 6px; padding: 2px 4px; min-height: 30px; flex-wrap: wrap; align-items: center; }
-.init-chip {
-  background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
-  padding: 2px 10px; font-size: 12px; color: var(--dim); white-space: nowrap;
-}
-.init-chip.hero { color: var(--text); }
-.init-chip.cur { border-color: var(--gold); color: var(--gold2); box-shadow: 0 0 9px rgba(201, 143, 60, .3); }
-.init-chip.dead { opacity: .35; text-decoration: line-through; }
-
-#ctx-row { display: flex; gap: 8px; padding: 2px 4px; min-height: 40px; flex-wrap: wrap; align-items: center; }
-.ctx-btn { border-color: var(--gold); color: var(--gold2); }
-
 /* ── Боковая панель ── */
 #side { width: 335px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
 #hero-panel {
@@ -601,14 +588,6 @@ a { color: var(--gold); }
 .slot-dots .used { color: #4a3a20; }
 
 #log-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-/* ручка ползунка размера хроники (v=20261215k): тянется мышью/пальцем, высота
-   запоминается в localStorage (ui.js initLogResize) */
-#log-resizer {
-  flex: none; height: 14px; display: flex; align-items: center; justify-content: center;
-  cursor: ns-resize; touch-action: none; user-select: none;
-}
-#log-resizer span { width: 54px; height: 4px; border-radius: 2px; background: var(--line2); transition: background .15s; }
-#log-resizer:hover span { background: var(--gold); }
 #log-panel h3 { color: var(--gold); font-size: 14px; margin-bottom: 5px; }
 #log {
   flex: 1; min-height: 0; overflow-y: auto;
@@ -1124,13 +1103,9 @@ a { color: var(--gold); }
   
   #main { display: contents; }
   #side { display: contents; }
-  #stage-col { order: 1; margin: 10px 12px 0; }
   #hero-panel { order: 2; margin: 10px 12px 0; }
   #log-panel { order: 4; flex: none; height: 240px; margin: 10px 12px; }
-  #scene { min-height: 340px; }
   .create-body { grid-template-columns: 1fr; overflow: visible; }
-  /* ручка размера хроники на тач-экранах: перетаскивание без прокрутки страницы */
-  #log-resizer { touch-action: none; }
 }
 
 
@@ -1145,15 +1120,8 @@ a { color: var(--gold); }
   .tb-mid { margin: 0 0 0 auto; flex: 0 0 auto; gap: 8px; font-size: 12.5px; }
   .tb-right { flex: 1 1 100%; justify-content: flex-end; gap: 4px; }
   .btn.tiny { padding: 4px 6px; font-size: 11px; }
-  /* сцена: забирает остаток высоты; чипы инициативы и контекст-ряд компактны */
-  #stage-col { order: 1; margin: 6px 8px 0; gap: 4px; flex: 1 1 auto; min-height: 0; }
   
-  #scene { min-height: 130px; container-type: size; }
   #sc-hero .dd-sp { height: min(230px, 70cqh); }
-  #init-strip { min-height: 0; gap: 4px; padding: 0 2px; }
-  .init-chip { font-size: 10.5px; padding: 1px 6px; }
-  #ctx-row { min-height: 0; gap: 6px; padding: 0 2px; }
-  .ctx-btn { padding: 5px 8px; font-size: 11.5px; }
   /* враги: карточки и спрайты компактнее, группа прижимается к правому низу */
   #sc-enemies { right: 8%; bottom: 12%; gap: 10px; }
   .enemy-unit .e-card { min-width: 84px; padding: 2px 6px 4px; }
@@ -1172,7 +1140,6 @@ a { color: var(--gold); }
   .res-line { font-size: 11px; }
   /* хроника: фиксированная высота, скролл внутри; ползунок спрятан (высота из
      localStorage не должна ломать app-frame) */
-  #log-resizer { display: none; }
   
   #log-panel { order: 4; flex: none; height: 12vh !important; min-height: 68px; max-height: 116px; margin: 6px 8px 8px; }
   .modal-card { padding: 14px 14px 16px; }
@@ -1190,7 +1157,6 @@ a { color: var(--gold); }
 /* низкий телефон в портрете: хроника и сцена ужимаются дальше */
 @media (max-width: 600px) and (max-height: 720px) {
   #log-panel { height: 10vh !important; min-height: 60px; max-height: 96px; }
-  #scene { min-height: 110px; }
   #hero-panel { padding: 5px 9px; }
 }
 @media (max-width: 480px) {
@@ -1216,14 +1182,8 @@ a { color: var(--gold); }
   .btn.tiny { padding: 4px 6px; font-size: 11px; }
   /* две колонки: #main/#side возвращаются из display:contents (≤900) в flex */
   #main { display: flex; flex: 1 1 auto; min-height: 0; gap: 8px; padding: 6px 8px 0; }
-  #stage-col { order: 0; flex: 1 1 auto; min-width: 0; min-height: 0; margin: 0; gap: 4px; }
   /* сцена = size-контейнер; спрайт героя — доля высоты сцены (голова не режется) */
-  #scene { min-height: 0; flex: 1 1 auto; container-type: size; }
   #sc-hero .dd-sp { height: min(220px, 74cqh); }
-  #init-strip { min-height: 0; gap: 4px; padding: 0 2px; }
-  .init-chip { font-size: 10.5px; padding: 1px 6px; }
-  #ctx-row { min-height: 0; gap: 6px; padding: 0 2px; }
-  .ctx-btn { padding: 5px 8px; font-size: 11.5px; }
   #sc-enemies { right: 8%; bottom: 10%; gap: 10px; }
   .enemy-unit .e-card { min-width: 84px; padding: 2px 6px 4px; }
   .enemy-unit .e-name { font-size: 12px; }
@@ -1237,7 +1197,6 @@ a { color: var(--gold); }
   .st-chip { padding: 0 6px; font-size: 10px; }
   .res-line { font-size: 10.5px; }
   #log-panel { flex: 1 1 auto; min-height: 0; height: auto !important; max-height: none; margin: 0; }
-  #log-resizer { display: none; }
   #log { font-size: 11.5px; padding: 6px 8px; }
   /* модалки: лавка/инвентарь в две колонки, кукла короче, карточка выше */
   .modal-card { padding: 12px 14px 14px; max-height: 94vh; }
@@ -1261,7 +1220,6 @@ a { color: var(--gold); }
    без опыта/спасов */
 @media (max-width: 600px) and (max-height: 480px) and (orientation: landscape) {
   #log-panel { height: 96px !important; min-height: 78px; max-height: 120px; }
-  #scene { min-height: 88px; }
   #hero-panel { padding: 4px 9px; }
   .xp-line, .save-line { display: none; }
 }

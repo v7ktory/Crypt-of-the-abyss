@@ -3,6 +3,7 @@ import fighter from '../fixtures/fighter.json' with { type: 'json' }
 import { Engine } from '../../src/engine/rules'
 import type { GameState, HeroClass } from '../../src/engine/types'
 import { open, hero, watchErrors } from './helpers'
+import { recordFrames } from './sceneBounds'
 watchErrors()
 test.describe('extended desktop coverage', () => {
   test('all ten previews repeat without starting a run', async ({ page }) => {
@@ -34,7 +35,9 @@ test.describe('extended desktop coverage', () => {
       [390, 844],
       [430, 932],
       [531, 800],
+      [568, 320],
       [844, 390],
+      [740, 508],
       [768, 1024],
       [901, 658],
       [1024, 768],
@@ -51,6 +54,14 @@ test.describe('extended desktop coverage', () => {
       await page.waitForTimeout(110)
       const errors = await page.evaluate(() => {
         const problems: string[] = []
+        const scene = document.getElementById('scene')!.getBoundingClientRect()
+        const game = document.getElementById('scr-game')!
+        const bottom = game.getBoundingClientRect().bottom - parseFloat(getComputedStyle(game).paddingBottom)
+        if (bottom - scene.bottom > 24) problems.push('Unused space below the arena')
+        for (const panel of document.querySelectorAll('#hero-panel,#log-panel,.turn-line,#ctx-row')) {
+          if (panel.getBoundingClientRect().top >= scene.bottom)
+            problems.push('Panel below arena: ' + panel.id)
+        }
         for (const node of document.querySelectorAll<HTMLElement>(
           '#topbar button,#act-combat button,#scene,.hero-sp,.enemy-sp,#scr-game,#topbar,#act-combat',
         )) {
@@ -303,8 +314,10 @@ test('a new expedition reaches rewards, resumes and advances without replay', as
   await page.locator('.slot-row.filled .slot-choice').click()
   await expect(page.locator('#btn-advance')).toBeEnabled()
   expect(await page.locator('#log').innerText()).toBe(log)
+  const transition = await recordFrames(page)
   await page.click('#btn-advance')
   await expect(page.locator('#tb-room')).toContainText('комната 2')
+  expect((await transition.evaluate((stop) => stop())).bounds).toHaveLength(1)
 })
 test('room nine guardian and second wind leave the main action available', async ({ page }) => {
   const run = hero()
@@ -348,4 +361,32 @@ test('English sidebar and keyboard share the paladin smite toggle', async ({ pag
   await expect(smite).toBeInViewport({ ratio: 1 })
   const label = side.locator('#btn-attack .command-name')
   expect(await label.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true)
+})
+
+test('room actions stay within the hero panel when a fountain, chest and tavern coexist', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const run = { ...hero(), floor: 20, room: 291, roomType: 'vault', vaultLeft: 3, hp: 2 }
+  await open(page, run)
+  const actions = page.locator('#hero-panel #ctx-row button')
+  await expect(actions).toHaveCount(3)
+  for (const [width, height] of [
+    [568, 320],
+    [844, 390],
+    [320, 568],
+    [390, 844],
+    [1280, 720],
+  ]) {
+    await page.setViewportSize({ width, height })
+    const frames = await recordFrames(page)
+    for (const button of await actions.all()) await expect(button).toBeInViewport({ ratio: 0.98 })
+    if (width === 1280) {
+      await actions.filter({ hasText: '💧' }).click()
+      await expect(actions).toHaveCount(2)
+      await actions.filter({ hasText: '📦' }).click()
+      await expect(page.locator('.vc.opened')).toHaveCount(1)
+    }
+    expect((await frames.evaluate((stop) => stop())).bounds).toHaveLength(1)
+  }
 })

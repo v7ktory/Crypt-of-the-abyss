@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
 import fighter from '../fixtures/fighter.json' with { type: 'json' }
 import { hero, open, watchErrors } from './helpers'
+import { recordFrames } from './sceneBounds'
 
 watchErrors()
 
@@ -26,7 +27,7 @@ function duel(caster = false) {
 
 // Check the controls before Playwright has a chance to scroll them into view.
 // A button can be inside the viewport but covered by a sticky panel or an overlay.
-async function checkBattlePanel(page: Page, layout: 'left' | 'below') {
+async function checkBattlePanel(page: Page, layout: 'left' | 'above') {
   const actions = page.locator('#hero-panel #act-combat')
   await expect(actions).toBeVisible()
   await expect(page.locator('#actionbar')).toBeHidden()
@@ -44,7 +45,7 @@ async function checkBattlePanel(page: Page, layout: 'left' | 'below') {
       return {
         sceneHeight: scene.height,
         leftGap: scene.left - panel.right,
-        topGap: panel.top - scene.bottom,
+        topGap: scene.top - panel.bottom,
         portraitHeight: portrait.height,
         portraitGap: row.getBoundingClientRect().top - portrait.bottom,
         targets,
@@ -69,39 +70,12 @@ async function checkBattlePanel(page: Page, layout: 'left' | 'below') {
   }
 }
 
-// An idle-before/idle-after comparison misses the resize while Skip is visible
-// and CSS transforms never trigger ResizeObserver. Measure the painted frames.
-async function recordFrames(page: Page) {
-  return page.evaluateHandle(async () => {
-    await document.fonts.ready
-    const scene = document.querySelector('#scene')!
-    const nodes = [...scene.querySelectorAll<SVGElement>('.hero-sp,.enemy-sp')]
-    const tracks = nodes.map(() => [0])
-    const frames = new Set<string>()
-    let raf = 0
-    function sample() {
-      const r = scene.getBoundingClientRect()
-      frames.add([r.x, r.y, r.width, r.height].join('/'))
-      nodes.forEach((node, i) => {
-        const x = Math.abs(Number(node.dataset.offset || 0))
-        if (tracks[i].at(-1) !== x) tracks[i].push(x)
-      })
-      raf = requestAnimationFrame(sample)
-    }
-    sample()
-    return () => {
-      cancelAnimationFrame(raf)
-      return { bounds: [...frames], tracks }
-    }
-  })
-}
-
 test('combat frame stays fixed while both fighters approach, strike and retreat', async ({ page }) => {
   if (page.viewportSize()!.width > 900) await page.setViewportSize({ width: 1010, height: 740 })
   // The first d20 for this save is a natural 20, which used to zoom the entire room.
   await open(page, { ...duel(), seed: 36 })
   await page.waitForSelector('.enemy-sp')
-  await checkBattlePanel(page, page.viewportSize()!.width > 900 ? 'left' : 'below')
+  await checkBattlePanel(page, page.viewportSize()!.width > 900 ? 'left' : 'above')
   const frames = await recordFrames(page)
   await page.click('#btn-attack')
   await expect(page.locator('#skip')).toBeVisible()
@@ -196,7 +170,7 @@ test('victory keeps the arena still through the last hit and replaces the mobile
   await page.locator('#topbar .settings-button').click()
   await page.locator('#settings select:has(option[value="high"])').selectOption('low')
   await page.keyboard.press('Escape')
-  await checkBattlePanel(page, 'below')
+  await checkBattlePanel(page, 'above')
   const frames = await recordFrames(page)
   await page.click('#btn-attack')
   await expect(page.locator('#btn-advance')).toBeVisible({ timeout: 25000 })

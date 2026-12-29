@@ -12,6 +12,8 @@ interface Session {
   renderer: 'loading' | 'WebGL' | 'Canvas' | 'SVG'
   slots: Partial<Record<HeroClass, GameState>>
   log: GameState['log']
+  turns: { who: 'hero' | number; name: string; init: number; active: boolean; dead: boolean }[]
+  runSummary?: string
   sheet?: Pick<GameState, 'name' | 'level' | 'cls' | 'stats' | 'hp' | 'maxHp' | 'kills' | 'xp'>
   choose?: (id: HeroClass, replace: boolean) => void
   event: string
@@ -20,6 +22,7 @@ export const useSession = create<Session>(() => ({
   settings: defaults,
   slots: {},
   log: [],
+  turns: [],
   screen: 'scr-title',
   busy: false,
   renderer: 'loading',

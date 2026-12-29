@@ -93,11 +93,6 @@ function Game() {
             <div id="sc-banner-host"></div>
             <SkipTurn />
           </div>
-          <div className="turn-line">
-            <div id="init-strip"></div>
-            <div id="combat-hint" role="status"></div>
-          </div>
-          <div id="ctx-row"></div>
         </div>
         <aside id="side">
           <div id="hero-panel">
@@ -110,9 +105,6 @@ function Game() {
             <Commands />
           </div>
           <div id="log-panel">
-            <div id="log-resizer" title="Потяни, чтобы изменить размер хроники">
-              <span></span>
-            </div>
             <Details />
             <Journal />
           </div>

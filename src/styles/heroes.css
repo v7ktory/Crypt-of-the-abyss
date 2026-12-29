@@ -33,9 +33,6 @@
 #sc-hero .hero-sp { display: block; height: var(--hero-height); }
 #scene:has(#sc-enemies > :nth-child(3)) #sc-hero .hero-sp { max-height: 25cqw; }
 #sc-hero { left: 12%; }
-@media (min-width: 601px) and (max-width: 900px) and (min-height: 481px) {
-  #scene { flex: 1 1 340px; }
-}
 #sc-enemies {
   --slot: min(48cqw, 360px);
   --headroom: 82px;

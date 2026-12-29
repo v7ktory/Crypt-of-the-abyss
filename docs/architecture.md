@@ -12,7 +12,9 @@ The Vite entry loads the local styles, opens the vault, applies the saved mix an
 
 ## Combat controls and motion
 
-The arena shares one line below it with the turn order and selected target. Skip sits inside the arena. The hero panel contains `Commands`, which keeps the same native buttons across breakpoints and switches between combat and exploration. The main attack slot doubles as End Turn during a second cast offer. A reserved status line keeps new effects from displacing the buttons.
+The arena fills the only grid cell in `#stage-col`. The hero panel owns the room actions and the journal owns initiative, the selected target and expedition totals. Compact screens show the full order inside the journal dialog. Portrait layouts put both panels above the arena, with heights set by viewport size. Skip is positioned inside the arena. Appearing and disappearing controls have no effect on the space available to the renderers.
+
+CSS sizes the PixiJS and Three.js canvases to the scene. The renderers update their backing buffers when the viewport or resolution changes. A new light color or curse can redraw the crypt without allocating a new buffer. The hero panel contains `Commands`, which keeps the same native buttons across breakpoints and switches between combat and exploration. The main attack slot doubles as End Turn during a second cast offer. A reserved status line keeps new effects from displacing the buttons.
 
 `HeroActions` renders quick buttons using the same availability checks as the full menus in `combatOptions.ts`. Callbacks delegate to the presenter so actions follow the usual targeting, dispatch, playback and save path. These controls live only in session state.
 

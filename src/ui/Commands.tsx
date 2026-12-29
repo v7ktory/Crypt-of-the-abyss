@@ -95,6 +95,7 @@ export function Commands() {
           <Command id="shortrest" label={t('Привал', 'Rest')} />
           <Command id="inv2" label={t('Инвентарь', 'Inventory')} />
         </div>
+        <div id="ctx-row"></div>
         <div id="act-hint"></div>
       </div>
     </div>

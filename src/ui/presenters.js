@@ -652,27 +652,19 @@ export function bindGame(){
 
   function renderInit() {
     if (finishingCombat) return;
-    const strip = $('#init-strip');
-    strip.innerHTML = '';
-    const cleared = S?.phase === 'explore' && S.roomCleared && ['combat','boss','secret','miniboss','sectioncombat'].includes(S.roomType);
-    $('#scr-game').classList.toggle('cleared', !!cleared);
-    if (cleared) {
-      const result = document.createElement('span');
-      result.className = 'run-totals';
-      result.textContent = copy('За поход · Побеждено врагов ', 'Expedition · Enemies defeated ') + S.kills +
-        copy(' · Опыт ', ' · XP ') + S.xp;
-      strip.append(result);
-    }
-    if (!S || S.phase !== 'combat') return;
-    S.turnQueue.forEach((q, i) => {
-      const en = q.who === 'hero' ? null : S.enemies.find(e => e.uid === q.who);
-      const name = q.who === 'hero' ? S.name : (en ? en.name : '—');
-      const chip = document.createElement('span');
-      chip.className = 'init-chip' + (q.who === 'hero' ? ' hero' : '') +
-        (i === S.turnIdx ? ' cur' : '') + (en && !en.alive ? ' dead' : '');
-      chip.textContent = (i === S.turnIdx ? '▸ ' : '') + name + ' (' + q.init + ')';
-      strip.appendChild(chip);
-    });
+    const cleared = S?.phase === 'explore' && S.roomCleared && ['combat','boss','secret','miniboss','sectioncombat'].includes(S.roomType)
+    const turns = S?.phase === 'combat' ? S.turnQueue.map(({who, init}, index) => {
+      const enemy = who === 'hero' ? null : S.enemies.find(e => e.uid === who)
+      return {
+        who, init, active: index === S.turnIdx,
+        name: who === 'hero' ? S.name : (enemy?.name ?? '—'),
+        dead: !!enemy && !enemy.alive,
+      }
+    }) : []
+    const runSummary = cleared
+      ? copy('Побеждено врагов ', 'Enemies defeated ') + S.kills + copy(' · Опыт ', ' · XP ') + S.xp
+      : undefined
+    patch({turns, runSummary})
   }
 
   // ═══ ПАНЕЛИ ═══
@@ -2301,38 +2293,7 @@ export function bindGame(){
     refresh();
   }
 
-  function initLogResize() {
-    const rz = $('#log-resizer'), lp = $('#log-panel');
-    if (!rz || !lp) return;
-    const MIN = 90;
-    let saved = 0;
-    try { saved = vault.data.settings.logHeight || 0; } catch (e) { /* приватный режим */ }
-    if (saved) { lp.style.flex = 'none'; lp.style.height = saved + 'px'; }
-    let drag = null;
-    rz.addEventListener('pointerdown', (e) => {
-      drag = { y: e.clientY, h: lp.getBoundingClientRect().height };
-      try { rz.setPointerCapture(e.pointerId); } catch (err) { /* старый браузер */ }
-      e.preventDefault();
-    });
-    rz.addEventListener('pointermove', (e) => {
-      if (!drag) return;
-      const maxH = Math.max(MIN, Math.round(window.innerHeight * 0.7));
-      const h = Math.min(maxH, Math.max(MIN, drag.h + (e.clientY - drag.y)));
-      lp.style.flex = 'none';
-      lp.style.height = h + 'px';
-    });
-    const end = () => {
-      if (!drag) return;
-      drag = null;
-      try { configure({logHeight:Math.round(lp.getBoundingClientRect().height)}); } catch (e) { /* приватный режим */ }
-    };
-    rz.addEventListener('pointerup', end);
-    rz.addEventListener('pointercancel', end);
-  }
-
   function init() {
-   // старый одиночный сейв → слот своего класса
-    initLogResize();    // ползунок размера хроники (v=20261215k)
     $('#svg-defs').innerHTML = Sprites.defs();
     for (const plane of document.querySelectorAll('#scene .sc-wall, #scene .sc-floor')) {
       plane.innerHTML = Materials.stonework;

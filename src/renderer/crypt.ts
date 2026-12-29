@@ -85,7 +85,10 @@ export function createCrypt(host: HTMLElement) {
     camera.aspect = w / h
     camera.updateProjectionMatrix()
     camera.updateMatrixWorld()
-    renderer.setSize(Math.round(w * scale), Math.round(h * scale), false)
+    // A curse or floor change only needs a redraw, not a new drawing buffer.
+    const width = Math.round(w * scale)
+    const height = Math.round(h * scale)
+    if (canvas.width !== width || canvas.height !== height) renderer.setSize(width, height, false)
     ambient.color.set('#b7cfff').lerp(new Color(tint), 0.24)
     const highlights = new Color(accent)
     deep.color.set(cursed ? '#ff3035' : '#44abff')

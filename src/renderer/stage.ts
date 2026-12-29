@@ -52,7 +52,8 @@ class Stage {
         backgroundAlpha: 0,
         antialias: true,
         autoStart: false,
-        autoDensity: true,
+        // CSS owns the canvas bounds. Only its backing store follows the device resolution.
+        autoDensity: false,
       })
       if (this.stopped) {
         this.app.destroy(true)

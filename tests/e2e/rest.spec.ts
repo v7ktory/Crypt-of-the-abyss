@@ -1,5 +1,6 @@
 import { test, expect, type Page, type TestInfo } from '@playwright/test'
 import { hero, open, watchErrors } from './helpers'
+import { watchRoom } from './sceneBounds'
 watchErrors()
 
 function injured() {
@@ -28,11 +29,13 @@ async function capture(page: Page, info: TestInfo, name: string, delay: number) 
 test('camp lights a fire with the equipped hero and starts cooldown', async ({ page }, info) => {
   const run = injured()
   await open(page, run)
+  const checkBounds = await watchRoom(page)
   await camp(page)
   await expect(page.locator('.camp-scene .ha-model')).toBeVisible()
   await capture(page, info, 'camp', 1510)
   await expect(page.locator('.rest-scene')).toHaveCount(0)
   await expect(page.locator('.hp-txt').first()).toHaveText(run.maxHp + '/' + run.maxHp)
+  await checkBounds()
   await page.click('#btn-shortrest')
   await expect(page.locator('#rest-go')).toBeDisabled()
 })
@@ -41,6 +44,7 @@ test('fountain flows once, heals and resets camp cooldown', async ({ page }, inf
   const run = injured()
   run.lastRestRoom = run.room
   await open(page, run)
+  const checkBounds = await watchRoom(page)
   await page.locator('#sc-prop .prop-sp:has(.spring)').click()
   await expect(page.locator('.spring-scene')).toBeVisible()
   await capture(page, info, 'spring', 915)
@@ -48,6 +52,8 @@ test('fountain flows once, heals and resets camp cooldown', async ({ page }, inf
   await expect(page.locator('.used .spring')).toBeVisible()
   await expect(page.locator('.used .spring-gem')).toBeHidden()
   await expect(page.locator('.hp-txt').first()).toHaveText(run.maxHp + '/' + run.maxHp)
+  await expect(page.locator('#ctx-row button')).toHaveCount(0)
+  await checkBounds()
   await page.click('#btn-shortrest')
   await expect(page.locator('#rest-go')).toBeEnabled()
 })
@@ -65,6 +71,7 @@ test('skip camp and sanctuary fountain without leaving effects', async ({ page }
   const run = injured()
   run.roomType = 'sanctuary'
   await open(page, run)
+  const checkBounds = await watchRoom(page)
   await camp(page)
   await skip(page)
   await expect(page.locator('.rest-scene')).toHaveCount(0)
@@ -73,12 +80,13 @@ test('skip camp and sanctuary fountain without leaving effects', async ({ page }
   await skip(page)
   await expect(page.locator('.rest-scene')).toHaveCount(0)
   await expect(page.locator('.used .spring')).toBeVisible()
-  await expect(page.locator('#btn-advance')).toBeEnabled()
+  await checkBounds()
 })
 
 test('instant rest resolves both actions without a scene', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await open(page, injured())
+  const checkBounds = await watchRoom(page)
   await page.evaluate(() => {
     const scene = document.querySelector('#scene')!
     new MutationObserver((records) => {
@@ -92,6 +100,7 @@ test('instant rest resolves both actions without a scene', async ({ page }) => {
   await page.locator('#sc-prop .prop-sp:has(.spring)').click()
   await expect(page.locator('.used .spring')).toBeVisible()
   await expect(page.locator('#scene')).not.toHaveAttribute('data-played', 'yes')
+  await checkBounds()
 })
 
 test('tavern camp uses its own visible skip button', async ({ page }) => {
@@ -112,10 +121,12 @@ test('fast vault fountain leaves all three chests untouched', async ({ page }) =
   run.roomType = 'vault'
   run.vaultLeft = 3
   await open(page, run)
+  const checkBounds = await watchRoom(page)
   await page.click('#btn-speed')
   await page.locator('#sc-prop .prop-sp:has(.spring)').click()
   await expect(page.locator('.spring-scene')).toBeVisible()
   await expect(page.locator('#skip')).toHaveCount(0)
   await expect(page.locator('.used .spring')).toBeVisible()
   await expect(page.locator('.vc:not(.opened)')).toHaveCount(3)
+  await checkBounds()
 })

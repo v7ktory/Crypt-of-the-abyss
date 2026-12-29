@@ -38,9 +38,26 @@ export function Diagnostics() {
   )
 }
 
+function TurnOrder() {
+  const turns = useSession((s) => s.turns)
+  const t = useCopy()
+  if (!turns.length) return null
+  return (
+    <ol className="turn-order" aria-label={t('Инициатива', 'Initiative')}>
+      {turns.map(({ who, name, init, active, dead }) => (
+        <li key={who} aria-current={active ? 'step' : undefined} className={dead ? 'fallen' : undefined}>
+          <span data-i18n-skip={who === 'hero' ? '' : undefined}>{name}</span>
+          <b>{init}</b>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
 export function Details() {
   const t = useCopy()
   const hero = useSession((s) => s.sheet)
+  const summary = useSession((s) => s.runSummary)
   const busy = useSession((s) => s.busy)
   const log = useSession((s) => s.log)
   const [panel, setPanel] = useState<'journal' | 'hero' | null>(null)
@@ -53,13 +70,46 @@ export function Details() {
   }
   return (
     <>
+      <div className="turn-line">
+        <div id="combat-hint" role="status"></div>
+        <div id="init-strip">
+          <TurnOrder />
+        </div>
+        {summary && (
+          <span className="run-totals" title={summary}>
+            {summary}
+          </span>
+        )}
+      </div>
       <h3 className="journal-label">{journal}</h3>
       <div className="drawer-tabs">
-        <button disabled={busy} onClick={() => show('journal')}>
-          {journal} ↗
+        <button disabled={busy} aria-label={journal} title={journal} onClick={() => show('journal')}>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+          >
+            <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M5 9l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1" />
+          </svg>
+          <span>{journal} ↗</span>
         </button>
-        <button disabled={busy} onClick={() => show('hero')}>
-          {sheet} ↗
+        <button disabled={busy} aria-label={sheet} title={sheet} onClick={() => show('hero')}>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+          >
+            <path d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M3 21v-2a6 6 0 0 1 6-5h6a6 6 0 0 1 6 5v2z" />
+          </svg>
+          <span>{sheet} ↗</span>
         </button>
       </div>
       <dialog
@@ -95,6 +145,8 @@ export function Details() {
             </dl>
           </>
         )}
+        {panel === 'journal' && <TurnOrder />}
+        {panel === 'journal' && summary && <p>{summary}</p>}
         {panel === 'journal' &&
           log
             .slice()
