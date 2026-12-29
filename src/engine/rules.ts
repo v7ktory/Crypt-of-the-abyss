@@ -29,6 +29,7 @@ import {
   featUnlocked,
   hasFeat,
   knownSpells,
+  previewASI,
   applyASI,
   applyFeat,
 } from './character'
@@ -157,6 +158,7 @@ export const Engine = {
   equipItem,
   unequipItem,
   twohandShieldFix,
+  previewASI,
   applyASI,
   applyFeat,
   hasFeat,

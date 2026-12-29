@@ -1,3 +1,4 @@
+import { convertExhaustedFeat } from './character'
 import { Engine } from './rules'
 import type { GameEvent, GameState } from './types'
 
@@ -55,6 +56,7 @@ export function dispatch(state: GameState, command: Command) {
 }
 export function restore(state: GameState) {
   Engine.twohandShieldFix(state)
+  convertExhaustedFeat(state)
   if (state.cls === 'fighter' && typeof state.uses.flameblade !== 'number') state.uses.flameblade = 2
   return state
 }

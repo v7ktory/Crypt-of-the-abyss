@@ -249,7 +249,9 @@ export function useAbility(state: GameState, id: string, opts: Options = {}): Ga
         evs.push({ t: 'err', msg: 'Запас Возложения рук пуст — нужен длинный отдых.' })
         return evs
       }
-      const amt = Math.min(state.lolLeft, opts.amount || state.lolLeft)
+      const amt = opts.amount === undefined ? state.lolLeft : opts.amount
+      if (!Number.isSafeInteger(amt) || amt < 1 || amt > state.lolLeft)
+        return [{ t: 'err', msg: 'Укажите целое число хитов в пределах запаса Возложения рук.' }]
       state.lolLeft -= amt
       healHero(state, amt, evs, 'Возложение рук')
       afterHeroAction(state, evs)

@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import fighter from '../fixtures/fighter.json' with { type: 'json' }
+import { FEATS } from '../../src/engine/data'
 import { Engine } from '../../src/engine/rules'
 import type { GameState, HeroClass } from '../../src/engine/types'
 import { open, hero, watchErrors } from './helpers'
@@ -400,4 +401,29 @@ test('room actions stay within the hero panel when a fountain, chest and tavern 
     }
     expect((await frames.evaluate((stop) => stop())).bounds).toHaveLength(1)
   }
+})
+
+test('exhausted feat choices in a legacy save grant one usable stat reward', async ({ page }) => {
+  const run = hero()
+  run.level = 40
+  run.room = 3
+  run.roomType = 'chest'
+  run.stats = { ...run.stats, str: 19 }
+  run.feats = Object.keys(FEATS).filter((id) => !Engine.featClassLock(run, id))
+  run.pendingFeat = true
+  await open(page, run)
+  const plus = page.locator('#asi-rows [data-ab="str"][data-dir="1"]')
+  const confirm = page.locator('#lvl-ok2')
+  await plus.click()
+  await expect(confirm).toBeDisabled()
+  await plus.click()
+  await expect(page.locator('#asi-rows .ab-save.spent')).toContainText('20 (+2 хитов')
+  await confirm.click()
+  await expect(page.locator('#modal-level')).toBeHidden()
+  await expect(page.locator('#root')).not.toHaveAttribute('data-saving')
+  await page.reload()
+  await page.locator('.slot-row.filled .slot-choice').click()
+  await expect(page.locator('#scr-game')).toBeVisible()
+  await expect(page.locator('#modal-level')).toBeHidden()
+  await expect(page.locator('#log')).toContainText('Улучшение характеристик применено.')
 })

@@ -1,5 +1,6 @@
 import type { GameEvent, GameState, Spell } from './types'
 import {
+  ABIL,
   ABIL_RU,
   ABIL_SHORT,
   mod,
@@ -300,44 +301,64 @@ export function checkLevel(state: GameState, evs: GameEvent[]) {
     )
   }
 }
+// Один расчёт для предпросмотра в окне уровня и начисления награды.
+export function previewASI(current: number, points: number) {
+  const value = Math.min(20, current + points)
+  return { value, hpGain: Math.max(0, points - (value - current)) * 2 }
+}
+
 export function applyASI(state: GameState, a: string | Record<string, number>, b?: string): GameEvent[] {
-  // ровно 2 очка: +2 в одну характеристику, +1 в две, либо любая раскладка картой {ability: очки}
-  const pick = a && typeof a === 'object' ? a : a ? (b ? { [a]: 1, [b]: 1 } : { [a]: 2 }) : null
-  if (pick)
-    Object.keys(pick).forEach((ab) => {
-      const before = state.stats[ab]
-      state.stats[ab] = Math.min(20, state.stats[ab] + pick[ab])
-      const wasted = pick[ab] - (state.stats[ab] - before)
-      if (wasted > 0) {
-        state.maxHp += wasted * 2
-        state.hp += wasted * 2
-        lg(
-          state,
-          ABIL_RU[ab] + ' уже на максимуме (20) — излишек очков уходит в +' + wasted * 2 + ' макс. хитов.',
-          'sys',
-        )
-      }
-    })
-  state.asiLeft = Math.max(0, (state.asiLeft || 0) - 1)
+  if (state.phase === 'dead' || !(state.asiLeft > 0))
+    return [{ t: 'err', msg: 'Нет доступного улучшения характеристик.' }]
+
+  // Старые команды передают одну или две характеристики, интерфейс — карту очков.
+  const pick = typeof a === 'string' ? (b === undefined || b === a ? { [a]: 2 } : { [a]: 1, [b]: 1 }) : a
+  const entries = Object.entries(pick ?? {})
+  if (
+    (typeof a !== 'string' && b !== undefined) ||
+    !entries.every(([ab, n]) => ABIL.includes(ab) && Number.isInteger(n) && n > 0) ||
+    entries.reduce((sum, [, n]) => sum + n, 0) !== 2
+  )
+    return [{ t: 'err', msg: 'Распределите ровно два очка между характеристиками.' }]
+
+  for (const [ab, points] of entries) {
+    const { value, hpGain } = previewASI(state.stats[ab], points)
+    state.stats[ab] = value
+    if (hpGain > 0) {
+      state.maxHp += hpGain
+      state.hp += hpGain
+      lg(
+        state,
+        ABIL_RU[ab] + ' уже на максимуме (20) — излишек очков уходит в +' + hpGain + ' макс. хитов.',
+        'sys',
+      )
+    }
+  }
+  state.asiLeft -= 1
   lg(state, 'Улучшение характеристик применено.', 'sys')
   return []
 }
-// выбор черты (каждые 4 уровня); «Живучий» даёт ретроспективно +2 хита за каждый уровень
+// Старое сохранение может содержать ожидающую награду без доступных классу черт.
+export function convertExhaustedFeat(state: GameState) {
+  if (!state.pendingFeat || state.phase === 'dead' || featChoiceAvailable(state)) return false
+  state.pendingFeat = false
+  state.asiLeft = (state.asiLeft || 0) + 1
+  lg(
+    state,
+    'Все черты, доступные классу «' +
+      ((CLASSES[state.cls] || {}).name || state.cls) +
+      '», взяты — награда за уровень конвертирована в улучшение характеристик (+2).',
+    'sys',
+  )
+  return true
+}
+
 export function applyFeat(state: GameState, id: string): GameEvent[] {
-  if (!FEATS[id]) return []
-  state.feats = state.feats || []
-  if (state.feats.length >= featPoolFor(state)) {
-    state.pendingFeat = false
-    state.asiLeft = (state.asiLeft || 0) + 1
-    lg(
-      state,
-      'Все черты, доступные классу «' +
-        ((CLASSES[state.cls] || {}).name || state.cls) +
-        '», взяты — награда за уровень конвертирована в улучшение характеристик (+2).',
-      'sys',
-    )
-    return [{ t: 'featOverflow' }]
-  }
+  if (state.phase === 'dead' || !state.pendingFeat)
+    return [{ t: 'err', msg: 'Сейчас нет награды за выбор черты.' }]
+  if (!Object.hasOwn(FEATS, id)) return [{ t: 'err', msg: 'Неизвестная черта.' }]
+  if (convertExhaustedFeat(state)) return [{ t: 'featOverflow' }]
+  if (hasFeat(state, id)) return [{ t: 'err', msg: 'Эта черта уже выбрана.' }]
   const banCls = featClassLock(state, id)
   if (banCls) {
     return [{ t: 'err', msg: 'Черта «' + FEATS[id].name + '» недоступна классу «' + banCls + '».' }]
@@ -354,12 +375,6 @@ export function applyFeat(state: GameState, id: string): GameEvent[] {
           '».',
       },
     ]
-  }
-  // повторный выбор уже взятой черты не проходит («Живучий» не удвоится); награда
-  // при этом гасится мягко — на случай «взяты все черты» (при потолке 30 ур. недостижимо)
-  if (state.feats.includes(id)) {
-    state.pendingFeat = false
-    return []
   }
   state.feats.push(id)
   state.pendingFeat = false

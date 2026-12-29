@@ -2086,14 +2086,14 @@ export function bindGame(){
       ABILS.forEach(ab => {
         const inc = asiPick[ab] || 0;
         const cur = S.stats[ab], target = cur + inc;
-        const mNew = mod(Math.min(20, target));
-        const statGain = Math.min(20, target) - cur;
-        const wasted = inc - statGain;
+        const {value, hpGain} = Engine.previewASI(cur, inc);
+        const mNew = mod(value);
+        const statGain = value - cur;
         let gainTxt = '';
         if (inc) {
-          gainTxt = '→ ' + Math.min(20, target);
-          gainTxt += wasted > 0
-            ? ' (+' + (wasted * 2) + ' хитов' + (statGain > 0 ? ', +' + statGain + ' к стату' : '') + ')'
+          gainTxt = '→ ' + value;
+          gainTxt += hpGain > 0
+            ? ' (+' + hpGain + ' хитов' + (statGain > 0 ? ', +' + statGain + ' к стату' : '') + ')'
             : ' (+' + inc + ')';
         }
         const row = document.createElement('div');
@@ -2164,12 +2164,11 @@ export function bindGame(){
       };
     }
     $('#lvl-ok2').onclick = () => {
-      if (showASI) issue('applyASI', asiPick);
-      if (showFeat) {
-        const fevs = issue('applyFeat', featSel) || [];
-        const ferr = fevs.find(e => e.t === 'err');
-        if (ferr) { toast(ferr.msg); return; }   // черта заблокирована — модалка остаётся
-        if (fevs.some(e => e.t === 'featOverflow')) {
+      if (hasReward) {
+        const events = showASI ? issue('applyASI', asiPick) : issue('applyFeat', featSel);
+        const error = events.find(e => e.t === 'err');
+        if (error) { toast(error.msg); return; }
+        if (events.some(e => e.t === 'featOverflow')) {
           lvlQueue.push({ level: S.level, gains: ['Все черты взяты — награда за уровень конвертирована в улучшение характеристик (+2)'] });
         }
       }
