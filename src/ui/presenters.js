@@ -1,10 +1,12 @@
 import { gameRect, desktopSize } from '../app/desktop'
-import { abilityOptions, spellOptions, spellNote } from './combatOptions'
+import { abilityOptions, spellOptions } from './combatOptions'
 import { playRest } from '../renderer/rest'
 import { revealChest } from '../renderer/treasure'
 import {prepareHero} from './Creation'
+import { showSpellbook } from './Spellbook'
+import { spellSlots } from './spellbookView'
 import {showInventory} from './Inventory'
-import {ABIL_RU,ABIL_SHORT,mod,DMG_RU,MAX_LEVEL,MAX_HARD_LEVEL,xpForLevel,CLASSES,SPELLS,FEATS,ENEMIES,TAVERN_INTRO,TAVERN_CONGRATS,VICTORY,THREE_DOORS,TAVERN_PICKER,CURSE,LOOT,EPITAPHS} from '../engine/data'
+import {ABIL_RU,ABIL_SHORT,mod,DMG_RU,MAX_HARD_LEVEL,xpForLevel,CLASSES,SPELLS,FEATS,ENEMIES,TAVERN_INTRO,TAVERN_CONGRATS,VICTORY,THREE_DOORS,TAVERN_PICKER,CURSE,LOOT,EPITAPHS} from '../engine/data'
 import { Engine } from '../engine/rules'
 import { dispatch, restore } from '../engine/dispatch'
 import { odds } from '../engine/odds'
@@ -725,14 +727,13 @@ export function bindGame(){
     let slotsHtml = '';
     if (Object.keys(cls.spells).length) {
       const maxC = Engine.maxSlotCircle(S);
-      const left = Engine.slotsLeft(S);
-      const slotArr = cls.slots[Math.min(S.level, MAX_LEVEL)] || [0, 0, 0];
+      const slots = spellSlots(S);
       for (let c = 0; c < maxC; c++) {
-        const mx = slotArr[c] || 0;
+        const { total: mx, left } = slots[c];
         let dots = '';
-        for (let i = 0; i < mx; i++) dots += i < left[c] ? '<span class="slot-dot"></span>' : '<span class="slot-dot used"></span>';
+        for (let i = 0; i < mx; i++) dots += i < left ? '<span class="slot-dot"></span>' : '<span class="slot-dot used"></span>';
         const label = 'Ячейки ' + (c + 1) + '-го круга';
-        slotsHtml += `<div class="res-line" title="${label} · ${left[c]}/${mx}"><span class="slot-label">${label}: </span><span class="slot-tier">${'I'.repeat(c+1)}</span><span class="slot-dots">${dots}</span></div>`;
+        slotsHtml += `<div class="res-line" title="${label} · ${left}/${mx}"><span class="slot-label">${label}: </span><span class="slot-tier">${'I'.repeat(c+1)}</span><span class="slot-dots">${dots}</span></div>`;
       }
     }
     let resExtra = '';
@@ -1808,11 +1809,8 @@ export function bindGame(){
       }
     })
   }
-  // Перегрузка: выбранное −/+ количество очков (v=20261215f — переживает перерисовки
-  // окна «Заклинания»; клампится до текущего пула при рендере)
-  let ocSel = 5;
 
-  // ═══ ЗАКЛИНАНИЯ ═══
+  // ═══ УМЕНИЯ И ЗАКЛИНАНИЯ ═══
   function showAbilities(anchor) {
     if (popupFor === 'abilities') { closePopup(); return; }
     const items = abilityOptions(S, smiteOn).filter(f => f.id !== 'smite').map(f => ({
@@ -1826,76 +1824,8 @@ export function bindGame(){
   }
   function showSpells() {
     closePopup();
-    renderSpells();
+    showSpellbook(S, busy, doCastSpell);
     openModal('modal-spells');
-  }
-  function renderSpells() {
-    const body = $('#spells-body');
-    const known = Engine.knownSpells(S);
-    const maxC = Engine.maxSlotCircle(S);
-    const left = Engine.slotsLeft(S);
-    const slotArr = CLASSES[S.cls].slots[Math.min(S.level, MAX_LEVEL)] || [0, 0, 0];
-    let h = '';
-    if (S.fx.quickenReady) {
-      h += '<div class="oc-row" style="color:var(--gold2)">✦ Ускоренное заклинание готово: следующее заклинание 1-го круга — бонусным действием, ход не заканчивается.</div>';
-    }
-    const available = Engine.overchannelLimit(S);
-    if (S.cls === 'sorcerer' && available > 0) {
-      ocSel = Math.max(1, Math.min(ocSel, available));
-      h += `<div class="oc-row"><label><input type="checkbox" id="oc-chk"> Перегрузка:</label>` +
-        `<button class="btn tiny" id="oc-minus">−</button><b id="oc-n">${ocSel}</b>` +
-        `<button class="btn tiny" id="oc-plus">+</button>` +
-        `<span>очк. — +1d6 силового урона за очко (доступно: ${available})</span></div>`;
-    }
-    const circles = [[0, 'Заговоры'], [1, '1-й круг'], [2, '2-й круг'], [3, '3-й круг']];
-    circles.forEach(([c, label]) => {
-      const list = known.filter(id => SPELLS[id].lvl === c);
-      if (!list.length) return;
-      h += `<div class="sp-circle"><h4>${label}${c > 0 ? ' · ячейки: ' + left[c - 1] + '/' + (slotArr[c - 1] || 0) : ''}</h4>`;
-      list.forEach(id => {
-        const sp = SPELLS[id];
-        const locked = c > 0 && c > maxC;
-        const isReact = sp.act === 'reaction';
-        let dots = '';
-        if (c > 0) {
-          const mx = slotArr[c - 1] || 0;
-          for (let i = 0; i < mx; i++) dots += i < left[c - 1] ? '<span class="slot-dot"></span>' : '<span class="slot-dot used"></span>';
-        }
-        const tag = isReact ? 'реакция — автоматически'
-          : sp.act === 'bonus' ? 'бонусное действие'
-            : sp.conc ? 'действие · концентрация' : 'действие';
-        const castable = Engine.isHeroTurn(S) && !busy && !spellNote(S, id);
-        const hpv = sp.heal ? Engine.healPreview(S, sp) : null;
-        const descNow = hpv ? `<br><span style="color:var(--gold2)">Сейчас (${S.level} ур.): ${hpv.dice}${hpv.ab ? ' + мод. ' + hpv.ab : ''}</span>` : '';
-        h += `<div class="sp-row ${locked ? 'locked' : ''}">` +
-          `<span class="sp-main"><span class="sp-name">${sp.name}<span class="sp-tag">${tag}</span></span>` +
-          `<div class="sp-desc">${sp.desc}${descNow}</div></span>` +
-          (c > 0 ? `<span class="sp-slots">${dots}</span>` : '') +
-          (isReact ? '' : `<button class="btn tiny" data-cast="${id}" ${castable ? '' : 'disabled'}>сотворить</button>`) +
-          `</div>`;
-      });
-      h += '</div>';
-    });
-    if (!known.length) h = '<div class="inv-empty">Ваш класс не знает заклинаний.</div>';
-    body.innerHTML = h;
-    $$('#spells-body [data-cast]').forEach(b => {
-      b.onclick = () => {
-        const oc = (SPELLS[b.dataset.cast].dmg && $('#oc-chk') && $('#oc-chk').checked) ? ocSel : 0;
-        doCastSpell(b.dataset.cast, oc);
-      };
-    });
-    const ocM = $('#oc-minus'), ocP = $('#oc-plus');
-    if (ocM && ocP) {
-      const ocUpd = () => {
-        ocSel = Math.max(1, Math.min(ocSel, available));
-        $('#oc-n').textContent = String(ocSel);
-        ocM.disabled = ocSel <= 1;
-        ocP.disabled = ocSel >= available;
-      };
-      ocM.onclick = () => { ocSel -= 1; ocUpd(); };
-      ocP.onclick = () => { ocSel += 1; ocUpd(); };
-      ocUpd();
-    }
   }
 
   // ═══ ЛАВКА ═══
@@ -2414,8 +2344,8 @@ export function bindGame(){
     // горячие клавиши
     document.addEventListener('keydown', e => {
       if (document.querySelector('dialog[open]')) return;
-      if(e.key!=='Escape' && e.target.closest('button,[role=button]')&&e.target.matches(':focus-visible'))return;
-      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
+      // Escape закрывает окно и после переключения флажка. Поля ввода и списки обрабатывают его сами.
+      if (e.target.matches('select, input:not([type="checkbox"])')) return;
       if (e.key === 'Escape') {
         if (!$('#pop-panel').classList.contains('hidden')) { closePopup(); return; }
         const open = $$('.modal').filter(m => !m.classList.contains('hidden'));
@@ -2427,6 +2357,7 @@ export function bindGame(){
         }
         return;
       }
+      if (e.target.matches('input') || (e.target.closest('button,[role=button]') && e.target.matches(':focus-visible'))) return;
       if (!S || $('#scr-game').classList.contains('hidden') || anyModalOpen() || busy) return;
       if (e.key === 'i' || e.key === 'I' || e.key === 'ш' || e.key === 'Ш') { renderInv(); openModal('modal-inv'); return; }
       if (S.phase === 'combat' && Engine.isHeroTurn(S)) {

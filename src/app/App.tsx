@@ -1,5 +1,6 @@
 import { Commands } from '../ui/Commands'
 import { Creation } from '../ui/Creation'
+import { Spellbook } from '../ui/Spellbook'
 import { Inventory } from '../ui/Inventory'
 import { useEffect } from 'react'
 import { Title } from '../ui/Title'
@@ -147,7 +148,7 @@ function Dialogs() {
             ✕
           </button>
           <h2>Заклинания</h2>
-          <div id="spells-body"></div>
+          <Spellbook />
         </div>
       </div>
 
