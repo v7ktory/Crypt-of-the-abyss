@@ -62,6 +62,7 @@ import {
   roomDef,
   rosterMaxEff,
   bossClampMin,
+  enemyType,
   classEnemySwap,
   expectLevel,
   shouldSummonShadow,
@@ -209,6 +210,7 @@ export const Engine = {
   heroDies,
   applyHeroCC,
   grantTalisman,
+  enemyType,
   classEnemySwap,
   // v=20261214m: «Тень Бездны» — кривая этажа/детект/спавн (зонд probe-shadow, логчек 56)
   expectLevel,

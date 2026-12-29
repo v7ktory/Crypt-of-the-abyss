@@ -1,3 +1,5 @@
+import type { WeaponId } from '../content/weapons'
+import type { ArmorId } from '../content/armor'
 import { clearAfflictions, setConcentration } from './effects'
 import { checkVictory } from './character'
 import type { GameEvent, GameState, Bet } from './types'
@@ -10,7 +12,6 @@ import {
   WEAPONS,
   ARMORS,
   ENEMIES,
-  ETYPES,
   SILENT_ETY,
   BOSS_TAUNTS,
   DRAGON_LAIR_TAUNT,
@@ -34,6 +35,7 @@ import {
   rollLootItem,
 } from './items'
 import {
+  enemyType,
   floorOf,
   floorData,
   bossForFloor,
@@ -52,14 +54,14 @@ import { makeMerchant } from './merchant'
 import { beginCombat } from './combat'
 import { healHero } from './character'
 
-export const SANTA_WEAPONS = {
+export const SANTA_WEAPONS: Record<GameState['cls'], WeaponId[]> = {
   fighter: ['battleaxe', 'longsword', 'warhammer', 'greataxe'],
   paladin: ['longsword', 'warhammer', 'battleaxe'],
   rogue: ['rapier', 'shortbow', 'dagger'],
   bard: ['rapier', 'shortbow', 'dagger'],
   sorcerer: ['dagger', 'rapier', 'shortbow'],
 }
-export const SANTA_ARMORS = {
+export const SANTA_ARMORS: Record<GameState['cls'], ArmorId[]> = {
   fighter: ['scale', 'chainmail', 'plate'],
   paladin: ['scale', 'chainmail', 'plate'],
   rogue: ['leather', 'studded', 'scale'],
@@ -243,7 +245,7 @@ export function enterRoom(state: GameState): GameEvent[] {
           ? DRAGON_LAIR_TAUNT
           : BOSS_TAUNTS[ri(state, 0, BOSS_TAUNTS.length - 1)]
       const eb = ENEMIES[b.id]
-      const et = eb.etype || ETYPES[b.id] || 'beast'
+      const et = enemyType(b.id)
       if (SILENT_ETY[et]) evs.push({ t: 'bossVoice', uid: b.uid, etype: et, id: b.id, size: eb.size })
       else evs.push({ t: 'bossTaunt', uid: b.uid, name: b.name, text: text })
     }
@@ -375,7 +377,7 @@ export function sectionSpawn(state: GameState, evs: GameEvent[]) {
     // не полагается — только голосовой сигнал
     const text = BOSS_TAUNTS[ri(state, 0, BOSS_TAUNTS.length - 1)]
     const eb = ENEMIES[mb.id]
-    const et = eb.etype || ETYPES[mb.id] || 'beast'
+    const et = enemyType(mb.id)
     if (SILENT_ETY[et]) evs.push({ t: 'bossVoice', uid: mb.uid, etype: et, id: mb.id, size: eb.size })
     else evs.push({ t: 'bossTaunt', uid: mb.uid, name: mb.name, text: text })
   } else {

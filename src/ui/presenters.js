@@ -4,7 +4,7 @@ import { playRest } from '../renderer/rest'
 import { revealChest } from '../renderer/treasure'
 import {prepareHero} from './Creation'
 import {showInventory} from './Inventory'
-import {ABIL_RU,ABIL_SHORT,mod,DMG_RU,MAX_LEVEL,MAX_HARD_LEVEL,xpForLevel,CLASSES,SPELLS,FEATS,ENEMIES,ETYPES,TAVERN_INTRO,TAVERN_CONGRATS,VICTORY,THREE_DOORS,TAVERN_PICKER,CURSE,LOOT,EPITAPHS} from '../engine/data'
+import {ABIL_RU,ABIL_SHORT,mod,DMG_RU,MAX_LEVEL,MAX_HARD_LEVEL,xpForLevel,CLASSES,SPELLS,FEATS,ENEMIES,TAVERN_INTRO,TAVERN_CONGRATS,VICTORY,THREE_DOORS,TAVERN_PICKER,CURSE,LOOT,EPITAPHS} from '../engine/data'
 import { Engine } from '../engine/rules'
 import { dispatch, restore } from '../engine/dispatch'
 import { odds } from '../engine/odds'
@@ -1216,7 +1216,7 @@ export function bindGame(){
         const attackIndex = eb?.attacks.findIndex(a=>a.name===ev.attack) ?? 0;
         const cue = { ...ev, attackIndex };
         if (speed !== 0) {
-          Sound.enemyVoice((eb && (eb.etype || ETYPES[en.id])) || 'beast', en ? en.id : null, eb ? eb.size : null);
+          Sound.enemyVoice(Engine.enemyType(en?.id), en ? en.id : null, eb ? eb.size : null);
           Sound.swing();
         }
         Dir.dice({ dice:ev.dice, roll: ev.roll, res: ev.res, foe: 1 }); if (speed !== 0) Sound.dice(speed);
@@ -1389,9 +1389,8 @@ export function bindGame(){
         // v=20261216f: форма смерти по облику (порт 2.0): дракон/великан падает, нежить
         // всплывает и тает, тень рассыпается, элементаль гаснет; босс — взрыв искр
         const en = S.enemies.find(x => x.uid === ev.uid);
-        const eb = en && ENEMIES[en.id];
         Dir.death({ uid: ev.uid, shadow: !!(en && en.shadow), boss: !!(en && en.boss), id: en ? en.id : null },
-          (eb && eb.etype) || (en && ETYPES[en.id]) || 'beast');
+          Engine.enemyType(en?.id));
         const u = document.querySelector(`#sc-enemies .enemy-unit[data-uid="${ev.uid}"]`);
         if (u) {
           unitCenter(ev.uid);

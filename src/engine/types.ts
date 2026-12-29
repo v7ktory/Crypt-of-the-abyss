@@ -1,8 +1,9 @@
+import type { MonsterDefinition } from '../content/enemies'
 import type { HeroClass } from '../content/classes'
-import type { ENEMIES } from './data'
+
 export type { HeroClass }
 export type { SpellDefinition as Spell } from '../content/spells'
-export type Monster = (typeof ENEMIES)[string]
+export type Monster = MonsterDefinition
 export type Gear = { kind: string; id: string; plus: number; rarity?: string | null; props?: string[] | null }
 export type Item = Gear & { uid: number }
 export type Offer = Gear & { price: number; held?: boolean; offered?: boolean }

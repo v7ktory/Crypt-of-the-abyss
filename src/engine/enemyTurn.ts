@@ -2,7 +2,7 @@ import type { GameEvent, GameState, Monster, Enemy } from './types'
 import { DMG_RU, ABYSS_SPELLS, ENEMIES, ENEMY_ADAPT_K } from './data'
 import { ri, rfloat, rollDice, dieStr, modStr } from './dice'
 import { hasProp, heroAC, adaptACBase, featUnlocked, hasFeat, lg } from './character'
-import { soloDmgFor, soloDmg, CLASS_ENEMY_IDS } from './dungeon'
+import { soloDmgFor, soloDmg, isClassEnemy } from './dungeon'
 import {
   currentTurn,
   aliveEnemies,
@@ -223,7 +223,7 @@ export function enemyTurn(state: GameState): GameEvent[] {
       !e.boss &&
       !e.mini &&
       e.id !== 'eric_pinsow' &&
-      !CLASS_ENEMY_IDS[e.id]
+      !isClassEnemy(e.id)
     )
       enemyAttackOnce(state, e, atk, evs)
   }

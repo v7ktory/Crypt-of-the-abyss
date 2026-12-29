@@ -1,3 +1,5 @@
+import type { ArmorId, ShieldId } from './armor'
+import type { WeaponId } from './weapons'
 import type { SpellId } from './spells'
 
 export type ClassDefinition = {
@@ -10,7 +12,7 @@ export type ClassDefinition = {
   desc: string
   style?: { ac?: number; name: string; desc: string }
   features: Array<{ id: string; name: string; lvl: number; act: string; desc: string }>
-  start: { weapon: string; armor?: string; shield?: string; gold: number; extra: Array<string> }
+  start: { weapon: WeaponId; armor?: ArmorId; shield?: ShieldId; gold: number; extra: Array<string> }
   spells: Record<number, SpellId[]>
   slots: Record<number, number[]>
   castAb?: string

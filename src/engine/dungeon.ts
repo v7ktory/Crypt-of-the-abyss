@@ -1,3 +1,4 @@
+import { CLASS_MONSTERS } from '../content/enemies'
 import type { GameState, Monster, Enemy } from './types'
 import {
   ROOMS_PER_FLOOR,
@@ -11,6 +12,7 @@ import {
   CLASS_ENEMY_PCT,
   CLASS_ENEMIES,
   ENEMIES,
+  ETYPES,
   FLOORS,
   abyssBandFor,
   ABYSS,
@@ -181,8 +183,15 @@ export function bossClampMin(floor: number) {
   return Math.round(rosterMaxEff(floor) * 1.2)
 }
 
-export const CLASS_ENEMY_IDS: Record<string, number> = {}
-for (const k in CLASS_ENEMIES) CLASS_ENEMY_IDS[CLASS_ENEMIES[k].id] = 1
+export function isClassEnemy(id: string) {
+  return Object.hasOwn(CLASS_MONSTERS, id)
+}
+
+// Старые карточки хранят вид отдельно. Для новых он задаётся в самой карточке.
+export function enemyType(id?: string) {
+  return id ? ENEMIES[id]?.etype || ETYPES[id] || 'beast' : 'beast'
+}
+
 export function classEnemySwap(state: GameState, rosterId: string) {
   const roll = ri(state, 1, 100)
   const ce = CLASS_ENEMIES[state.cls]
@@ -269,7 +278,7 @@ export function spawnEnemy(state: GameState, id: string, asBoss?: boolean, asMin
   if (
     id !== 'eric_pinsow' &&
     ri(state, 1, 100) <= (state.floor <= 3 ? MAGIC_EARLY_PCT : MAGIC_ENEMIES_PCT) &&
-    !CLASS_ENEMY_IDS[id]
+    !isClassEnemy(id)
   ) {
     const asp = ABYSS_SPELLS[ri(state, 0, ABYSS_SPELLS.length - 1)]
     const f = state.floor
@@ -282,7 +291,7 @@ export function spawnEnemy(state: GameState, id: string, asBoss?: boolean, asMin
       dice: (f <= 1 ? 1 : f === 2 ? 2 : Math.min(20, 2 + 2 * Math.floor(f / 3))) + 'd6',
     }
   }
-  if (CLASS_ENEMY_IDS[id]) {
+  if (isClassEnemy(id)) {
     const ros = floorData(state.floor).roster
     e.xp = Math.round(ros.reduce((a, r) => a + ENEMIES[r].xp, 0) / ros.length)
   }

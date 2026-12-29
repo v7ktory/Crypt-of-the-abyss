@@ -1,16 +1,6 @@
 import { clearAfflictions, endCombatEffects, setConcentration, tickRoundEffects } from './effects'
 import type { GameEvent, GameState, Enemy, Options, Turn } from './types'
-import {
-  ABIL_RU,
-  ABIL_SHORT,
-  DMG_RU,
-  ROOM_BOSS_IN_FLOOR,
-  VAULT_FLOOR,
-  WEAPONS,
-  ENEMIES,
-  ETYPES,
-  LOOT,
-} from './data'
+import { ABIL_RU, ABIL_SHORT, DMG_RU, ROOM_BOSS_IN_FLOOR, VAULT_FLOOR, WEAPONS, ENEMIES, LOOT } from './data'
 import { ri, rollDice, dieStr, modStr } from './dice'
 import {
   heroMod,
@@ -28,7 +18,7 @@ import {
   gainXP,
 } from './character'
 import { newItem, itemName, gainLootItem, rollLootItem } from './items'
-import { soloHpFor, floorOf, floorData, roomInFloor } from './dungeon'
+import { enemyType, soloHpFor, floorOf, floorData, roomInFloor } from './dungeon'
 import { checkVictory } from './character'
 import { healHero } from './character'
 
@@ -417,7 +407,7 @@ export function heroAttackOnce(state: GameState, e: Enemy, evs: GameEvent[]) {
     total2 += frostD
     segs.push('+ ' + f.total + ' (Иней ' + dieStr('1d4', f.parts) + ')')
   }
-  const et = ENEMIES[e.id].etype || ETYPES[e.id] || 'beast'
+  const et = enemyType(e.id)
   if (wp.includes('demon') && (et === 'demon' || et === 'devil')) {
     const s2 = rollDice(state, '2d6')
     total2 += s2.total
