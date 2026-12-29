@@ -1,4 +1,4 @@
-import { SPELLS } from './data'
+import { SPELLS } from '../content/spells'
 import type { GameState } from './types'
 
 type Effects = GameState['fx']

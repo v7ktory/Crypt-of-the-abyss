@@ -1,4 +1,5 @@
-import { CLASSES, SPELLS } from '../engine/data'
+import { CLASSES } from '../content/classes'
+import { SPELLS } from '../content/spells'
 import { Engine } from '../engine/rules'
 import type { GameState } from '../engine/types'
 
