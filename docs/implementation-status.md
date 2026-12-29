@@ -9,7 +9,7 @@ Based on `v7ktory/Crypt-of-the-abyss` branch `feature/living-heroes-vctr`, commi
 - Added PixiJS actor atlases and scene sizing, GSAP travel, bounded playback, skip, reduced motion and a shared audio mixer. Preserved procedural models and synthesis. Corrected duplicate extra-damage feedback and the displayed result of a deflected critical.
 - Migrated same-origin slots and records to IndexedDB with validation, revision checks, rolling backup and temporary-session warnings.
 - Added static hosted and portable builds, browser tests, performance probes, screenshot references and CI with an opt-in release path.
-- Centered the Full HD workspace, kept the hero controls and journal on either side of the arena and applied the same screen-to-game conversion to effects, shadows and popups.
+- Filled the browser window at a uniform scale, kept the hero controls and journal on either side of the arena and applied the same screen-to-game conversion to effects, shadows and popups.
 - Removed the translation runtime and alternate layouts. Kept the archive fields needed to read previous saves.
 
 ## Verification

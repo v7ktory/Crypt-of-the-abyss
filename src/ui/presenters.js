@@ -1,4 +1,4 @@
-import { gameRect, WIDTH, HEIGHT } from '../app/desktop'
+import { gameRect, desktopSize } from '../app/desktop'
 import { abilityOptions, spellOptions, spellNote } from './combatOptions'
 import { playRest } from '../renderer/rest'
 import { revealChest } from '../renderer/treasure'
@@ -40,6 +40,7 @@ export function bindGame(){
   let speed = tempo();                // 1 | 2.2 | 0 (мгновенно)
   let targetUid = null;         // выбранная цель
   let smiteOn = false;          // паладин: кара на выстрел
+  let popupPlacement = null;
   let popupFor = null;          // какая панель открыта
   let lvlQueue = [];            // отложенные модалки левелапа
   const lastPos = {};           // последние позиции юнитов (для всплывашек после смерти)
@@ -127,6 +128,7 @@ export function bindGame(){
     setPopupTrigger(false)
     popupFor = key
     setPopupTrigger(true)
+    popupPlacement = {anchor, below}
     positionPopup(anchor, below)
   }
   function popupTrigger() {
@@ -136,25 +138,26 @@ export function bindGame(){
     popupTrigger()?.setAttribute('aria-expanded', String(open))
   }
   function positionPopup(anchor, below) {
+    const {width, height} = desktopSize()
     const p = $('#pop-panel')
     const r = gameRect(anchor)
     const panel = anchor.closest('#hero-panel')
     const pw = 430
     p.style.width = pw + 'px';
-    p.style.left = Math.max(8, Math.min(r.left, WIDTH - pw - 8)) + 'px';
+    p.style.left = Math.max(8, Math.min(r.left, width - pw - 8)) + 'px';
     p.classList.remove('hidden');
     const ph = p.offsetHeight;
     if (panel) {
       p.style.left = (gameRect(panel).right + 8) + 'px'
-      p.style.top = Math.max(8, Math.min(r.top, HEIGHT - ph - 8)) + 'px'
+      p.style.top = Math.max(8, Math.min(r.top, height - ph - 8)) + 'px'
       p.style.bottom = 'auto'
     } else if (below) {   // карточка врага — ниже плиты
       let top = r.bottom + 8;
-      if (top + ph > HEIGHT - 8) top = Math.max(8, HEIGHT - ph - 8);
+      if (top + ph > height - 8) top = Math.max(8, height - ph - 8);
       p.style.top = top + 'px'; p.style.bottom = 'auto';
     } else {
-      let bot = HEIGHT - r.top + 8;
-      bot = Math.min(bot, HEIGHT - ph - 8);
+      let bot = height - r.top + 8;
+      bot = Math.min(bot, height - ph - 8);
       p.style.bottom = Math.max(8, bot) + 'px'; p.style.top = 'auto';
     }
   }
@@ -162,7 +165,16 @@ export function bindGame(){
     setPopupTrigger(false)
     $('#pop-panel').classList.add('hidden')
     popupFor = null
+    popupPlacement = null
   }
+
+  window.addEventListener('resize', () => {
+    hideItemTip()
+    if (!popupPlacement) return
+    const {anchor, below} = popupPlacement
+    if (anchor.isConnected) positionPopup(anchor, below)
+    else closePopup()
+  })
 
   let tipFor = null;
   function showItemTip(sl) {
@@ -177,12 +189,13 @@ export function bindGame(){
       `<div class="it-desc">${Engine.itemDesc(it)}</div>` +
       (Engine.itemValue(it) ? `<div class="it-val">💰 ${Engine.itemValue(it)} зол.</div>` : '');
     t.classList.remove('hidden');
+    const {width, height} = desktopSize()
     const r = gameRect(sl);
     const tw = t.offsetWidth, th = t.offsetHeight;
     let x = r.right + 10;                       // справа от слота, если влезает
-    if (x + tw > WIDTH - 8) x = r.left - tw - 10;
+    if (x + tw > width - 8) x = r.left - tw - 10;
     if (x < 8) x = 8;
-    let y = Math.min(r.top, HEIGHT - th - 8);
+    let y = Math.min(r.top, height - th - 8);
     if (y < 8) y = 8;
     t.style.left = x + 'px';
     t.style.top = y + 'px';

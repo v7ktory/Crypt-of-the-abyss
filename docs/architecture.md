@@ -2,7 +2,7 @@
 
 ## Run lifecycle
 
-The Vite entry loads the local styles, opens the vault, applies the saved mix and session preferences, then imports the React screen tree. The game has no server-side runtime or URL router. The normal build splits rules, translations, art, renderer and application code. Portable mode inlines the bundle.
+The Vite entry loads the local styles, opens the vault, applies the saved mix and session preferences, then imports the React screen tree. The game has no server-side runtime or URL router. The normal build splits rules, art, renderer and application code. Portable mode inlines the bundle.
 
 1. The Zustand session contains screen, playback, preferences, warnings, class slots and read models for the journal and hero. The creation draft is independent. A memoized figure is keyed by class and appearance so changing an ability does not restart idle motion.
 2. Creation seeds a new GameState only after confirmation. A resumed slot is cloned and normalized for legacy equipment and blade charges. The presenter retains the one active mutable run and invokes typed commands. This preserves the source's in-place operations, actor IDs and draw order.
@@ -12,7 +12,7 @@ The Vite entry loads the local styles, opens the vault, applies the saved mix an
 
 ## Desktop coordinates
 
-`src/app/desktop.ts` centers one 1920×1080 surface and scales it down uniformly when browser chrome reduces the available area. The logical layout and renderer buffers stay fixed. Use `gameRect` for element positions and `gameMatrix` for SVG joint transforms when placing effects, tooltips, shadows and Pixi sprites. The chest and fountain directors already convert both endpoints using a shared measured unit. Native settings use the browser dialog layer.
+`src/app/desktop.ts` uses 1920×1080 as a reference for uniform scaling. It divides the browser dimensions by that scale to obtain the logical workspace size. The origin stays at the upper left. The two side columns keep their logical widths and the arena fills the remaining space. Only a viewport resize changes this layout. Use `gameRect` for element positions and `gameMatrix` for SVG joint transforms when placing effects, tooltips, shadows and Pixi sprites. The chest and fountain directors already convert both endpoints using a shared measured unit. Native settings use the browser dialog layer.
 
 All displayed game text is Russian. The v2 archive still writes `lang: "ru"` for compatibility. Reading another value normalizes this field and leaves the rest of the archive intact. While a save is pending the root carries `data-saving` and the browser can warn about closing the tab.
 

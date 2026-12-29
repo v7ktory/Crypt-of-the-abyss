@@ -9,8 +9,13 @@ watchErrors()
 async function setDesktopSize(page: Page, width: number, height: number) {
   await page.setViewportSize({ width, height })
   await expect
-    .poll(() => page.locator('#root').evaluate((node) => Math.round(node.getBoundingClientRect().width)))
-    .toBe(Math.round(Math.min(width, (height * 16) / 9, 1920)))
+    .poll(() =>
+      page.locator('#root').evaluate((node) => {
+        const { left, top, right, bottom } = node.getBoundingClientRect()
+        return [left, top, right, bottom].map(Math.round)
+      }),
+    )
+    .toEqual([0, 0, width, height])
 }
 
 test.describe('extended desktop coverage', () => {
@@ -35,17 +40,8 @@ test.describe('extended desktop coverage', () => {
     await page.click('#btn-create-back')
     await expect(page.locator('.slot-row.filled')).toHaveCount(0)
   })
-  test('desktop viewport sweep keeps Full HD layout', async ({ page }) => {
+  test('desktop viewport sweep fills the window and keeps both side panels', async ({ page }) => {
     await open(page)
-    const layout = () =>
-      page.evaluate(() =>
-        ['root', 'hero-panel', 'scene', 'log-panel'].map((id) => {
-          const node = document.getElementById(id)!
-          return [node.offsetLeft, node.offsetTop, node.offsetWidth, node.offsetHeight]
-        }),
-      )
-    const baseline = await layout()
-    expect(baseline[0]).toEqual([0, 0, 1920, 1080])
     for (const [width, height] of [
       [1280, 720],
       [1366, 768],
@@ -53,15 +49,39 @@ test.describe('extended desktop coverage', () => {
       [1920, 1080],
       [2560, 1440],
       [1920, 940],
+      [1536, 730],
+      [2560, 1080],
     ]) {
       await setDesktopSize(page, width, height)
-      expect(await layout()).toEqual(baseline)
       const errors = await page.evaluate(() => {
         const problems: string[] = []
         const scene = document.getElementById('scene')!.getBoundingClientRect()
         const game = document.getElementById('scr-game')!
-        const bottom = game.getBoundingClientRect().bottom - parseFloat(getComputedStyle(game).paddingBottom)
-        if (bottom - scene.bottom > 24) problems.push('Unused space below the arena')
+        const bounds = game.getBoundingClientRect()
+        const hero = document.getElementById('hero-panel')!
+        const log = document.getElementById('log-panel')!
+        const left = hero.getBoundingClientRect()
+        const right = log.getBoundingClientRect()
+        const scale = Math.min(innerWidth / 1920, innerHeight / 1080)
+        if (
+          Math.abs(bounds.left) > 1 ||
+          Math.abs(bounds.right - innerWidth) > 1 ||
+          Math.abs(bounds.top) > 1 ||
+          Math.abs(bounds.bottom - innerHeight) > 1
+        )
+          problems.push('Game does not fill the viewport')
+        if (
+          hero.offsetWidth !== 350 ||
+          log.offsetWidth !== 320 ||
+          left.left > 21 * scale ||
+          innerWidth - right.right > 21 * scale
+        )
+          problems.push('Side panels moved away from the window edges')
+        for (const gap of [scene.left - left.right, right.left - scene.right]) {
+          if (gap < 0 || gap > 21 * scale) problems.push('Arena does not fill the centre column')
+        }
+        const bottom = bounds.bottom - parseFloat(getComputedStyle(game).paddingBottom)
+        if (bottom - scene.bottom > 24 * scale) problems.push('Unused space below the arena')
         for (const panel of document.querySelectorAll('#hero-panel,#log-panel,.turn-line,#ctx-row')) {
           if (panel.getBoundingClientRect().top >= scene.bottom)
             problems.push('Panel below arena: ' + panel.id)

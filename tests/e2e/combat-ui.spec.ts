@@ -57,7 +57,7 @@ async function checkBattlePanel(page: Page) {
   expect(portraitHeight).toBeGreaterThan(0)
   expect(portraitGap).toBeGreaterThanOrEqual(-1)
   const { width, height } = page.viewportSize()!
-  const scale = Math.min(1, width / 1920, height / 1080)
+  const scale = Math.min(width / 1920, height / 1080)
   expect(sceneHeight / scale).toBeGreaterThan(1080 * 0.75)
   for (const target of targets) {
     if (target.height) expect(Math.round(target.height / scale), target.id).toBeGreaterThanOrEqual(40)
