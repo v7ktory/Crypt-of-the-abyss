@@ -1,3 +1,6 @@
+import { availableSlot } from '../engine/character'
+import { retreatError } from '../engine/heroTurn'
+import { spellCost } from '../engine/spells'
 import { CLASSES } from '../content/classes'
 import { SPELLS } from '../content/spells'
 import { Engine } from '../engine/rules'
@@ -44,7 +47,7 @@ export function abilityOptions(s: GameState, smite: boolean): CombatOption[] {
       if (badges[id] <= 0) note = 'истрат.'
       if (id === 'flameblade' && s.flameBlade) note = 'уже пылает'
       if (id === 'quicken' && s.fx.quickenReady) note = 'уже готово'
-      if (id === 'smite' && !Engine.slotsLeft(s).some((n) => n > 0)) note = 'Ячеек заклинаний нет'
+      if (id === 'smite' && availableSlot(s, 1) === -1) note = 'Ячеек заклинаний нет'
       if (id === 'melt') {
         if (s.sorcPts < 2) note = 'нужно 2 очка'
         else if (!s.slotsUsed[0]) note = 'ячейки 1-го круга целы'
@@ -57,16 +60,10 @@ export function spellNote(s: GameState, id: string) {
   const sp = SPELLS[id]
   if (sp.act === 'reaction') return 'реакция — автоматически'
   if (sp.lvl === 0 && s.cast2Offered) return 'только второе заклинание'
-  if (
-    sp.lvl > Engine.maxSlotCircle(s) ||
-    (sp.lvl &&
-      !Engine.slotsLeft(s)
-        .slice(sp.lvl - 1)
-        .some((n) => n > 0))
-  )
-    return 'Ячеек заклинаний нет'
-  if (s.bonusUsed && (sp.act === 'bonus' || (s.fx.quickenReady && sp.lvl === 1))) return 'бонус истрат.'
-  if (sp.eff?.mistyFlee && (s.room <= 1 || s.section?.active)) return 'Отступать некуда'
+  const { slot, bonus } = spellCost(s, sp)
+  if (slot === -1) return 'Ячеек заклинаний нет'
+  if (bonus && s.bonusUsed) return 'бонус истрат.'
+  if (sp.eff?.mistyFlee && retreatError(s, true)) return 'Отступать некуда'
   return ''
 }
 

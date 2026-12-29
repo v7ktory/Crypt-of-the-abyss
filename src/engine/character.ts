@@ -24,12 +24,15 @@ export function scaleDie(expr: string, extra: number) {
   if (!extra) return expr
   return expr.replace(/(\d+)d(\d+)/, (s, n, d) => parseInt(n, 10) + extra + 'd' + d)
 }
+export function healingDice(state: GameState, expression: string) {
+  const dice = scaleDie(expression.replace(/[+-]?@\w+/, ''), overLv(state))
+  const ability = /@(\w+)/.exec(expression)?.[1] ?? null
+  return { dice, ability }
+}
 export function healPreview(state: GameState, sp: Spell) {
-  if (!sp || !sp.heal) return null
-  const base = sp.heal.replace(/[+-]?@\w+/, '') // отбрасываем «+@cha» → «1d4»
-  const dice = scaleDie(base, overLv(state)) // «2d4» на 6-м уровне
-  const m = /@(\w+)/.exec(sp.heal)
-  return { dice: dice, ab: m ? ABIL_SHORT[m[1]] : null }
+  if (!sp?.heal) return null
+  const { dice, ability } = healingDice(state, sp.heal)
+  return { dice, ab: ability ? ABIL_SHORT[ability] : null }
 }
 export function slotTable(state: GameState) {
   return CLASSES[state.cls].slots[Math.min(state.level, MAX_LEVEL)] || []
@@ -215,6 +218,12 @@ export function maxSlotCircle(state: GameState) {
   const slots = slotTable(state)
   for (let i = slots.length - 1; i >= 0; i--) if (slots[i] > 0) return i + 1
   return 0
+}
+// Индекс первой свободной ячейки не ниже запрошенного круга, либо -1.
+export function availableSlot(state: GameState, circle: number) {
+  return slotTable(state).findIndex(
+    (max, index) => index >= circle - 1 && max > (state.slotsUsed[index] || 0),
+  )
 }
 export function slotsLeft(state: GameState) {
   const max = slotTable(state)

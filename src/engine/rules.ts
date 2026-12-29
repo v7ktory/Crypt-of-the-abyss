@@ -115,18 +115,11 @@ import {
   applyDamageToHero,
   heroDies,
 } from './combat'
-import {
-  guardHeroTurn,
-  pickTarget,
-  playerAttack,
-  useAbility,
-  usePotion,
-  useScroll,
-  flee,
-  endHeroTurn,
-  overchannelLimit,
-  castSpell,
-} from './actions'
+import { guardHeroTurn, pickTarget } from './heroTurn'
+import { playerAttack, flee } from './actions'
+import { useAbility } from './abilities'
+import { usePotion, useScroll } from './consumables'
+import { endHeroTurn, overchannelLimit, castSpell } from './spells'
 import { enemyTurn } from './enemyTurn'
 
 // публичный интерфейс движка

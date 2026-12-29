@@ -904,7 +904,7 @@ export function bindGame(){
       ready: heroTurn, secondCast: offerLock,
       abilities: abilityOptions(S, smiteOn), spells: spellOptions(S),
       useAbility: doAbility,
-      cast(id) { doCastSpell(id, false); },
+      cast(id) { doCastSpell(id); },
     } : undefined });
   }
 
@@ -1683,7 +1683,7 @@ export function bindGame(){
   // само-бафы без событий в движке (Благословение, Щит веры, Благодать, Невидимость):
   // аура вспыхивает при успешном касте — «и другим заклинаниям» не должно остаться без визуала
   const BUFF_AURA = { bless: 1, shieldoffaith: 1, divinefavor: 1, invisibility: 1 };
-  function doCastSpell(id, overchannel) {
+  function doCastSpell(id, overchannel = 0) {
     closeModal('modal-spells');
     act(() => {
       const evs = issue('castSpell', id, { target: targetUid, overchannel });
