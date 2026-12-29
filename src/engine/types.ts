@@ -15,7 +15,6 @@ export type Options = {
   amount?: number
   attack?: boolean
   fromWeapon?: boolean
-  fromScroll?: boolean
   overchannel?: number
 }
 export type Bet =

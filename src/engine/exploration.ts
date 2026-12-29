@@ -22,7 +22,16 @@ import {
 } from './data'
 import { ri, rfloat } from './dice'
 import { RECOVER_CFG, REST_CD, weaponOf, armorOf, canWearArmor, lg } from './character'
-import { newItem, itemName, gainLootItem, tierRoll, plusRoll, attachProps, rollLootItem } from './items'
+import {
+  removeItem,
+  newItem,
+  itemName,
+  gainLootItem,
+  tierRoll,
+  plusRoll,
+  attachProps,
+  rollLootItem,
+} from './items'
 import {
   floorOf,
   floorData,
@@ -573,11 +582,12 @@ export function slotSpinItem(state: GameState, slot: string): GameEvent[] {
 export function slotResolve(state: GameState, evs: GameEvent[], bet: Bet) {
   const out = slotOutcome(state)
   const ev: GameEvent = { t: 'reels', outcome: out, amt: bet.amt || 0, betKind: bet.kind }
+  if (bet.kind === 'item' && out !== 'refund' && out !== 'double') {
+    removeItem(state, bet.item)
+    ev.lost = bet.item
+  }
   if (out === 'nothing') {
     if (bet.kind === 'item') {
-      state.eq[bet.slot] = null
-      state.inv = state.inv.filter((i) => i.uid !== bet.uid)
-      ev.lost = bet.item
       lg(state, 'Рычаг щёлкнул вхолостую — ' + itemName(bet.item) + ' остаётся у автомата.', 'bad')
     } else {
       lg(state, 'Барабаны застыли вразнобой. Ставка (' + bet.amt + ' зол.) сгорела.', 'bad')
@@ -611,11 +621,6 @@ export function slotResolve(state: GameState, evs: GameEvent[], bet: Bet) {
     return evs
   }
   if (out === 'healFull' || out === 'healHalf' || out === 'hpLoss' || out === 'combat') {
-    if (bet.kind === 'item') {
-      state.eq[bet.slot] = null
-      state.inv = state.inv.filter((i) => i.uid !== bet.uid)
-      ev.lost = bet.item
-    }
     if (out === 'healFull' || out === 'healHalf') {
       const amt = out === 'healFull' ? state.maxHp : Math.floor(state.maxHp / 2)
       ev.healed = Math.min(state.maxHp, state.hp + amt) - state.hp
@@ -642,11 +647,7 @@ export function slotResolve(state: GameState, evs: GameEvent[], bet: Bet) {
   }
   // Приз-снаряжение: ставка сгорает (золото уже списано; предмет теряется — «приз взамен»),
   // приз — в инвентарь; 'loot'-событие — карточка в UI (как у сундука секции)
-  if (bet.kind === 'item') {
-    state.eq[bet.slot] = null
-    state.inv = state.inv.filter((i) => i.uid !== bet.uid)
-    ev.lost = bet.item
-  }
+
   const prize = slotPrize(state, out)
   state.inv.push(prize)
   ev.prize = prize

@@ -409,7 +409,7 @@ export function useScroll(state: GameState, uid: number): GameEvent[] {
   if (!it) return [{ t: 'err', msg: 'Свитка нет.' }]
   const sc = SCROLLS[it.id]
   if (!sc || !SPELLS[sc.spell]) return [{ t: 'err', msg: 'Заклинание на свитке нечитаемо.' }]
-  const evs = castSpell(state, sc.spell, { fromScroll: true, target: state.target })
+  const evs = resolveSpell(state, sc.spell, { target: state.target }, true)
   if (!evs.some((e) => e.t === 'err')) {
     state.inv.splice(state.inv.indexOf(it), 1)
     lg(state, state.name + ': свиток рассыпается пеплом — заклинание прочитано!', 'sys')
@@ -503,30 +503,14 @@ export function flee(state: GameState): GameEvent[] {
   return evs
 }
 
-export function castTurnEnd(state: GameState, evs: GameEvent[], sp: Spell) {
-  const inFight = state.phase === 'combat' && aliveEnemies(state).length > 0
-  const realSpell = !sp || sp.lvl > 0
-  if (state.cast2Offered && state.cast2On === false) state.cast2Offered = false
-  if (inFight && realSpell && state.cls === 'sorcerer' && !state.cast2Spent && state.cast2On !== false) {
-    if (state.cast2Offered) {
-      // это второе заклинание: тратим очко и заканчиваем ход
-      state.cast2Offered = false
-      state.cast2Spent = true
-      state.sorcPts = (state.sorcPts || 0) - 1
-      lg(
-        state,
-        state.name +
-          ': ⚡ второе заклинание — очко колдовства истрачено (осталось ' +
-          state.sorcPts +
-          ' из ' +
-          (state.sorcPtsMax || 0) +
-          ').',
-        'sys',
-      )
-      evs.push({ t: 'cast2', left: state.sorcPts })
-      afterHeroAction(state, evs)
-      return
-    }
+// Одно очко зарезервировано до отказа от второго заклинания или его оплаты.
+export function overchannelLimit(state: GameState) {
+  return Math.max(0, state.sorcPts - Number(state.cast2Offered))
+}
+
+function castTurnEnd(state: GameState, evs: GameEvent[], sp: Spell) {
+  if (state.phase !== 'combat') return
+  if (sp.lvl > 0 && state.cls === 'sorcerer' && !state.cast2Spent && state.cast2On !== false) {
     if ((state.sorcPts || 0) > 0) {
       // первое заклинание: ход жив — предлагаем второе за очко
       state.cast2Offered = true
@@ -568,9 +552,12 @@ export function endHeroTurn(state: GameState): GameEvent[] {
 }
 
 export function castSpell(state: GameState, spellId: string, opts: Options): GameEvent[] {
-  opts = opts || {}
+  return resolveSpell(state, spellId, opts || {}, false)
+}
+
+function resolveSpell(state: GameState, spellId: string, opts: Options, fromScroll: boolean): GameEvent[] {
   const evs: GameEvent[] = []
-  const fromScroll = !!opts.fromScroll
+  if (state.phase === 'dead') return [{ t: 'err', msg: 'Герой погиб.' }]
   // в бою нужно действие героя (свиток тоже тратит действие); вне боя свиток читается свободно
   if (!fromScroll || state.phase === 'combat') {
     if (!guardHeroTurn(state, evs)) return evs
@@ -602,7 +589,6 @@ export function castSpell(state: GameState, spellId: string, opts: Options): Gam
     evs.push({ t: 'err', msg: 'Бонусное действие уже использовано.' })
     return evs
   }
-  let ptChains = null
   if (sp.eff && sp.eff.mistyFlee) {
     if (state.section && state.section.active) {
       evs.push({
@@ -619,13 +605,21 @@ export function castSpell(state: GameState, spellId: string, opts: Options): Gam
       return evs
     }
   }
-  if (sp.eff && sp.eff.enemyParalyze) {
-    ptChains = pickTarget(state, opts.target)
-    if (!ptChains || !ptChains!.alive) {
-      evs.push({ t: 'err', msg: 'Нет цели.' })
-      return evs
-    }
-  }
+  const target = sp.target === 'enemy' ? pickTarget(state, opts.target) : null
+  const targets = sp.target === 'allEnemies' ? aliveEnemies(state) : target ? [target] : []
+  if (sp.target !== 'self' && !targets.length) return [{ t: 'err', msg: 'Нет цели.' }]
+
+  const second = state.cast2Offered
+  if (second && (state.cls !== 'sorcerer' || state.cast2Spent || !state.cast2On || state.sorcPts < 1))
+    return [{ t: 'err', msg: 'Второе заклинание недоступно.' }]
+  const spend = opts.overchannel ?? 0
+  if (
+    !Number.isSafeInteger(spend) ||
+    spend < 0 ||
+    spend > overchannelLimit(state) ||
+    (spend > 0 && (state.cls !== 'sorcerer' || !sp.dmg))
+  )
+    return [{ t: 'err', msg: 'Недопустимая стоимость перегрузки.' }]
   // ячейки (свиток ячейки не тратит): ПРОВЕРКА до выставления флагов — отказ по ячейкам
   // не должен сжигать бонусное действие / заряд «Ускоренного заклинания» (хвост v=20261214g:
   // старый порядок выставлял bonusUsed/quickenReady до проверки ячеек, и неудачный каст
@@ -658,6 +652,23 @@ export function castSpell(state: GameState, spellId: string, opts: Options): Gam
     state.slotsUsed[useAt] += 1
     evs.push({ t: 'slot', used: useAt + 1 })
   }
+  // После всех проверок оплачиваем действие до урона, победы или побега.
+  state.sorcPts -= Number(second) + spend
+  if (second) {
+    state.cast2Offered = false
+    state.cast2Spent = true
+    lg(
+      state,
+      state.name +
+        ': ⚡ второе заклинание — очко колдовства истрачено (осталось ' +
+        state.sorcPts +
+        ' из ' +
+        state.sorcPtsMax +
+        ').',
+      'sys',
+    )
+    evs.push({ t: 'cast2', left: state.sorcPts })
+  }
   // концентрация: новое концентрационное заклинание снимает старое
   if (sp.conc) {
     if (state.fx.concSpell && state.fx.concSpell !== spellId) {
@@ -684,7 +695,8 @@ export function castSpell(state: GameState, spellId: string, opts: Options): Gam
     state.fx.shieldBuff = 1
     lg(state, state.name + ': Щит — иллюзорный барьер опоясывает вас, +2 к КД до конца боя.', 'sys')
     evs.push({ t: 'fxnote', target: 'hero', text: 'Щит +2 КД', sid: 'shield' })
-    if (quick) evs.push({ t: 'extraTurn' })
+    if (second) castTurnEnd(state, evs, sp)
+    else if (quick) evs.push({ t: 'extraTurn' })
     return evs
   }
   if (spellId === 'mirrorimage') {
@@ -702,10 +714,10 @@ export function castSpell(state: GameState, spellId: string, opts: Options): Gam
     fleeSuccess(state, evs)
     return evs
   }
-  if (sp.eff && sp.eff.enemyParalyze) {
-    ptChains!.paralyzed = sp.eff.enemyParalyze
-    lg(state, sp.name + ': ' + ptChains!.name + ' скован тенями — парализован, теряет следующий ход.', 'sys')
-    evs.push({ t: 'fxnote', target: ptChains!.uid, text: 'Оковы', sid: spellId })
+  if (sp.eff?.enemyParalyze && target) {
+    target.paralyzed = sp.eff.enemyParalyze
+    lg(state, sp.name + ': ' + target.name + ' скован тенями — парализован, теряет следующий ход.', 'sys')
+    evs.push({ t: 'fxnote', target: target.uid, text: 'Оковы', sid: spellId })
     castTurnEnd(state, evs, sp)
     return evs
   }
@@ -730,30 +742,23 @@ export function castSpell(state: GameState, spellId: string, opts: Options): Gam
         ' = ' +
         h.total,
     )
-    if (quick) {
+    if (quick && !second) {
       evs.push({ t: 'extraTurn' })
       return evs
     }
-    if (sp.act !== 'bonus') castTurnEnd(state, evs, sp)
+    if (second || sp.act !== 'bonus') castTurnEnd(state, evs, sp)
     return evs
   }
-  // атака/спасбросок по врагам
-  const targets =
-    sp.target === 'allEnemies'
-      ? aliveEnemies(state)
-      : [pickTarget(state, opts.target)].filter((e) => e !== null)
-  if (!targets.length) {
-    evs.push({ t: 'err', msg: 'Нет цели.' })
+  if (sp.target === 'self') {
+    castTurnEnd(state, evs, sp)
     return evs
   }
   const sDmg = sp.dmg ? scaleDie(sp.dmg.d, overLv(state)) : null // свыше 5-го — +1 кубик урона за уровень
-  if (opts.overchannel && state.cls === 'sorcerer' && sp.dmg && state.sorcPts > 0) {
-    const spend = Math.min(opts.overchannel, state.sorcPts)
-    state.sorcPts -= spend
+  // Бонус живёт только в рамках текущего заклинания, даже при промахе.
+  let overchannel = 0
+  if (spend > 0) {
     const oc = rollDice(state, spend + 'd6')
-    targets.forEach((e) => {
-      e.ocBonus = oc.total
-    })
+    overchannel = oc.total
     evs.push({ t: 'overchannel', amt: oc.total, pts: spend })
     lg(
       state,
@@ -835,10 +840,9 @@ export function castSpell(state: GameState, spellId: string, opts: Options): Gam
       let total2 = dmg.parts.reduce((a, b) => a + b, 0) + castMod
       const segs = [dieStr(sDmg!, dmg.parts) + (crit ? ' (крит ×2)' : '')]
       if (castMod) segs.push(modStr(castMod, ABIL_SHORT[effAb]))
-      if (e.ocBonus) {
-        total2 += e.ocBonus
-        segs.push(modStr(e.ocBonus, 'перегрузка'))
-        e.ocBonus = 0
+      if (overchannel) {
+        total2 += overchannel
+        segs.push(modStr(overchannel, 'перегрузка'))
       }
       lg(
         state,
@@ -881,10 +885,9 @@ export function castSpell(state: GameState, spellId: string, opts: Options): Gam
           ' = ' +
           base +
           (ok && sp.save.half ? ' → половина: ' + dmg : '')
-        if (e.ocBonus) {
-          dmg += e.ocBonus
-          calc += ' + ' + e.ocBonus + ' (перегрузка) = ' + dmg
-          e.ocBonus = 0
+        if (overchannel) {
+          dmg += overchannel
+          calc += ' + ' + overchannel + ' (перегрузка) = ' + dmg
         }
         evs.push({
           t: 'spellDmg',
@@ -948,7 +951,7 @@ export function castSpell(state: GameState, spellId: string, opts: Options): Gam
     }
   }
   if (state.phase === 'combat' && aliveEnemies(state).length) {
-    if (quick) {
+    if (quick && !second) {
       lg(state, state.name + ': Ускоренное заклинание сотворено — действие ещё доступно!', 'sys')
       evs.push({ t: 'extraTurn' })
     } else {

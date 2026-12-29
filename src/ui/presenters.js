@@ -1839,12 +1839,13 @@ export function bindGame(){
     if (S.fx.quickenReady) {
       h += '<div class="oc-row" style="color:var(--gold2)">✦ Ускоренное заклинание готово: следующее заклинание 1-го круга — бонусным действием, ход не заканчивается.</div>';
     }
-    if (S.cls === 'sorcerer' && S.sorcPts > 0) {
-      ocSel = Math.max(1, Math.min(ocSel, S.sorcPts));
+    const available = Engine.overchannelLimit(S);
+    if (S.cls === 'sorcerer' && available > 0) {
+      ocSel = Math.max(1, Math.min(ocSel, available));
       h += `<div class="oc-row"><label><input type="checkbox" id="oc-chk"> Перегрузка:</label>` +
         `<button class="btn tiny" id="oc-minus">−</button><b id="oc-n">${ocSel}</b>` +
         `<button class="btn tiny" id="oc-plus">+</button>` +
-        `<span>очк. — +1d6 силового урона за очко (пул: ${S.sorcPts})</span></div>`;
+        `<span>очк. — +1d6 силового урона за очко (доступно: ${available})</span></div>`;
     }
     const circles = [[0, 'Заговоры'], [1, '1-й круг'], [2, '2-й круг'], [3, '3-й круг']];
     circles.forEach(([c, label]) => {
@@ -1879,19 +1880,17 @@ export function bindGame(){
     body.innerHTML = h;
     $$('#spells-body [data-cast]').forEach(b => {
       b.onclick = () => {
-        // v=20261215f: число из ±селектора (движок: Math.min(число, пул очков))
-        const oc = ($('#oc-chk') && $('#oc-chk').checked) ? ocSel : 0;
+        const oc = (SPELLS[b.dataset.cast].dmg && $('#oc-chk') && $('#oc-chk').checked) ? ocSel : 0;
         doCastSpell(b.dataset.cast, oc);
       };
     });
-    // v=20261215f: ±селектор количества Перегрузки (от 1 до всего пула)
     const ocM = $('#oc-minus'), ocP = $('#oc-plus');
     if (ocM && ocP) {
       const ocUpd = () => {
-        ocSel = Math.max(1, Math.min(ocSel, S.sorcPts));
+        ocSel = Math.max(1, Math.min(ocSel, available));
         $('#oc-n').textContent = String(ocSel);
         ocM.disabled = ocSel <= 1;
-        ocP.disabled = ocSel >= S.sorcPts;
+        ocP.disabled = ocSel >= available;
       };
       ocM.onclick = () => { ocSel -= 1; ocUpd(); };
       ocP.onclick = () => { ocSel += 1; ocUpd(); };

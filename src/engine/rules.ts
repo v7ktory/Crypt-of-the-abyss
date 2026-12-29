@@ -122,6 +122,7 @@ import {
   useScroll,
   flee,
   endHeroTurn,
+  overchannelLimit,
   castSpell,
 } from './actions'
 import { enemyTurn } from './enemyTurn'
@@ -133,6 +134,7 @@ export const Engine = {
   advance,
   playerAttack,
   useAbility,
+  overchannelLimit,
   castSpell,
   usePotion,
   useScroll,

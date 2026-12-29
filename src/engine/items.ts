@@ -15,7 +15,7 @@ import {
   ITEM_PROPS,
 } from './data'
 import { ri, rfloat } from './dice'
-import { invFind, weaponOf, fortressDelta, ARMOR_FEATS, canWearArmor, lg } from './character'
+import { invFind, weaponOf, ARMOR_FEATS, canWearArmor, lg } from './character'
 import { expectLevel } from './dungeon'
 
 // ─── предметы ───
@@ -276,6 +276,26 @@ export const EQ_SLOTS: Record<string, string> = {
   cloak: 'cloak',
   ring: 'ring',
 }
+// Меняем бонус по разнице между предметами, включая замену двух «Крепостей».
+function setEquipment(state: GameState, slot: string, next: Item | null) {
+  if (state.eq[slot] === (next?.uid ?? null)) return
+  const previous = state.eq[slot] ? invFind(state, state.eq[slot]) : null
+  const bonus = (item: Item | null) => (item?.kind !== 'weapon' && item?.props?.includes('fortress') ? 4 : 0)
+  const delta = bonus(next) - bonus(previous)
+  state.eq[slot] = next?.uid ?? null
+  if (!delta) return
+  state.maxHp = Math.max(1, state.maxHp + delta)
+  if (state.hp > 0) state.hp = Math.max(1, Math.min(state.maxHp, state.hp + delta))
+}
+
+// Продажа и проигрыш ставки обязаны снять бонус до удаления вещи.
+export function removeItem(state: GameState, item: Item) {
+  const index = state.inv.indexOf(item)
+  if (index < 0) return
+  if (state.eq[item.kind] === item.uid) setEquipment(state, item.kind, null)
+  state.inv.splice(index, 1)
+}
+
 export function equipItem(state: GameState, uid: number): GameEvent[] {
   const it = state.inv.find((i) => i.uid === uid)
   if (!it || !EQ_SLOTS[it.kind]) return []
@@ -289,9 +309,7 @@ export function equipItem(state: GameState, uid: number): GameEvent[] {
     return [{ t: 'err', msg: 'Ваш класс не умеет носить эту броню — нужна черта «' + feat.name + '».' }]
   }
   if (it.kind === 'weapon' && WEAPONS[it.id] && WEAPONS[it.id].twohand && state.eq.shield) {
-    const sh = invFind(state, state.eq.shield)
-    if (sh) fortressDelta(state, sh, -1)
-    state.eq.shield = null
+    setEquipment(state, 'shield', null)
   }
   if (it.kind === 'shield' && state.eq.weapon) {
     const wd = weaponOf(state)
@@ -299,31 +317,23 @@ export function equipItem(state: GameState, uid: number): GameEvent[] {
       return [{ t: 'err', msg: 'Секира двуручная — вторая рука занята, щит не надеть.' }]
     }
   }
-  const slot = EQ_SLOTS[it.kind]
-  const old = state.eq[slot] ? invFind(state, state.eq[slot]) : null
-  if (old && old.uid !== it.uid) fortressDelta(state, old, -1)
-  state.eq[slot] = uid
-  fortressDelta(state, it, +1)
+  setEquipment(state, EQ_SLOTS[it.kind], it)
   return [{ t: 'equip', item: it }]
 }
 export function unequipItem(state: GameState, slot: string): GameEvent[] {
-  if (!(slot in state.eq)) return []
+  if (!Object.hasOwn(EQ_SLOTS, slot)) return []
   if (state.phase === 'combat') {
     return [{ t: 'err', msg: 'Нельзя переодеваться в бою — вещи меняются вне боя.' }]
   }
-  const it = state.eq[slot] ? invFind(state, state.eq[slot]) : null
-  if (it) fortressDelta(state, it, -1) // «Крепость»: −4 макс. хитов при снятии
-  state.eq[slot] = null
+  setEquipment(state, slot, null)
   return []
 }
 // v=20261215o: миграция старых сейвов — секира + щит одновременно (до гейта было возможно):
-// щит снимается в инвентарь, «Крепость» −4 (fortressDelta). Вызывается при загрузке слота.
+// щит снимается в инвентарь, «Крепость» −4. Вызывается при загрузке слота.
 export function twohandShieldFix(state: GameState) {
   if (!state || !state.eq) return false
   const w = weaponOf(state)
   if (!w || !WEAPONS[w.id] || !WEAPONS[w.id].twohand || !state.eq.shield) return false
-  const sh = invFind(state, state.eq.shield)
-  if (sh) fortressDelta(state, sh, -1)
-  state.eq.shield = null
+  setEquipment(state, 'shield', null)
   return true
 }

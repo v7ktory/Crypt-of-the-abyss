@@ -1,4 +1,4 @@
-import type { GameEvent, GameState, Item, Spell } from './types'
+import type { GameEvent, GameState, Spell } from './types'
 import {
   ABIL_RU,
   ABIL_SHORT,
@@ -76,13 +76,6 @@ export function hasProp(state: GameState, p: string) {
   return false
 }
 // «Крепость» (свойство брони/аксессуара): +4 макс. хитов — дельта при экипировке/снятии/продаже
-export function fortressDelta(state: GameState, it: Item, dir: number) {
-  if (!it || it.kind === 'weapon' || !(it.props || []).includes('fortress')) return
-  state.maxHp = Math.max(1, state.maxHp + dir * 4)
-  if (dir > 0) state.hp = Math.min(state.maxHp, state.hp + 4)
-  else state.hp = Math.min(state.hp, state.maxHp)
-}
-
 export const ARMOR_FEATS: Record<string, string> = {
   light: 'armor_light',
   medium: 'armor_medium',
@@ -130,7 +123,7 @@ export function featChoiceAvailable(state: GameState) {
 }
 
 // КД: броня (+ЛОВ, если позволяет), плюс щит/плащ/кольцо/стиль и активный «Щит» чародея
-export function heroAC(state: GameState) {
+export function adaptACBase(state: GameState) {
   const dexM = heroMod(state, 'dex')
   let base
   const ar = armorOf(state)
@@ -141,7 +134,6 @@ export function heroAC(state: GameState) {
     base = 10 + dexM
   }
   let ac = base
-  if (state.eq.shield) ac += SHIELDS.shield.ac /* v1 stores a numeric uid, so no enchantment AC */ // щит +N чар даёт +N КД (часть B 2026-12-14: плюс щита был мёртв)
   const cl = oddOf(state, 'cloak')
   if (cl) ac += (ODDMENTS[cl.id].ac || 0) + (cl.plus || 0)
   const rg = oddOf(state, 'ring')
@@ -156,15 +148,10 @@ export function heroAC(state: GameState) {
   }
   return ac
 }
-export function adaptACBase(state: GameState) {
-  let ac = heroAC(state)
-  if (state.eq.shield) {
-    const sh = invFind(state, state.eq.shield)
-    if (sh) ac -= SHIELDS.shield.ac + (sh.plus || 0)
-  }
-  return ac
+export function heroAC(state: GameState) {
+  const shield = oddOf(state, 'shield')
+  return adaptACBase(state) + (shield ? SHIELDS[shield.id].ac + shield.plus : 0)
 }
-// бонус атаки оружием (финес/дальний — лучший из СИЛ/ЛОВ; + мастерство; + чары)
 export function heroAtkAbility(state: GameState) {
   const w = weaponOf(state)
   if (!w) return 'str'

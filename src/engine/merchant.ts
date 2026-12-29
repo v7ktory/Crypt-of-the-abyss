@@ -1,8 +1,17 @@
 import type { GameEvent, GameState, Offer } from './types'
 import { WEAPONS, ARMORS, ODDMENTS, POTIONS, SCROLLS, LOOT } from './data'
 import { ri, rfloat } from './dice'
-import { fortressDelta, canWearArmor, lg } from './character'
-import { newItem, itemName, itemValue, potionCount, plusMaxFor, rarityRoll, attachProps } from './items'
+import { canWearArmor, lg } from './character'
+import {
+  removeItem,
+  newItem,
+  itemName,
+  itemValue,
+  potionCount,
+  plusMaxFor,
+  rarityRoll,
+  attachProps,
+} from './items'
 
 export function shopGoldRef(level: number) {
   const c = LOOT.shopGoldCurve
@@ -152,9 +161,8 @@ export function merchantBuy(state: GameState, idx: number): GameEvent[] {
 }
 export function merchantSell(state: GameState, uid: number): GameEvent[] {
   const evs: GameEvent[] = []
-  const i = state.inv.findIndex((x) => x.uid === uid)
-  if (i < 0) return evs
-  const it = state.inv[i]
+  const it = state.inv.find((x) => x.uid === uid)
+  if (!it) return evs
   if (it.kind === 'talisman') {
     evs.push({ t: 'err', msg: 'Талисман бессмертия не продаётся — это последний шанс героя.' })
     return evs
@@ -163,15 +171,9 @@ export function merchantSell(state: GameState, uid: number): GameEvent[] {
     evs.push({ t: 'err', msg: 'Ключ принадлежит двери — он не продаётся.' })
     return evs
   }
-  for (const k of Object.keys(state.eq)) {
-    if (state.eq[k] === uid) {
-      fortressDelta(state, it, -1)
-      state.eq[k] = null
-    } // «Крепость»: −4 макс. хитов
-  }
   const price = Math.max(1, Math.floor(itemValue(it) * LOOT.sellRate))
   state.gold += price
-  state.inv.splice(i, 1)
+  removeItem(state, it)
   ;(state.soldBack = state.soldBack || []).push({ item: it, price }) // старый сейв без soldBack — гейт
   evs.push({ t: 'sold', item: it, price })
   lg(state, 'Продано: ' + itemName(it) + ' за ' + price + ' зм.', 'loot')
