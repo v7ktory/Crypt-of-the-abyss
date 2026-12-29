@@ -52,7 +52,7 @@ npm run preview
 
 ## Разработка
 
-[Проверки](docs/testing.md) · [Архитектура](docs/architecture.md) · [Сопоставление с оригиналом](docs/legacy-parity.md) · [Состояние версии](docs/implementation-status.md)
+[Проверки](docs/testing.md) · [Карта архитектуры](ARCHITECTURE.md) · [Инструкции для агентов](AGENTS.md) · [Устройство рендеринга](docs/architecture.md) · [Сопоставление с оригиналом](docs/legacy-parity.md) · [Состояние версии](docs/implementation-status.md)
 
 GitHub Actions проверяет запросы на слияние в `feature/living-heroes-vctr` и сохраняет артефакт `living-heroes`. Шаг `deploy` внутри этого workflow доступен только при ручном запуске из целевой ветки. Публикация из `gh-pages` выполняется отдельным процессом GitHub Pages.
 

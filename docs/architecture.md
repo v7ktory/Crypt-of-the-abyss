@@ -1,5 +1,7 @@
 # Architecture
 
+[Карта проекта и игровых команд](../ARCHITECTURE.md)
+
 ## Run lifecycle
 
 The Vite entry loads the local styles, opens the vault, applies the saved mix and session preferences, then imports the React screen tree. The game has no server-side runtime or URL router. The normal build splits rules, art, renderer and application code. Portable mode inlines the bundle.
