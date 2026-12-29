@@ -1,0 +1,60 @@
+import { Engine } from './rules'
+import type { GameEvent, GameState } from './types'
+
+// Keep the v1 command signatures in one table. Dispatch owns the mutable run.
+const actions = {
+  playerAttack: Engine.playerAttack,
+  useAbility: Engine.useAbility,
+  castSpell: Engine.castSpell,
+  usePotion: Engine.usePotion,
+  useScroll: Engine.useScroll,
+  flee: Engine.flee,
+  endHeroTurn: Engine.endHeroTurn,
+  enemyTurn: Engine.enemyTurn,
+  advance: Engine.advance,
+  enterRoom: Engine.enterRoom,
+  openChest: Engine.openChest,
+  openVaultChest: Engine.openVaultChest,
+  enterSection: Engine.enterSection,
+  openSectionChest: Engine.openSectionChest,
+  sectionExit: Engine.sectionExit,
+  slotSpinGold: Engine.slotSpinGold,
+  slotSpinItem: Engine.slotSpinItem,
+  useFountain: Engine.useFountain,
+  tavernEnter: Engine.tavernEnter,
+  toCity: Engine.toCity,
+  jumpToFloor: Engine.jumpToFloor,
+  unequipItem: Engine.unequipItem,
+  equipItem: Engine.equipItem,
+  merchantBuy: Engine.merchantBuy,
+  merchantHold: Engine.merchantHold,
+  merchantBack: Engine.merchantBack,
+  merchantSell: Engine.merchantSell,
+  shortRest: Engine.shortRest,
+  applyASI: Engine.applyASI,
+  applyFeat: Engine.applyFeat,
+  toggleCast(state: GameState, enabled: boolean): GameEvent[] {
+    state.cast2On = enabled
+    return []
+  },
+}
+type Action = keyof typeof actions
+type Args<K extends Action> =
+  Parameters<(typeof actions)[K]> extends [GameState, ...infer Rest] ? Rest : never
+export type Command = { [K in Action]: { type: K; args: Args<K> } }[Action]
+export function dispatch(state: GameState, command: Command) {
+  // The discriminated union enforces the argument tuple at the boundary.
+  const run = actions[command.type] as (state: GameState, ...args: Args<Action>) => GameEvent[]
+  const events = run(state, ...command.args).filter((e) => e.t !== 'dmg' || !e.preview)
+  for (const event of events) {
+    if (event.t === 'eatk' && event.deflected) event.res = 'miss'
+    if (event.t === 'dmg' && event.hp === undefined && event.before !== undefined)
+      event.hp = event.before - event.amt
+  }
+  return { state, events }
+}
+export function restore(state: GameState) {
+  Engine.twohandShieldFix(state)
+  if (state.cls === 'fighter' && typeof state.uses.flameblade !== 'number') state.uses.flameblade = 2
+  return state
+}

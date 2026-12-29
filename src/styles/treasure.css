@@ -1,0 +1,65 @@
+.prop-sp:not(.opened) .inner-lid,
+.opened .coffer-lid,
+.opened .coffer-lock {
+  display: none;
+}
+#sc-prop:has(.coffer) {
+  left: 60%;
+  gap: 4cqw;
+}
+#sc-prop:has(.coffer) .prop-sp {
+  display: block;
+  height: min(54cqh, 35cqw, 208px);
+}
+#sc-prop:has(.vc) {
+  left: 61%;
+  gap: 1cqw;
+}
+#sc-prop:has(.vc) .prop-sp {
+  height: min(49cqh, 24cqw, 158px);
+}
+#sc-prop:has(.vc) .prop-label {
+  display: none;
+}
+#sc-prop:has(.coffer) .prop-label {
+  bottom: -12px;
+  font-size: clamp(10px, 2.4cqw, 13px);
+}
+#sc-prop .prop-wrap:hover .prop-sp:has(.coffer):not(.opened) {
+  filter: drop-shadow(0 0 10px #ffbc50aa);
+}
+.treasure-show {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 62%, #26122487, #080512ed 75%);
+  overflow: hidden;
+}
+.treasure-show svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.treasure-title {
+  position: absolute;
+  top: 3%;
+  left: 5%;
+  width: 90%;
+  text-align: center;
+  font:
+    bold min(5.6cqh, 4.4cqw) Georgia,
+    serif;
+  color: #fff4d2;
+  text-shadow:
+    0 2px 4px #080412,
+    0 0 14px currentColor;
+}
+#scene:has(.treasure-show) .prop-label,
+#sc-prop:has(.coffer):has(.prop-wrap + .prop-wrap) .prop-label {
+  visibility: hidden;
+}
+.treasure-title {
+  line-height: 1.05;
+  text-wrap: balance;
+}

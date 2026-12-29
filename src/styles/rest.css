@@ -1,0 +1,61 @@
+#sc-prop:has(.spring):not(:has(.vc, .trader-sp)) {
+  left: 60%;
+}
+#sc-prop:has(.spring):not(:has(.vc, .trader-sp)) .prop-sp {
+  display: block;
+  height: min(60cqh, 39cqw, 230px);
+}
+#sc-prop:has(.spring):not(:has(.vc, .trader-sp)) .prop-label {
+  bottom: -16px;
+}
+#scene:has(.spring-scene) #sc-prop .prop-sp:has(.spring),
+#scene:has(.spring-scene) #sc-prop .prop-label {
+  opacity: 0;
+}
+.used .spring .water {
+  display: none;
+}
+.spring .cascade {
+  animation: water-fall 0.6s linear infinite;
+}
+#sc-prop .spring-gem {
+  animation: water-gem 1.8s ease-in-out infinite alternate;
+}
+@keyframes water-fall {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+@keyframes water-gem {
+  to {
+    transform: translateY(-3px);
+  }
+}
+.rest-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 45;
+}
+.rest-scene > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.spring-scene {
+  background: radial-gradient(ellipse at 50% 40%, #043245ad, #03091bea 78%);
+}
+.spring-scene .spray {
+  stroke-dasharray: 100 100;
+}
+.camp-scene {
+  background: #080810;
+}
+.camp-scene .tent {
+  transform-origin: 285px 242px;
+}
+#scr-tavern .camp-scene .btn {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+}
