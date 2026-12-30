@@ -1,108 +1,49 @@
 import { create } from 'zustand'
 import { Engine } from '../engine/rules'
-import { CLASSES } from '../engine/data'
-import { Sprites } from '../renderer/sprites'
-import type { GameState, Item } from '../engine/types'
-interface View {
-  state: GameState
+import { Equipment } from './Equipment'
+import { equipmentView, groupItems, icons, labels, rarity } from './itemView'
+import type { GameState } from '../engine/types'
+interface Controls {
   equip: (uid: number) => void
   drink: (uid: number) => void
   read: (uid: number) => void
 }
+type View = Controls &
+  Pick<GameState, 'gold' | 'eq' | 'inv'> & { equipment: ReturnType<typeof equipmentView> }
 const useInventory = create<{ view?: View }>(() => ({}))
-export function showInventory(view: View) {
-  useInventory.setState({ view: { ...view, state: structuredClone(view.state) } })
+export function showInventory({ state, ...controls }: Controls & { state: GameState }) {
+  const { gold, inv, eq } = state
+  useInventory.setState({
+    view: { ...controls, gold, ...structuredClone({ inv, eq }), equipment: equipmentView(state) },
+  })
 }
 const order = ['key', 'talisman', 'potion', 'scroll', 'weapon', 'armor', 'shield', 'cloak', 'ring']
-const icons: Record<string, string> = {
-  weapon: '⚔️',
-  armor: '🥋',
-  shield: '🛡️',
-  potion: '🧪',
-  scroll: '📜',
-  cloak: '🧥',
-  ring: '💍',
-  talisman: '🧿',
-  key: '🗝️',
-}
-const labels: Record<string, string> = {
-  weapon: 'Оружие',
-  armor: 'Доспех',
-  shield: 'Щит',
-  cloak: 'Плащ',
-  ring: 'Кольцо',
-  potion: 'Зелье',
-  scroll: 'Свиток',
-  key: 'Ключ',
-  talisman: 'Талисман',
-}
-const rarity = (it?: Item) => (it?.rarity ? 'rar-' + it.rarity : '')
 export function Inventory() {
   const view = useInventory((s) => s.view)
   if (!view) return null
-  const { state: s, equip, drink, read } = view
-  const gear = (slot: string) => s.inv.find((i) => i.uid === s.eq[slot])
-  const key =
-    s.cls + (s.gender === 'f' ? '-f' : '') + (s.goldCloak ? '-cloak' : '') + (s.flameBlade ? '-flame' : '')
-  const svg = Sprites.svg(key, '', {
-    armor: gear('armor')?.id,
-    weapon: gear('weapon')?.id,
-    shield: !!gear('shield'),
-  })
-  const groups = new Map<string, Item[]>()
-  for (const it of [...s.inv].sort(
-    (a, b) =>
-      order.indexOf(a.kind) - order.indexOf(b.kind) ||
-      Engine.itemName(a).localeCompare(Engine.itemName(b), 'ru'),
-  )) {
-    const signature = [it.kind, it.id, it.plus, it.rarity, [...(it.props ?? [])].sort()].join('|')
-    if (!groups.has(signature)) groups.set(signature, [])
-    groups.get(signature)!.push(it)
-  }
-  const combat = s.phase === 'combat'
+  const { inv, gold, eq, equipment, equip, drink, read } = view
+  const groups = groupItems(
+    [...inv].sort(
+      (a, b) =>
+        order.indexOf(a.kind) - order.indexOf(b.kind) ||
+        Engine.itemName(a).localeCompare(Engine.itemName(b), 'ru'),
+    ),
+  )
+  const combat = equipment.combat
   return (
     <div id="inv-body">
       <div className="inv-grid">
         <div>
-          <div className="doll">
-            <span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: svg }} />
-            {['weapon', 'armor', 'shield', 'cloak', 'ring'].map((slot) => {
-              const it = gear(slot)
-              return (
-                <button
-                  key={slot}
-                  className={`doll-slot ds-${slot} ${it ? 'filled' : ''}`}
-                  data-slot={slot}
-                  disabled={!it}
-                  onClick={() => it && equip(it.uid)}
-                >
-                  <span className="ds-label block">{labels[slot]}</span>
-                  <span className={'ds-item block ' + rarity(it)}>
-                    {it ? icons[slot] + ' ' + Engine.itemName(it) : '— пусто —'}
-                  </span>
-                </button>
-              )
-            })}
-          </div>
-          <div className="inv-stats">
-            КД <b>{Engine.heroAC(s)}</b> · Атака <b>{Engine.heroAttackBonus(s)}</b> · Урон{' '}
-            <b>{Engine.heroDmgExpr(s).d}</b>
-            {Object.keys(CLASSES[s.cls].spells).length > 0 && (
-              <>
-                {' '}
-                · ЯС <b>{Engine.spellDC(s)}</b>
-              </>
-            )}
-          </div>
+          <Equipment view={equipment} equip={equip} />
           {combat && <p className="dim text-sm">В бою переодевание запрещено</p>}
         </div>
         <div className="inv-list">
           <h3>
-            Сумка ({s.inv.length}) · 💰 {s.gold}
+            Сумка ({inv.length}) · 💰 {gold}
           </h3>
           {!groups.size && <p>Сумка пуста. Тьма одаривает скупо.</p>}
           {[...groups].map(([sig, items]) => {
-            const worn = items.find((i) => Object.values(s.eq).includes(i.uid))
+            const worn = items.find((i) => Object.values(eq).includes(i.uid))
             const it = worn ?? items[0]
             const price = Engine.itemValue(it)
             return (

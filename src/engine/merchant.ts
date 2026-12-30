@@ -1,4 +1,4 @@
-import type { GameEvent, GameState, Offer } from './types'
+import type { GameEvent, GameState, Gear, Offer } from './types'
 import { WEAPONS, ARMORS, ODDMENTS, POTIONS, SCROLLS, LOOT } from './data'
 import { ri, rfloat } from './dice'
 import { canWearArmor, lg } from './character'
@@ -159,6 +159,10 @@ export function merchantBuy(state: GameState, idx: number): GameEvent[] {
   lg(state, 'Куплено: ' + itemName(it) + ' за ' + s.price + ' зм.', 'loot')
   return evs
 }
+export function salePrice(item: Gear) {
+  return Math.max(1, Math.floor(itemValue(item) * LOOT.sellRate))
+}
+
 export function merchantSell(state: GameState, uid: number): GameEvent[] {
   const evs: GameEvent[] = []
   const it = state.inv.find((x) => x.uid === uid)
@@ -171,7 +175,7 @@ export function merchantSell(state: GameState, uid: number): GameEvent[] {
     evs.push({ t: 'err', msg: 'Ключ принадлежит двери — он не продаётся.' })
     return evs
   }
-  const price = Math.max(1, Math.floor(itemValue(it) * LOOT.sellRate))
+  const price = salePrice(it)
   state.gold += price
   removeItem(state, it)
   ;(state.soldBack = state.soldBack || []).push({ item: it, price }) // старый сейв без soldBack — гейт

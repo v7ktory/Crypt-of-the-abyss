@@ -152,3 +152,44 @@ test('JSON import and export use the versioned envelope', async ({ page }) => {
   const file = await download
   expect(file.suggestedFilename()).toBe('crypt-backup.json')
 })
+
+test('shop buys, sells, restores equipment and keeps the correct item on hold', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const run = hero()
+  run.room = 9
+  run.gold = 30
+  Engine.enterRoom(run)
+  run.merchant = {
+    stock: [
+      { kind: 'potion', id: 'heal', plus: 0, price: 30 },
+      { kind: 'weapon', id: 'longsword', plus: 2, price: 190 },
+    ],
+  }
+  const uid = run.eq.weapon!
+  const price = Math.floor(Engine.itemValue(run.inv.find((it) => it.uid === uid)!) * 0.4)
+  await open(page, run)
+  await page.locator('.trader-sp').click()
+  const shop = page.locator('#shop-body')
+  const gold = shop.locator('.gold-line b')
+  const weapon = shop.locator('.ds-weapon')
+  await expect(shop.locator('[data-buy="1"]')).toBeDisabled()
+  await shop.locator('[data-buy="0"]').click()
+  await expect(gold).toHaveText('0')
+  await expect(shop.locator('.ii-name').filter({ hasText: 'Зелье лечения' })).toContainText('×2')
+  await shop.locator('[data-hold="0"]').click()
+  await expect(shop.locator('.held-line')).toContainText('+2')
+  await expect(shop.locator('[data-buy]')).toHaveCount(0)
+  await weapon.click()
+  await expect(weapon).toBeDisabled()
+  await shop.locator(`[data-sell="${uid}"]`).click()
+  await expect(gold).toHaveText(String(price))
+  await shop.locator('[data-back="0"]').click()
+  await expect(gold).toHaveText('0')
+  await shop.locator(`[data-eq="${uid}"]`).click()
+  await expect(weapon).toHaveClass(/filled/)
+  await expect(shop.locator(`[data-sell="${uid}"]`)).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await page.click('#btn-inv')
+  await expect(page.locator('#inv-body .ds-weapon')).toHaveClass(/filled/)
+  await expect(page.locator('#inv-body .ii-name').filter({ hasText: 'Зелье лечения' })).toContainText('×2')
+})

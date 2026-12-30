@@ -1,5 +1,6 @@
 import { Commands } from '../ui/Commands'
 import { Creation } from '../ui/Creation'
+import { Shop } from '../ui/Shop'
 import { Spellbook } from '../ui/Spellbook'
 import { Inventory } from '../ui/Inventory'
 import { useEffect } from 'react'
@@ -158,7 +159,7 @@ function Dialogs() {
             ✕
           </button>
           <h2>Лавка торговца</h2>
-          <div id="shop-body"></div>
+          <Shop />
         </div>
       </div>
 

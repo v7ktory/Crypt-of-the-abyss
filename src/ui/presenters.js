@@ -6,7 +6,7 @@ import {prepareHero} from './Creation'
 import { showSpellbook } from './Spellbook'
 import { spellSlots } from './spellbookView'
 import {showInventory} from './Inventory'
-import {ABIL_RU,ABIL_SHORT,mod,DMG_RU,MAX_HARD_LEVEL,xpForLevel,CLASSES,SPELLS,FEATS,ENEMIES,TAVERN_INTRO,TAVERN_CONGRATS,VICTORY,THREE_DOORS,TAVERN_PICKER,CURSE,LOOT,EPITAPHS} from '../engine/data'
+import {ABIL_RU,ABIL_SHORT,mod,DMG_RU,MAX_HARD_LEVEL,xpForLevel,CLASSES,SPELLS,FEATS,ENEMIES,TAVERN_INTRO,TAVERN_CONGRATS,VICTORY,THREE_DOORS,TAVERN_PICKER,CURSE,EPITAPHS} from '../engine/data'
 import { Engine } from '../engine/rules'
 import { dispatch, restore } from '../engine/dispatch'
 import { odds } from '../engine/odds'
@@ -15,7 +15,8 @@ import { HeroArt } from '../renderer/heroes'
 import { HeroMotion } from '../renderer/hero-motion'
 import { Materials } from '../renderer/materials'
 import { Sprites } from '../renderer/sprites'
-import { TownArt } from '../renderer/townsfolk'
+import { showShop } from './Shop'
+import { icons as ITEM_ICO, labels as KIND_RU, rarity as rarCls } from './itemView'
 import { Fx } from '../renderer/fx'
 import { stage } from '../renderer/stage'
 import { playback } from '../renderer/playback'
@@ -51,9 +52,6 @@ export function bindGame(){
 
 
   const ROOM_RU = { combat: 'Бой', boss: 'БОСС', sanctuary: 'Святилище', chest: 'Сундук', merchant: 'Торговец', fountain: 'Фонтан', vault: 'Сокровищница', secret: 'Засада', three_doors: 'Три двери', sectioncombat: 'Коридор', miniboss: '⚔ Мини-босс', keychest: 'Тайник', slot: 'Азартный зал' };
-  const ITEM_ICO = { weapon: '⚔️', armor: '🥋', shield: '🛡️', potion: '🧪', scroll: '📜', cloak: '🧥', ring: '💍', talisman: '🧿', key: '🗝️' };
-  const KIND_RU = { weapon: 'Оружие', armor: 'Доспех', shield: 'Щит', potion: 'Зелье', scroll: 'Свиток', cloak: 'Плащ', ring: 'Кольцо', talisman: 'Талисман', key: 'Ключ' };
-  const SLOT_RU = { weapon: 'Оружие', armor: 'Доспех', shield: 'Щит', cloak: 'Плащ', ring: 'Кольцо' };
   const DMG_CLS = { fire: 'fire', cold: 'cold', necrotic: 'necrotic', poison: 'poison', radiant: 'radiant', psychic: 'psychic', thunder: 'thunder', acid: 'acid' };
   // назывательные типы урона для карточек врагов (DMG_RU движка — в творительном падеже, для хроники)
   const DMG_NOM = { slashing: 'рубящий', piercing: 'колющий', bludgeoning: 'дробящий', fire: 'огонь', cold: 'холод', necrotic: 'некротический', psychic: 'психический', poison: 'яд', thunder: 'гром', radiant: 'излучение', acid: 'кислота', force: 'силовой' };
@@ -63,7 +61,6 @@ export function bindGame(){
   const sleep = ms => playback.wait(speed ? ms/speed:0);
   const dmgCls = t => DMG_CLS[t] || 'physical';
   const itemIcon = it => ITEM_ICO[it.kind] || '❓';
-  const rarCls = it => (it && it.rarity === 'unique') ? 'rar-unique' : (it && it.rarity === 'rare') ? 'rar-rare' : '';
 
 
   const saveGame=()=>{if(S&&S.phase!=='dead')void vault.save(S,'save')}
@@ -1776,20 +1773,16 @@ export function bindGame(){
     $('#picker-back').onclick = () => { closeModal('modal-picker'); showTavern('rest'); };
   }
 
-  function invSig(it) {
-    return [it.kind, it.id, it.plus || 0, it.rarity || '', (it.props || []).slice().sort().join(',')].join('|');
-  }
-
-  function eqSlotHtml(slot) {
-    const it = findItem(S.eq[slot]);
-    return `<div class="doll-slot ds-${slot} ${it ? 'filled' : ''}" data-slot="${slot}">` +
-      `<div class="ds-label">${SLOT_RU[slot]}</div>` +
-      `<div class="ds-item ${rarCls(it)}">${it ? itemIcon(it) + ' ' + Engine.itemName(it) : '— пусто —'}</div></div>`;
-  }
-  function invStatsHtml() {
-    return `<div class="inv-stats">КД <b>${Engine.heroAC(S)}</b> · Атака <b>${fmtB(Engine.heroAttackBonus(S))}</b> · ` +
-      `Урон <b>${Engine.heroDmgExpr(S).d}</b>` +
-      (Object.keys(CLASSES[S.cls].spells).length ? ` · ЯС <b>${Engine.spellDC(S)}</b>` : '') + `</div>`;
+  function changeEquipment(uid, redraw) {
+    if (busy) return;
+    const slot = Object.keys(S.eq).find(k => S.eq[k] === uid);
+    const events = slot ? issue('unequipItem', slot) : issue('equipItem', uid);
+    const error = events.find(e => e.t === 'err');
+    if (error) return toast(error.msg);
+    hideItemTip();
+    saveGame();
+    redraw();
+    refresh();
   }
 
   function renderInv(){
@@ -1797,16 +1790,7 @@ export function bindGame(){
       state:S,
       drink(uid){closeModal('modal-inv');doPotion(uid)},
       read(uid){closeModal('modal-inv');doScroll(uid)},
-      equip(uid){
-        if(busy)return
-        const slot=Object.keys(S.eq).find(k=>S.eq[k]===uid)
-        const events=slot?issue('unequipItem',slot):issue('equipItem',uid)
-        const error=events.find(e=>e.t==='err')
-        if(error)return toast(error.msg)
-        saveGame()
-        renderInv()
-        refresh()
-      }
+      equip(uid) { changeEquipment(uid, renderInv); },
     })
   }
 
@@ -1835,115 +1819,9 @@ export function bindGame(){
     openModal('modal-shop');
   }
   function renderShop() {
-    const body = $('#shop-body');
-    const st = S.merchant;
-    let h = `<div class="shop-prices">${TownArt.portrait}<div class="gold-line">💰 Ваше золото: <b>${S.gold}</b> · торговец скупает за 40% цены</div></div>`;
-    h += '<div class="shop-grid"><div class="shop-doll"><h4>Ваше снаряжение</h4>';
-    h += `<div class="doll">${Sprites.svg(heroSpriteKey(), '', heroGear())}` +
-      eqSlotHtml('weapon') + eqSlotHtml('armor') + eqSlotHtml('shield') + eqSlotHtml('cloak') + eqSlotHtml('ring') +
-      `</div>${invStatsHtml()}` +
-      '<div class="inv-empty">клик по надетой вещи — снять её; кнопка «Надеть» в списке «Продать» вернёт её обратно</div></div>';
-    h += '<div class="shop-list"><div class="shop-sec"><h4>Товар</h4>';
-    if (!st || !st.stock.length) h += '<div class="inv-empty">товар кончился</div>';
-    else st.stock.forEach((s, i) => {
-      const fake = { kind: s.kind, id: s.id, plus: s.plus || 0, rarity: s.rarity, props: s.props };
-      const canBuy = S.gold >= s.price && !busy;
-      h += `<div class="inv-item"><span class="ii-ico">${itemIcon(fake)}</span>` +
-        `<span class="ii-main"><span class="ii-name ${rarCls(fake)}">${Engine.itemName(fake)}${s.held ? ' <b class="held-tag">🔒 держим для вас</b>' : ''}</span>` +
-        `<span class="ii-desc"> · ${Engine.itemDesc(fake)}</span></span>` +
-        `<span class="price">💰 ${s.price}</span>` +
-        `<button class="btn tiny" data-buy="${i}" ${canBuy ? '' : 'disabled'}>Купить</button>` +
-        (s.held ? '' : `<button class="btn tiny" data-hold="${i}" ${S.held || busy ? 'disabled' : ''} title="Торговец придержит вещь до следующей встречи">🔒 Придержать</button>`) +
-        `</div>`;
-    });
-    // v=20261216j — резерв-строка: вещь, придержанная в этом же визите (уже убрана из стока,
-    // ждёт следующей встречи торговца по той же цене)
-    if (S.held && !st.stock.some(x => x.held)) {
-      const hf = { kind: S.held.kind, id: S.held.id, plus: S.held.plus };
-      h += `<div class="inv-item held-line"><span class="ii-ico">${itemIcon(hf)}</span>` +
-        `<span class="ii-main"><span class="ii-name">🔒 Придержано у торговца:</span>` +
-        `<span class="ii-desc"> ${Engine.itemName(hf)}</span></span>` +
-        `<span class="price">💰 ${S.held.price}</span>` +
-        `<span class="ii-desc"> — ждёт вас у следующей встречи.</span></div>`;
-    }
-    h += '</div><div class="shop-sec"><h4>Продать</h4>';
-    const sellable = S.inv.filter(it => it.kind !== 'talisman' && it.kind !== 'key' && !Object.values(S.eq).includes(it.uid));
-    const sgroups = [], smap = {};
-    sellable.forEach(it => {
-      const k = invSig(it);
-      if (!smap[k]) { smap[k] = { first: it, items: [] }; sgroups.push(smap[k]); }
-      smap[k].items.push(it);
-    });
-    if (!sgroups.length) h += '<div class="inv-empty">нечего продавать (надетое не продаётся)</div>';
-    sgroups.forEach(g => {
-      const it = g.first;
-      const cnt = g.items.length > 1 ? ` ×${g.items.length}` : '';
-      const price = Math.max(1, Math.floor(Engine.itemValue(it) * LOOT.sellRate));
-      const canEquip = ['weapon', 'armor', 'shield', 'cloak', 'ring'].includes(it.kind);
-      h += `<div class="inv-item"><span class="ii-ico">${itemIcon(it)}</span>` +
-        `<span class="ii-main"><span class="ii-name ${rarCls(it)}">${Engine.itemName(it)}${cnt}</span>` +
-        `<span class="ii-desc"> · ${Engine.itemDesc(it)}</span></span>` +
-        `<span class="price">💰 ${price}</span>` +
-        `<span class="ii-btns">` +
-        (canEquip ? `<button class="btn tiny" data-eq="${it.uid}" ${busy || S.phase === 'combat' ? 'disabled' : ''}${S.phase === 'combat' ? ' title="В бою переодевание запрещено"' : ''}>Надеть</button>` : '') +
-        `<button class="btn tiny" data-sell="${it.uid}" ${busy ? 'disabled' : ''}>Продать</button></span></div>`;
-    });
-    if (S.soldBack && S.soldBack.length) {
-      h += '<div class="shop-sec"><h4>Выкупить</h4>';
-      h += '<div class="held-line back-line">Выкуп действителен, пока вы у торговца: на следующей встрече вещь останется проданной.</div>';
-      S.soldBack.forEach((b, i) => {
-        const canBack = S.gold >= b.price && !busy;
-        h += `<div class="inv-item"><span class="ii-ico">${itemIcon(b.item)}</span>` +
-          `<span class="ii-main"><span class="ii-name ${rarCls(b.item)}">${Engine.itemName(b.item)}</span>` +
-          `<span class="ii-desc"> · ${Engine.itemDesc(b.item)}</span></span>` +
-          `<span class="price">💰 ${b.price}</span>` +
-          `<button class="btn tiny" data-back="${i}" ${canBack ? '' : 'disabled'}>Выкупить</button></div>`;
-      });
-      h += '</div>';
-    }
-    h += '</div></div></div>';
-    body.innerHTML = h;
-    // v=20261215j: клик по надетому слоту куклы в лавке — снять вещь для продажи.
-    // Проверки как в инвентаре (v=20261215i): busy + запрет переодевания в бою
-    $$('#shop-body .doll-slot').forEach(sl => {
-      sl.onclick = () => {
-        if (busy) return;
-        if (S.phase === 'combat') { toast('Нельзя переодеваться в бою — вещи меняются вне боя.'); return; }
-        const slot = sl.dataset.slot;
-        if (S.eq[slot]) {
-          issue('unequipItem', slot);
-          saveGame();
-          renderShop();
-        }
-      };
-    });
-    $$('#shop-body [data-buy]').forEach(b => {
-      b.onclick = () => act(() => issue('merchantBuy', parseInt(b.dataset.buy, 10)), renderShop);
-    });
-    $$('#shop-body [data-hold]').forEach(b => {
-      b.onclick = () => act(() => issue('merchantHold', parseInt(b.dataset.hold, 10)), renderShop);
-    });
-    $$('#shop-body [data-back]').forEach(b => {
-      b.onclick = () => act(() => issue('merchantBack', parseInt(b.dataset.back, 10)), renderShop);
-    });
-    $$('#shop-body [data-sell]').forEach(b => {
-      b.onclick = () => act(() => issue('merchantSell', parseInt(b.dataset.sell, 10)), renderShop);
-    });
-    // v=20261215aa — «Надеть» из «Продать»: вернуть снятую вещь обратно на куклу.
-    // Проверки как в инвентаре (v=20261215i): busy + запрет переодевания в бою;
-    // движковый гейт equipItem — вторая линия защиты (профиции брони, двуручная
-    // секира + щит — err приходит сюда и показывается toast'ом)
-    $$('#shop-body [data-eq]').forEach(b => {
-      b.onclick = () => {
-        if (busy) return;
-        if (S.phase === 'combat') { toast('Нельзя переодеваться в бою — вещи меняются вне боя.'); return; }
-        const evs = issue('equipItem', parseInt(b.dataset.eq, 10));
-        const err = (evs || []).find(e => e.t === 'err');
-        if (err) toast(err.msg);
-        saveGame();
-        renderShop();
-        refresh();
-      };
+    showShop(S, {
+      trade({type, args}) { act(() => issue(type, ...args), renderShop); },
+      equip(uid) { changeEquipment(uid, renderShop); },
     });
   }
 
