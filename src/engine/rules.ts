@@ -78,43 +78,18 @@ import {
   merchantSell,
   merchantBack,
 } from './merchant'
-import {
-  santaGift,
-  enterRoom,
-  advance,
-  enterSection,
-  sectionAdvance,
-  sectionExit,
-  openSectionChest,
-  slotBetGold,
-  slotPrice,
-  slotOutcome,
-  slotPrize,
-  slotSpinGold,
-  slotSpinItem,
-  passThreeDoors,
-  openChest,
-  openVaultChest,
-  toCity,
-  tavernEnter,
-  floorPickerOptions,
-  jumpToFloor,
-  useFountain,
-  longRest,
-  shortRest,
-} from './exploration'
-import {
-  currentTurn,
-  isHeroTurn,
-  aliveEnemies,
-  heroTurnStartReset,
-  applyHeroCC,
-  applyDamageToEnemy,
-  grantTalisman,
-  endCombatVictory,
-  applyDamageToHero,
-  heroDies,
-} from './combat'
+import { santaGift, useFountain, longRest, shortRest } from './rest'
+import { enterRoom } from './roomEntry'
+import { advance, passThreeDoors } from './exploration'
+import { enterSection, sectionAdvance, sectionExit, openSectionChest } from './sections'
+import { slotBetGold, slotPrice, slotOutcome, slotPrize, slotSpinGold, slotSpinItem } from './altar'
+import { openChest, openVaultChest } from './chests'
+import { toCity, tavernEnter, floorPickerOptions, jumpToFloor } from './tavern'
+import { currentTurn, isHeroTurn, aliveEnemies, heroTurnStartReset } from './combat'
+import { applyHeroCC } from './savingThrows'
+import { applyDamageToEnemy, applyDamageToHero, heroDies } from './damage'
+import { grantTalisman } from './talisman'
+import { endCombatVictory } from './victory'
 import { guardHeroTurn, pickTarget } from './heroTurn'
 import { playerAttack, flee } from './actions'
 import { useAbility } from './abilities'

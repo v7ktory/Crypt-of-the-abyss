@@ -3,7 +3,8 @@ import { WEAPONS } from '../content/weapons'
 import { ABIL_SHORT } from './data'
 import { ri, rollDice, dieStr, modStr } from './dice'
 import { overLv, heroMod, weaponOf, castAbOf, availableSlot, featUnlocked, lg } from './character'
-import { heroAttackOnce, applyDamageToEnemy } from './combat'
+import { heroAttackOnce } from './heroAttack'
+import { applyDamageToEnemy } from './damage'
 import { afterHeroAction, fleeSuccess, guardStandardAction, pickTarget, retreatError } from './heroTurn'
 
 // Панель проверяет стоимость заранее, атака повторяет проверку после попадания.

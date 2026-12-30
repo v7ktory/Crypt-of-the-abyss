@@ -2,7 +2,8 @@ import type { Enemy, GameEvent, GameState, Spell } from './types'
 import { ABIL_SHORT, DMG_RU } from './data'
 import { ri, rollDice, dieStr, modStr } from './dice'
 import { castAbOf, heroMod, lg, scaleDie, overLv, spellAtkBonus, spellDC } from './character'
-import { applyDamageToEnemy, enemySaveRoll } from './combat'
+import { applyDamageToEnemy } from './damage'
+import { enemySaveRoll } from './savingThrows'
 
 // Стоимость уже списана. Один бросок перегрузки применяется ко всем целям.
 // Смерть и победу обрабатывает applyDamageToEnemy, переход хода остаётся у вызывающего.

@@ -189,6 +189,8 @@ export type GameEvent =
       saved?: boolean
       note?: string
     }
+  | { t: 'loot'; item: Item; from: string }
+  | { t: 'gold'; amt: number; note?: string }
   | { t: 'levelup'; level: number; gains: string[] }
   | { t: 'err'; msg: string }
   | {
@@ -213,11 +215,9 @@ export type GameEvent =
         | 'fled'
         | 'fleeRoll'
         | 'fxnote'
-        | 'gold'
         | 'held'
         | 'jump'
         | 'longrest'
-        | 'loot'
         | 'merchantTalk'
         | 'overchannel'
         | 'react'

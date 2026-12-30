@@ -14,7 +14,10 @@ const actions = {
   endHeroTurn: Engine.endHeroTurn,
   enemyTurn: Engine.enemyTurn,
   advance: Engine.advance,
-  enterRoom: Engine.enterRoom,
+  enterRoom(state: GameState): GameEvent[] {
+    if (state.room || state.roomType || state.section?.active) return [{ t: 'err', msg: 'Поход уже начат.' }]
+    return Engine.enterRoom(state)
+  },
   openChest: Engine.openChest,
   openVaultChest: Engine.openVaultChest,
   enterSection: Engine.enterSection,

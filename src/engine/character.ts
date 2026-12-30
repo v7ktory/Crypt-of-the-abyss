@@ -1,3 +1,4 @@
+import { VAULT_CHESTS } from './roomRules'
 import type { GameEvent, GameState, Spell } from './types'
 import {
   ABIL,
@@ -410,7 +411,7 @@ export function healHero(state: GameState, amt: number, evs: GameEvent[], note: 
 }
 
 export function checkVictory(state: GameState, evs: GameEvent[]) {
-  if (state.won || !state.dragonSlain || (state.vaultChests || 0) < 3) return
+  if (state.won || !state.dragonSlain || (state.vaultChests || 0) < VAULT_CHESTS) return
   state.won = true
   lg(state, '🏆 Страж подземелья повержен, все три сундука сокровищницы открыты!', 'levelup')
   evs.push({ t: 'victoryModal' })
