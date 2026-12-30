@@ -1,3 +1,4 @@
+import { Popup } from '../ui/Popup'
 import { HeroProfile } from '../ui/HeroProfile'
 import { Commands } from '../ui/Commands'
 import { Creation } from '../ui/Creation'
@@ -335,7 +336,7 @@ function Dialogs() {
 
       <div role="status" id="toast" className="hidden"></div>
       <div id="popups"></div>
-      <div id="pop-panel" className="hidden"></div>
+      <Popup />
       <div id="item-tip" className="hidden"></div>
     </>
   )

@@ -789,7 +789,8 @@ a { color: var(--gold); }
   padding: 7px 10px; cursor: pointer; color: var(--text);
 }
 .pp-item:last-child { border-bottom: none; }
-.pp-item:hover:not(:disabled) { background: #241a0c; }
+div.pp-item { cursor: default; }
+button.pp-item:hover:not(:disabled) { background: #241a0c; }
 .pp-item:disabled { opacity: .4; cursor: not-allowed; }
 .pp-name { color: var(--gold2); font-size: 14px; }
 .pp-tag { float: right; font-size: 10.5px; color: var(--dim); border: 1px solid var(--line); border-radius: 8px; padding: 0 7px; margin-top: 2px; }

@@ -70,7 +70,6 @@ export type CombatActions = ReturnType<typeof combatControls> & {
   toggleSmite: () => void
   endTurn: () => void
   flee: () => void
-  showAbilities: (anchor: HTMLButtonElement) => void
   showItems: (anchor: HTMLButtonElement) => void
   showSpells: () => void
   useAbility: (id: string) => void

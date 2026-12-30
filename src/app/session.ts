@@ -1,3 +1,4 @@
+import type { PopupModel } from '../ui/popupView'
 import type { HeroPanel } from '../ui/heroView'
 import type { CombatActions } from '../ui/combatControls'
 import { create } from 'zustand'
@@ -7,7 +8,7 @@ import type { GameState, HeroClass } from '../engine/types'
 interface Session {
   hero?: HeroPanel
   actions?: CombatActions
-  combatMenu?: 'abilities' | 'item'
+  popup?: PopupModel
   settings: Preferences
   screen: string
   busy: boolean

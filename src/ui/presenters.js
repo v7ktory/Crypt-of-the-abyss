@@ -1,3 +1,6 @@
+import { closePopup, togglePopup } from './Popup'
+import { itemRows, wagerRows, wagerSlots } from './popupView'
+import { enemyRows } from './enemyInfo'
 import { gameRect, desktopSize } from '../app/desktop'
 import { combatControls } from './combatControls'
 import { playRest } from '../renderer/rest'
@@ -6,7 +9,7 @@ import {prepareHero} from './Creation'
 import { showSpellbook } from './Spellbook'
 import { healthView, heroEventHp, heroView, signed as fmtB } from './heroView'
 import {showInventory} from './Inventory'
-import {ABIL_SHORT,DMG_RU,CLASSES,SPELLS,ENEMIES,TAVERN_INTRO,TAVERN_CONGRATS,VICTORY,THREE_DOORS,TAVERN_PICKER,CURSE,EPITAPHS} from '../engine/data'
+import {ABIL_SHORT,CLASSES,SPELLS,ENEMIES,TAVERN_INTRO,TAVERN_CONGRATS,VICTORY,THREE_DOORS,TAVERN_PICKER,EPITAPHS} from '../engine/data'
 import { Engine } from '../engine/rules'
 import { dispatch, restore } from '../engine/dispatch'
 import { vault, configure, useSession, patch } from '../app/session'
@@ -43,8 +46,6 @@ export function bindGame(){
   let speed = tempo();                // 1 | 2.2 | 0 (мгновенно)
   let targetUid = null;         // выбранная цель
   let smiteOn = false;          // паладин: кара на выстрел
-  let popupPlacement = null;
-  let popupFor = null;          // какая панель открыта
   let lvlQueue = [];            // отложенные модалки левелапа
   const lastPos = {};           // последние позиции юнитов (для всплывашек после смерти)
   let tdExitOpen = false;       // зал трёх дверей: центральная дверь открыта после выхода из секции
@@ -53,8 +54,6 @@ export function bindGame(){
 
   const ROOM_RU = { combat: 'Бой', boss: 'БОСС', sanctuary: 'Святилище', chest: 'Сундук', merchant: 'Торговец', fountain: 'Фонтан', vault: 'Сокровищница', secret: 'Засада', three_doors: 'Три двери', sectioncombat: 'Коридор', miniboss: '⚔ Мини-босс', keychest: 'Тайник', slot: 'Азартный зал' };
   const DMG_CLS = { fire: 'fire', cold: 'cold', necrotic: 'necrotic', poison: 'poison', radiant: 'radiant', psychic: 'psychic', thunder: 'thunder', acid: 'acid' };
-  // назывательные типы урона для карточек врагов (DMG_RU движка — в творительном падеже, для хроники)
-  const DMG_NOM = { slashing: 'рубящий', piercing: 'колющий', bludgeoning: 'дробящий', fire: 'огонь', cold: 'холод', necrotic: 'некротический', psychic: 'психический', poison: 'яд', thunder: 'гром', radiant: 'излучение', acid: 'кислота', force: 'силовой' };
   const sleep = ms => playback.wait(speed ? ms/speed:0);
   const dmgCls = t => DMG_CLS[t] || 'physical';
   const itemIcon = it => ITEM_ICO[it.kind] || '❓';
@@ -76,12 +75,13 @@ export function bindGame(){
 
   // ─── экраны / модалки / тост ───
   function showScreen(id) {
+    closePopup();
     patch({screen:id})
     ;['scr-title', 'scr-create', 'scr-tavern', 'scr-game', 'scr-death'].forEach(s => $('#' + s).classList.toggle('hidden', s !== id));
     // музыка следует за экраном (music.js): этаж/тип комнаты берём из текущего состояния
     Music.screen(id, S && S.floor, S && S.roomType);
   }
-  function openModal(id) { $('#' + id).classList.remove('hidden'); }
+  function openModal(id) { closePopup(); $('#' + id).classList.remove('hidden'); }
   function closeModal(id) { $('#' + id).classList.add('hidden'); hideItemTip(); }
   function anyModalOpen() { return $$('.modal').some(m => !m.classList.contains('hidden')); }
 
@@ -107,63 +107,7 @@ export function bindGame(){
     setTimeout(() => { d.classList.add('out'); setTimeout(() => d.remove(), 500); }, 3200);
   }
 
-  // ─── выпадающая панель (умения / предметы) ───
-  function showPopup(anchor, items, key, below) {
-    const p = $('#pop-panel');
-    p.innerHTML = '';
-    if (!items.length) p.innerHTML = '<div class="inv-empty">— пусто —</div>';
-    items.forEach(it => {
-      const b = document.createElement('button');
-      b.className = 'pp-item';
-      b.disabled = !!it.disabled;
-      b.innerHTML = `<span class="pp-name">${it.label}${it.tag ? `<span class="pp-tag">${it.tag}</span>` : ''}</span>` +
-        (it.desc ? `<div class="pp-desc">${it.desc}</div>` : '');
-      b.onclick = () => { if (it.onClick) it.onClick(); };
-      p.appendChild(b);
-    });
-    popupFor = key
-    patch({ combatMenu: key === 'abilities' || key === 'item' ? key : undefined })
-    popupPlacement = {anchor, below}
-    positionPopup(anchor, below)
-  }
-  function positionPopup(anchor, below) {
-    const {width, height} = desktopSize()
-    const p = $('#pop-panel')
-    const r = gameRect(anchor)
-    const panel = anchor.closest('#hero-panel')
-    const pw = 430
-    p.style.width = pw + 'px';
-    p.style.left = Math.max(8, Math.min(r.left, width - pw - 8)) + 'px';
-    p.classList.remove('hidden');
-    const ph = p.offsetHeight;
-    if (panel) {
-      p.style.left = (gameRect(panel).right + 8) + 'px'
-      p.style.top = Math.max(8, Math.min(r.top, height - ph - 8)) + 'px'
-      p.style.bottom = 'auto'
-    } else if (below) {   // карточка врага — ниже плиты
-      let top = r.bottom + 8;
-      if (top + ph > height - 8) top = Math.max(8, height - ph - 8);
-      p.style.top = top + 'px'; p.style.bottom = 'auto';
-    } else {
-      let bot = height - r.top + 8;
-      bot = Math.min(bot, height - ph - 8);
-      p.style.bottom = Math.max(8, bot) + 'px'; p.style.top = 'auto';
-    }
-  }
-  function closePopup() {
-    if (useSession.getState().combatMenu) patch({ combatMenu: undefined })
-    $('#pop-panel').classList.add('hidden')
-    popupFor = null
-    popupPlacement = null
-  }
-
-  window.addEventListener('resize', () => {
-    hideItemTip()
-    if (!popupPlacement) return
-    const {anchor, below} = popupPlacement
-    if (anchor.isConnected) positionPopup(anchor, below)
-    else closePopup()
-  })
+  window.addEventListener('resize', hideItemTip)
 
   let tipFor = null;
   function showItemTip(sl) {
@@ -447,7 +391,7 @@ export function bindGame(){
     // пересчёт от текущего золота (старая схема «таяла» цену после каждого проигрыша)
     const price = Engine.slotPrice(S);
     const canGold = price >= 1 && S.gold >= price;
-    const hasItem = ['weapon', 'armor', 'shield', 'cloak', 'ring'].some(k => S.eq[k]);
+    const hasItem = wagerSlots(S).length;
     const d = document.createElement('div');
     d.className = 'slot-machine' + (reelLast ? (reelLast.win ? ' sm-win' : ' sm-lose') : '');
     d.innerHTML =
@@ -456,16 +400,16 @@ export function bindGame(){
       [0, 1, 2].map(i => '<div class="sm-die"><span>' + (reelLast ? reelLast.faces[i] : '❔') + '</span></div>').join('') +
       '</div>' +
       '<div class="sm-bet">' + (canGold ? 'цена: ' + price + ' зол.' : (hasItem ? 'цена: предмет' : 'нечем ставиться')) + '</div>';
-    d.querySelector('.sm-dice').onclick = () => doSlotPlay();
+    d.querySelector('.sm-dice').onclick = doSlotPlay;
     host.appendChild(d);
   }
   // клик по кубикам: золото (если хватает на фиксированную цену при входе),
   // иначе — выбор предмета (v=20261215z)
-  function doSlotPlay() {
+  function doSlotPlay(event) {
     if (busy || !S || S.phase === 'combat' || S.phase === 'dead') return;
     const price = Engine.slotPrice(S);
     if (price >= 1 && S.gold >= price) doSlotSpinGold();
-    else doSlotItemPick();
+    else doSlotItemPick(event);
   }
   function doSlotSpinGold() {
     act(() => issue('slotSpinGold'), () => renderProp());
@@ -473,21 +417,10 @@ export function bindGame(){
   function doSlotSpinItem(slot) {
     act(() => issue('slotSpinItem', slot), () => renderProp());
   }
-  function doSlotItemPick() {
-    const slotRu = { weapon: 'Оружие', armor: 'Броня', shield: 'Щит', cloak: 'Плащ', ring: 'Кольцо' };
-    const items = [];
-    Object.keys(slotRu).forEach(k => {
-      const it = S.eq[k] ? findItem(S.eq[k]) : null;
-      if (!it) return;
-      items.push({
-        label: '🎲 ' + Engine.itemName(it), tag: 'ставка · ' + slotRu[k],
-        desc: 'Отдать этот предмет алтарю. Возврат/удвоение — предмет вернётся; приз-снаряжение придёт ВЗАМЕН предмета; в остальных случаях (пусто, лечение, −хиты, враг) предмет потерян.',
-        onClick: () => { closePopup(); doSlotSpinItem(k); },
-      });
-    });
-    if (!items.length) { toast('Нечем ставиться.'); return; }
-    const anchor = $('#sc-prop .slot-machine') || $('#act-hint');
-    showPopup(anchor, items, 'slotbet', true);
+  function doSlotItemPick(event) {
+    const rows = wagerRows(S, doSlotSpinItem);
+    if (!rows.length) return toast('Нечем ставиться.');
+    togglePopup(event.currentTarget, 'slotbet', rows);
   }
   // Бросок кубиков: кувырок с разнесёнными остановками, отскок и символы исхода,
   // баннер результата и всплывающую ставку. Скорость 0 (мгновенно) — как у других анимаций.
@@ -533,6 +466,7 @@ export function bindGame(){
   }
 
   function renderEnemies() {
+    if (useSession.getState().popup?.kind === 'enemy') closePopup();
     const host = $('#sc-enemies');
     host.innerHTML = '';
     if (!S || S.phase !== 'combat') return;
@@ -555,7 +489,7 @@ export function bindGame(){
         `<div class="e-hptxt">${Math.max(0, e.hp)} / ${e.maxHp}</div></div>` +
         `<div class="e-sprite">${Sprites.svg(base.sprite, 'enemy-sp', {id:e.id})}</div>`;
       // ⓘ — карточка врага; stopPropagation, чтобы не срабатывал выбор цели
-      d.querySelector('.e-info').onclick = ev => { ev.stopPropagation(); showEnemyInfo(e, ev.currentTarget); };
+      d.querySelector('.e-info').onclick = ev => { ev.stopPropagation(); togglePopup(ev.currentTarget, 'enemy', enemyRows(e)); };
       d.onclick = () => { if(busy)return;targetUid = e.uid; renderTargeting(); updateActions(); };
       host.appendChild(d);
     });
@@ -583,59 +517,6 @@ export function bindGame(){
       // на 1 хите), терял отметку только с перерисовкой сцены
       u.classList.toggle('dead-u', hp <= 0);
     });
-  }
-
-  function showEnemyInfo(e, anchor) {
-    const key = 'enemy-' + e.uid;
-    if (popupFor === key) { closePopup(); return; }
-    const base = ENEMIES[e.id];
-    const items = [];
-    items.push({
-      label: (e.boss ? '👑 ' : e.mini ? '⚔ ' : '') + e.name, tag: 'CR ' + base.cr,
-      // v=20261214m: «Тень Бездны» — без опыта и дропа; в карточке «Опыт» не показываем
-      desc: (e.shadow ? 'Отражение твари, забредшей слишком глубоко. Вид: ' + base.name :
-        e.mini ? 'Хранитель секции — опыт и золото ×2. Вид: ' + base.name : e.boss ? 'Страж этажа. Вид: ' + base.name : 'Вид: ' + base.name) +
-        (e.shadow ? '' : ' · Опыт: ' + base.xp) + ' · КД: ' + e.ac + ' · Хиты: ' + Math.max(0, e.hp) + '/' + e.maxHp +
-        ' · Инициатива: ' + fmtB(base.init),
-    });
-    if (e.caster && e.spell) {
-      // «Осквернённые Бездной» (v=20261213k): кастер не бьёт физически и не использует
-      // карточные спецприёмы — вместо них показываем его заклинание Бездны
-      const s = e.spell;
-      items.push({
-        label: '✦ ' + s.name, tag: s.dice + ' · СЛ ' + s.dc,
-        desc: 'Заклинание Бездны (' + (DMG_NOM[s.t] || s.t) + ' урон): спасбросок ' +
-          (ABIL_SHORT[s.save] || s.save) + ', игнорирует КД; половина урона при успехе. Творит каждый раунд.',
-      });
-    } else {
-      (base.attacks || []).forEach(a => {
-        items.push({
-          label: a.name + (a.count > 1 ? ' ×' + a.count : ''),
-          tag: '+' + a.bonus + ' · ' + a.dmg,
-          desc: 'Урон: ' + (DMG_NOM[a.t] || a.t) + (a.ranged ? ' · дальняя атака' : '') +
-            (a.onHit && a.onHit.note ? ' — ' + a.onHit.note : ''),
-        });
-      });
-      (base.special || []).forEach(sp => {
-        const bits = [];
-        if (sp.recharge) bits.push('перезарядка ' + sp.recharge.join('–'));
-        if (sp.cd) bits.push('каждый ' + sp.cd + '-й ход');
-        if (sp.once) bits.push('раз за бой');
-        if (sp.amt) bits.push(sp.amt + ' хитов/ход');
-        items.push({ label: sp.name || 'Регенерация', tag: bits.join(' · '), desc: sp.note || '' });
-      });
-    }
-    if (e.curse) {
-      items.push({
-        label: '☠ Кровавое проклятие', tag: 'комната проклята',
-        desc: '+' + e.curse.atk + ' к атаке, +' + e.curse.dmg +
-          ' урона каждым попаданием, макс. хиты увеличены на ' + Math.round(CURSE.hpPct * 100) + '%.',
-      });
-    }
-    if (base.vuln && base.vuln.length) {
-      items.push({ label: 'Уязвимость', desc: 'Получает увеличенный урон: ' + base.vuln.map(t => DMG_NOM[t] || t).join(', ') });
-    }
-    showPopup(anchor, items, key, true);
   }
 
   function renderTargeting() {
@@ -726,7 +607,7 @@ export function bindGame(){
     if (S.roomType === 'slot') {
       const price = Engine.slotPrice(S);
     if (price >= 1 && S.gold >= price) mk('🎲 Бросить кубы (' + price + ' зол.)', doSlotSpinGold);
-    else if (['weapon', 'armor', 'shield', 'cloak', 'ring'].some(k => S.eq[k])) mk('🎲 Ставка предметом', doSlotItemPick);
+    else if (wagerSlots(S).length) mk('🎲 Ставка предметом', doSlotItemPick);
     }
     // таверна на этажах 20, 30, … — кнопка на всём этаже, вне боя
     if (S.floor >= 20 && S.floor % 10 === 0 && S.phase !== 'combat' && !(S.section && S.section.active)) mk('🍺 В таверну', doTavern);
@@ -734,7 +615,8 @@ export function bindGame(){
 
   const combatHandlers = {
     attack: doAttack, endTurn: doEndTurn, flee: doFlee, toggleSmite,
-    showAbilities, showItems, showSpells, useAbility: doAbility, cast: doCastSpell,
+    showItems(anchor) { togglePopup(anchor, 'item', itemRows(S, doPotion, doScroll)); },
+    showSpells, useAbility: doAbility, cast: doCastSpell,
   };
 
   function updateActions() {
@@ -1659,40 +1541,7 @@ export function bindGame(){
     if (smiteOn) toast('Божественная кара: первое попадание этим ходом потратит ячейку');
   }
 
-  function showItems(anchor) {
-    if (popupFor === 'item') { closePopup(); return; }
-    const pots = S.inv.filter(i => i.kind === 'potion');
-    const scrolls = S.inv.filter(i => i.kind === 'scroll');
-    const items = pots.map(it => ({
-      label: Engine.itemName(it),
-      tag: 'БОНУС',
-      desc: Engine.itemDesc(it),
-      disabled: S.bonusUsed,
-      onClick: () => doPotion(it.uid),
-    })).concat(scrolls.map(it => ({
-      label: Engine.itemName(it),
-      tag: 'ДЕЙСТВИЕ',
-      desc: Engine.itemDesc(it),
-      disabled: false,
-      onClick: () => doScroll(it.uid),
-    })));
-    if (!items.length) items.push({ label: 'Зелий и свитков нет', desc: 'Зелья и свитки падают с врагов и продаются у торговца.', disabled: true });
-    showPopup(anchor, items, 'item');
-  }
-
-  function showAbilities(anchor) {
-    if (popupFor === 'abilities') { closePopup(); return; }
-    const items = useSession.getState().actions.abilities.filter(f => f.id !== 'smite').map(f => ({
-      label: f.name + (f.note ? ' · ' + f.note : ''),
-      tag: f.act === 'bonus' ? 'БОНУС' : f.act === 'free' ? 'БЕСПЛАТНО' : f.act === 'reaction' ? 'РЕАКЦИЯ' : 'ДЕЙСТВИЕ',
-      desc: f.desc,
-      disabled: !!f.note,
-      onClick: () => doAbility(f.id),
-    }));
-    showPopup(anchor, items, 'abilities');
-  }
   function showSpells() {
-    closePopup();
     showSpellbook(S, busy, doCastSpell);
     openModal('modal-spells');
   }
@@ -1919,12 +1768,6 @@ export function bindGame(){
         m.classList.add('hidden');
       });
     });
-    // панель умений/предметов: клик вне — закрыть
-    document.addEventListener('click', e => {
-      const p = $('#pop-panel');
-      if (p.classList.contains('hidden')) return;
-      if (!p.contains(e.target) && !e.target.closest('#btn-abilities,#btn-item')) closePopup();
-    });
     // клик по своему персонажу (герой в сцене / кукла в инвентаре) — весёлый подскок (v=au)
     document.addEventListener('click', e => {
       const host = e.target && e.target.closest ? e.target.closest('#sc-hero, .doll') : null;
@@ -1944,7 +1787,7 @@ export function bindGame(){
       // Escape закрывает окно и после переключения флажка. Поля ввода и списки обрабатывают его сами.
       if (e.target.matches('select, input:not([type="checkbox"])')) return;
       if (e.key === 'Escape') {
-        if (!$('#pop-panel').classList.contains('hidden')) { closePopup(); return; }
+        if (closePopup()) return;
         const open = $$('.modal').filter(m => !m.classList.contains('hidden'));
         if (open.length) {
           const m = open[open.length - 1];
@@ -1954,10 +1797,12 @@ export function bindGame(){
         }
         return;
       }
-      if (e.target.matches('input') || (e.target.closest('button,[role=button]') && e.target.matches(':focus-visible'))) return;
+      if (e.target.matches('input') || e.ctrlKey || e.altKey || e.metaKey) return;
       if (!S || $('#scr-game').classList.contains('hidden') || anyModalOpen() || busy) return;
       if (e.key === 'i' || e.key === 'I' || e.key === 'ш' || e.key === 'Ш') { renderInv(); openModal('modal-inv'); return; }
-      if ((e.key === ' ' || e.key === 'Enter') && !popupFor && useSession.getState().actions?.canAttack) {
+      if (e.target.closest('button,[role=button]') && e.target.matches(':focus-visible')) return;
+      const { popup, actions } = useSession.getState();
+      if ((e.key === ' ' || e.key === 'Enter') && !popup && actions?.canAttack) {
         e.preventDefault();
         $('#btn-attack').click();
       }

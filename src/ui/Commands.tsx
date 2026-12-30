@@ -1,3 +1,5 @@
+import { togglePopup } from './Popup'
+import { abilityRows } from './popupView'
 import { useSession } from '../app/session'
 import { HeroActions } from './HeroActions'
 
@@ -78,7 +80,7 @@ function Command({
 
 export function Commands() {
   const actions = useSession((s) => s.actions)
-  const menu = useSession((s) => s.combatMenu)
+  const menu = useSession((s) => s.popup?.kind)
   return (
     <div className="hero-actions">
       <div id="act-combat" className={actions ? '' : 'hidden'}>
@@ -118,7 +120,10 @@ export function Commands() {
           extra="hero-book"
           expanded={menu === 'abilities'}
           disabled={!actions?.standard}
-          activate={actions?.showAbilities}
+          activate={
+            actions &&
+            ((anchor) => togglePopup(anchor, 'abilities', abilityRows(actions.abilities, actions.useAbility)))
+          }
         />
         <Command
           id="spells"
