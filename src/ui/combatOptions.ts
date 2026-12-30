@@ -1,4 +1,4 @@
-import { availableSlot } from '../engine/character'
+import { smiteCost } from '../engine/actions'
 import { retreatError } from '../engine/heroTurn'
 import { spellCost } from '../engine/spells'
 import { CLASSES } from '../content/classes'
@@ -15,15 +15,6 @@ export type CombatOption = {
   badge?: string
   pressed?: boolean
 }
-export interface CombatActions {
-  ready: boolean
-  secondCast: boolean
-  abilities: CombatOption[]
-  spells: CombatOption[]
-  useAbility: (id: string) => void
-  cast: (id: string) => void
-}
-
 // Single source for the sidebar, the skill menu and the spellbook. The engine
 // still validates every action, including actions invoked via keyboard.
 export function abilityOptions(s: GameState, smite: boolean): CombatOption[] {
@@ -47,7 +38,12 @@ export function abilityOptions(s: GameState, smite: boolean): CombatOption[] {
       if (badges[id] <= 0) note = 'истрат.'
       if (id === 'flameblade' && s.flameBlade) note = 'уже пылает'
       if (id === 'quicken' && s.fx.quickenReady) note = 'уже готово'
-      if (id === 'smite' && availableSlot(s, 1) === -1) note = 'Ячеек заклинаний нет'
+      if (id === 'smite') {
+        const { slot, error } = smiteCost(s)
+        if (slot < 0) note = 'Ячеек заклинаний нет'
+        else if (s.smitedThisTurn) note = 'Кара уже использована'
+        else if (error) note = 'Кара недоступна: ' + error
+      }
       if (id === 'melt') {
         if (s.sorcPts < 2) note = 'нужно 2 очка'
         else if (!s.slotsUsed[0]) note = 'ячейки 1-го круга целы'

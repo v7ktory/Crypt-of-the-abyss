@@ -1,3 +1,4 @@
+import { useSession } from '../app/session'
 import { HeroActions } from './HeroActions'
 
 const icons = {
@@ -15,16 +16,45 @@ const icons = {
   inv2: 'M6 7V5a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v2M4 8l3-3h10l3 3v13H4zM4 11h16m-10 0v3h4v-3m-7 6h10',
 }
 
-function Command({ id, label, extra = '' }: { id: keyof typeof icons; label: string; extra?: string }) {
-  const hasMenu = id === 'abilities' || id === 'item'
+interface CommandProps {
+  id: keyof typeof icons
+  label: string
+  extra?: string
+  hidden?: boolean
+  disabled?: boolean
+  pressed?: boolean
+  expanded?: boolean
+  title?: string
+  weapon?: string
+  chance?: string
+  activate?: (anchor: HTMLButtonElement) => void
+}
+
+function Command({
+  id,
+  label,
+  extra = '',
+  hidden,
+  disabled,
+  pressed,
+  expanded,
+  title,
+  weapon,
+  chance,
+  activate,
+}: CommandProps) {
   return (
     <button
-      aria-controls={hasMenu ? 'pop-panel' : undefined}
-      aria-expanded={hasMenu ? false : undefined}
+      aria-controls={expanded !== undefined ? 'pop-panel' : undefined}
+      aria-expanded={expanded}
+      aria-pressed={pressed}
       id={'btn-' + id}
       type="button"
-      className={'btn act ' + extra}
-      aria-label={label}
+      className={'btn act ' + extra + (hidden ? ' hidden' : '') + (pressed ? ' on' : '')}
+      aria-label={id === 'attack' ? (title ?? label) : label}
+      title={title}
+      disabled={disabled}
+      onClick={activate && ((event) => activate(event.currentTarget))}
     >
       <svg
         viewBox="0 0 24 24"
@@ -39,27 +69,82 @@ function Command({ id, label, extra = '' }: { id: keyof typeof icons; label: str
       </svg>
       <span className="command-name">
         {id === 'smite' ? 'Кара' : label}
-        {id === 'attack' && <small id="attack-weapon" />}
+        {id === 'attack' && <small id="attack-weapon">{weapon}</small>}
       </span>
-      {id === 'attack' && <span id="attack-chance" />}
+      {id === 'attack' && <span id="attack-chance">{chance}</span>}
     </button>
   )
 }
+
 export function Commands() {
+  const actions = useSession((s) => s.actions)
+  const menu = useSession((s) => s.combatMenu)
   return (
     <div className="hero-actions">
-      <div id="act-combat" className="hidden">
+      <div id="act-combat" className={actions ? '' : 'hidden'}>
         <div className="primary-move">
-          <Command id="attack" label="Атака" extra="gold" />
-          <Command id="smite" label="Божественная кара" extra="hidden" />
-          <Command id="endturn" label="Завершить ход" extra="hidden gold" />
+          <Command
+            id="attack"
+            label="Атака"
+            extra="gold"
+            title={actions?.attackLabel}
+            weapon={actions?.weapon}
+            chance={actions?.chance}
+            hidden={actions?.secondCast}
+            disabled={!actions?.canAttack}
+            activate={actions?.attack}
+          />
+          <Command
+            id="smite"
+            label="Божественная кара"
+            hidden={!actions?.showSmite}
+            title={actions?.smiteNote}
+            pressed={actions?.smiteActive}
+            disabled={!actions?.canSmite}
+            activate={actions?.toggleSmite}
+          />
+          <Command
+            id="endturn"
+            label="Завершить ход"
+            extra="gold"
+            hidden={!actions?.secondCast}
+            disabled={!actions?.canEndTurn}
+            activate={actions?.endTurn}
+          />
         </div>
-        <Command id="abilities" label="Умения" extra="hero-book" />
-        <Command id="spells" label="Заклинания" />
-        <Command id="item" label="Предмет" />
-        <Command id="flee" label="Бежать" extra="red" />
+        <Command
+          id="abilities"
+          label="Умения"
+          extra="hero-book"
+          expanded={menu === 'abilities'}
+          disabled={!actions?.standard}
+          activate={actions?.showAbilities}
+        />
+        <Command
+          id="spells"
+          label="Заклинания"
+          extra={actions?.hasSpells ? 'hero-book' : ''}
+          title={actions?.hasSpells ? undefined : 'Нет заклинаний'}
+          disabled={!actions?.canCast}
+          activate={actions?.showSpells}
+        />
+        <Command
+          id="item"
+          label="Предмет"
+          expanded={menu === 'item'}
+          disabled={!actions?.standard}
+          activate={actions?.showItems}
+        />
+        <Command
+          id="flee"
+          label="Бежать"
+          extra="red"
+          title={actions?.retreat ?? undefined}
+          disabled={!actions?.canFlee}
+          activate={actions?.flee}
+        />
       </div>
-      <HeroActions />
+      {actions && <HeroActions model={actions} />}
       <div id="actionbar" className="hidden">
         <div id="act-explore">
           <Command id="advance" label="Идти дальше" extra="gold" />

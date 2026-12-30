@@ -74,6 +74,9 @@ test('combat frame stays fixed while both fighters approach, strike and retreat'
   const frames = await recordFrames(page)
   await page.click('#btn-attack')
   await expect(page.locator('#skip')).toBeVisible()
+  await expect(page.locator('#btn-attack')).toBeDisabled()
+  await expect(page.locator('#btn-item')).toBeDisabled()
+  await expect(page.locator('#attack-chance')).toBeEmpty()
   // Two complete round trips on software WebGL can take over 25s with tracing.
   await expect(page.locator('#btn-attack')).toBeEnabled({ timeout: 45000 })
   const { bounds, tracks } = await frames.evaluate((stop) => stop())
@@ -88,6 +91,37 @@ test('combat frame stays fixed while both fighters approach, strike and retreat'
     expect(path.length - top - 1).toBeGreaterThan(3)
     expect(path.at(-1)).toBe(0)
   }
+})
+
+test('target selection updates attack odds and keyboard actions respect open menus', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await open(page)
+  const attack = page.locator('#btn-attack')
+  const chance = page.locator('#attack-chance')
+  await expect(page.locator('#btn-flee')).toBeDisabled()
+  await expect(page.locator('#btn-spells')).toBeDisabled()
+  await expect(chance).toHaveText(/\d+%/)
+  const first = await chance.textContent()
+  await page.locator('.enemy-unit[data-uid="6"]').click()
+  await expect(page.locator('#combat-hint')).toContainText('Кобольд')
+  await expect(chance).not.toHaveText(first!)
+  await expect(attack).toHaveAccessibleName(
+    'Атака · ' +
+      (await page.locator('#attack-weapon').textContent()) +
+      ' · Попадание ' +
+      (await chance.textContent()),
+  )
+
+  const log = page.locator('#log')
+  const before = await log.innerText()
+  await page.click('#btn-item')
+  await page.locator('#btn-item').blur()
+  await page.keyboard.press('Space')
+  await expect(page.locator('#pop-panel')).toBeVisible()
+  expect(await log.innerText()).toBe(before)
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Enter')
+  await expect.poll(() => log.innerText()).not.toBe(before)
 })
 
 test('sidebar skills share charges and bonus restrictions with the menu', async ({ page }) => {
@@ -135,6 +169,13 @@ test('sidebar spellbook and quick cast keep the room fixed through a second cast
   await expect(endTurn).toBeVisible()
   await expect(endTurn).toBeEnabled()
   await expect(attack).toBeHidden()
+  await expect(attack).toBeDisabled()
+  for (const id of ['abilities', 'item', 'flee']) await expect(page.locator('#btn-' + id)).toBeDisabled()
+  await expect(page.locator('#btn-spells')).toBeEnabled()
+  await page.locator('[data-hero-spell=fireball]').blur()
+  await page.keyboard.press('Space')
+  await expect(endTurn).toBeEnabled()
+  await expect(page.locator('#combat-hint')).toContainText('Второе заклинание')
   const endPosition = await endTurn.boundingBox()
   expect(Math.abs(endPosition!.x - attackPosition!.x)).toBeLessThan(2)
   expect(Math.abs(endPosition!.y - attackPosition!.y)).toBeLessThan(2)

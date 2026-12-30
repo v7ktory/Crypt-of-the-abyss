@@ -1,5 +1,5 @@
 import { gameRect, desktopSize } from '../app/desktop'
-import { abilityOptions, spellOptions } from './combatOptions'
+import { combatControls } from './combatControls'
 import { playRest } from '../renderer/rest'
 import { revealChest } from '../renderer/treasure'
 import {prepareHero} from './Creation'
@@ -9,7 +9,6 @@ import {showInventory} from './Inventory'
 import {ABIL_SHORT,DMG_RU,CLASSES,SPELLS,ENEMIES,TAVERN_INTRO,TAVERN_CONGRATS,VICTORY,THREE_DOORS,TAVERN_PICKER,CURSE,EPITAPHS} from '../engine/data'
 import { Engine } from '../engine/rules'
 import { dispatch, restore } from '../engine/dispatch'
-import { odds } from '../engine/odds'
 import { vault, configure, useSession, patch } from '../app/session'
 import { HeroMotion } from '../renderer/hero-motion'
 import { Materials } from '../renderer/materials'
@@ -122,17 +121,10 @@ export function bindGame(){
       b.onclick = () => { if (it.onClick) it.onClick(); };
       p.appendChild(b);
     });
-    setPopupTrigger(false)
     popupFor = key
-    setPopupTrigger(true)
+    patch({ combatMenu: key === 'abilities' || key === 'item' ? key : undefined })
     popupPlacement = {anchor, below}
     positionPopup(anchor, below)
-  }
-  function popupTrigger() {
-    return popupFor === 'abilities' || popupFor === 'item' ? $('#btn-' + popupFor) : null
-  }
-  function setPopupTrigger(open) {
-    popupTrigger()?.setAttribute('aria-expanded', String(open))
   }
   function positionPopup(anchor, below) {
     const {width, height} = desktopSize()
@@ -159,7 +151,7 @@ export function bindGame(){
     }
   }
   function closePopup() {
-    setPopupTrigger(false)
+    if (useSession.getState().combatMenu) patch({ combatMenu: undefined })
     $('#pop-panel').classList.add('hidden')
     popupFor = null
     popupPlacement = null
@@ -740,54 +732,26 @@ export function bindGame(){
     if (S.floor >= 20 && S.floor % 10 === 0 && S.phase !== 'combat' && !(S.section && S.section.active)) mk('🍺 В таверну', doTavern);
   }
 
+  const combatHandlers = {
+    attack: doAttack, endTurn: doEndTurn, flee: doFlee, toggleSmite,
+    showAbilities, showItems, showSpells, useAbility: doAbility, cast: doCastSpell,
+  };
+
   function updateActions() {
     if (!S) return;
     $('#btn-inv').disabled=busy
     $('#btn-menu').disabled=busy
     const combat = showCombatPanel();
     const dead = !finishingCombat && S.phase === 'dead';
-    $('#act-combat').classList.toggle('hidden', !combat || dead);
+    const controls = combat ? combatControls(S, { busy, finishingCombat, targetUid, smiteOn }) : undefined;
+    smiteOn = controls?.smiteActive ?? false;
+    patch({ actions: controls ? { ...controls, ...combatHandlers } : undefined });
+
     $('#actionbar').classList.toggle('hidden', combat || dead);
-    const heroTurn = combat && Engine.isHeroTurn(S) && !busy && !dead;
-    const offerLock = combat && !!S.cast2Offered;
-    // боевые кнопки
-    const w = findItem(S.eq.weapon);
-    const enemy = S.enemies.find(e => e.uid === targetUid)
-    const weapon = w ? Engine.itemName(w) + ' ' + fmtB(Engine.heroAttackBonus(S)) : 'Без оружия'
-    const hit = heroTurn && enemy && !offerLock ? Math.round(odds(S, enemy)*100) + '%' : ''
-    $('#attack-weapon').textContent = weapon
-    $('#attack-chance').textContent = hit
-    const attackName = 'Атака · ' + weapon + (hit ? ' · Попадание ' + hit : '')
-    $('#btn-attack').title = attackName
-    $('#btn-attack').setAttribute('aria-label', attackName)
-    $('#btn-attack').classList.toggle('hidden', offerLock)
-    $('#btn-attack').disabled = !heroTurn || offerLock;
-    const canSmite = S.cls === 'paladin' && Engine.slotsLeft(S).some(x => x > 0);
-    $('#btn-smite').classList.toggle('hidden', !canSmite);
-    $('#btn-smite').disabled = !heroTurn || offerLock;
-    $('#btn-smite').classList.toggle('on', smiteOn);
-    $('#btn-smite').setAttribute('aria-pressed',String(smiteOn))
-    $('#btn-spells').classList.toggle('hero-book', !!Object.keys(CLASSES[S.cls].spells).length)
-    $('#btn-abilities').disabled = !heroTurn || offerLock;
-    $('#btn-spells').disabled = !heroTurn || !Object.keys(CLASSES[S.cls].spells).length;
-    $('#btn-item').disabled = !heroTurn || offerLock;
-    // «Завершить ход» видна, только когда чародею предложено второе заклинание за очко
-    $('#btn-endturn').classList.toggle('hidden', !(combat && S.cls === 'sorcerer' && !!S.cast2Offered));
-    $('#btn-endturn').disabled = !heroTurn;
-    $('#btn-flee').disabled = !heroTurn || offerLock || S.room <= 1;   // из первой комнаты отступать некуда
-    // исследовательские кнопки
     $$('#act-explore .btn').forEach(b => b.disabled = busy || dead);
-    // подсказка
     let hint = '';
-    if (!dead) {
-      if (combat) {
-        if (heroTurn) {
-          hint = 'Ваш ход' + (enemy ? ' · ' + enemy.name : '') + (smiteOn ? ' · Кара' : '');
-          if (offerLock) hint = S.cast2On !== false
-            ? '⚡ Второе заклинание за 1 очко или завершите ход без траты'
-            : 'Второе заклинание отключено — завершите ход';
-        } else hint = finishingCombat ? 'Конец боя' : 'Ход противника…';
-      } else if (S.section && S.section.active) {
+    if (!combat && !dead) {
+      if (S.section && S.section.active) {
         hint = 'Тёмный коридор: ' + S.section.idx + '/' + S.section.len +
           (S.roomType === 'keychest' ? ' — сундук с ключом и выход.'
             : S.roomType === 'slot' ? ' — игровой автомат: ' + (Engine.slotPrice(S) >= 1 && S.gold >= Engine.slotPrice(S) ? 'цена ' + Engine.slotPrice(S) + ' зол. (фикс при входе)' : 'ставка предметом (золота не хватает)') + '.'
@@ -800,18 +764,7 @@ export function bindGame(){
         hint = S.roomType === 'combat' || S.roomType === 'boss' || S.roomType === 'secret' ? 'Комната очищена — дверь впереди открыта.' : 'Здесь спокойно. Отдыхайте и идите дальше.';
       }
     }
-    $('#combat-hint').textContent = combat ? hint : ''
-    $('#combat-hint').title = combat ? hint : ''
-    $('#act-hint').textContent = combat ? '' : hint
-    $('#btn-flee').title=S.room===1?'Из первой комнаты нет выхода':''
-    $('#btn-spells').title=!Object.keys(CLASSES[S.cls].spells).length?'Нет заклинаний':''
-
-    patch({ actions: combat ? {
-      ready: heroTurn, secondCast: offerLock,
-      abilities: abilityOptions(S, smiteOn), spells: spellOptions(S),
-      useAbility: doAbility,
-      cast(id) { doCastSpell(id); },
-    } : undefined });
+    $('#act-hint').textContent = hint;
   }
 
   function cast2Toggle() {
@@ -1700,9 +1653,36 @@ export function bindGame(){
   }
 
   // ═══ УМЕНИЯ И ЗАКЛИНАНИЯ ═══
+  function toggleSmite() {
+    smiteOn = !smiteOn;
+    updateActions();
+    if (smiteOn) toast('Божественная кара: первое попадание этим ходом потратит ячейку');
+  }
+
+  function showItems(anchor) {
+    if (popupFor === 'item') { closePopup(); return; }
+    const pots = S.inv.filter(i => i.kind === 'potion');
+    const scrolls = S.inv.filter(i => i.kind === 'scroll');
+    const items = pots.map(it => ({
+      label: Engine.itemName(it),
+      tag: 'БОНУС',
+      desc: Engine.itemDesc(it),
+      disabled: S.bonusUsed,
+      onClick: () => doPotion(it.uid),
+    })).concat(scrolls.map(it => ({
+      label: Engine.itemName(it),
+      tag: 'ДЕЙСТВИЕ',
+      desc: Engine.itemDesc(it),
+      disabled: false,
+      onClick: () => doScroll(it.uid),
+    })));
+    if (!items.length) items.push({ label: 'Зелий и свитков нет', desc: 'Зелья и свитки падают с врагов и продаются у торговца.', disabled: true });
+    showPopup(anchor, items, 'item');
+  }
+
   function showAbilities(anchor) {
     if (popupFor === 'abilities') { closePopup(); return; }
-    const items = abilityOptions(S, smiteOn).filter(f => f.id !== 'smite').map(f => ({
+    const items = useSession.getState().actions.abilities.filter(f => f.id !== 'smite').map(f => ({
       label: f.name + (f.note ? ' · ' + f.note : ''),
       tag: f.act === 'bonus' ? 'БОНУС' : f.act === 'free' ? 'БЕСПЛАТНО' : f.act === 'reaction' ? 'РЕАКЦИЯ' : 'ДЕЙСТВИЕ',
       desc: f.desc,
@@ -1923,42 +1903,6 @@ export function bindGame(){
     $('#btn-inv2').onclick = () => { renderInv(); openModal('modal-inv'); };
     $('#btn-rules').onclick = () => openModal('modal-rules');
     $('#btn-menu').onclick = () => { if(busy)return; renderMenu(); openModal('modal-menu'); };
-    // боевые кнопки
-    $('#btn-attack').onclick = doAttack;
-    $('#btn-endturn').onclick = doEndTurn;
-    $('#btn-smite').onclick = () => {
-      if (!Engine.slotsLeft(S).some(x => x > 0)) { toast('Ячеек заклинаний нет'); return; }
-      smiteOn = !smiteOn;
-      updateActions();
-      if (smiteOn) toast('Божественная кара: первое попадание этим ходом потратит ячейку');
-    };
-    $('#btn-abilities').onclick = e => {
-      e.stopPropagation();
-      showAbilities(e.currentTarget);
-    };
-    $('#btn-spells').onclick = showSpells;
-    $('#btn-item').onclick = e => {
-      e.stopPropagation();
-      if (popupFor === 'item') { closePopup(); return; }
-      const pots = S.inv.filter(i => i.kind === 'potion');
-      const scrolls = S.inv.filter(i => i.kind === 'scroll');
-      const items = pots.map(it => ({
-        label: Engine.itemName(it),
-        tag: 'БОНУС',
-        desc: Engine.itemDesc(it),
-        disabled: S.bonusUsed,
-        onClick: () => doPotion(it.uid),
-      })).concat(scrolls.map(it => ({
-        label: Engine.itemName(it),
-        tag: 'ДЕЙСТВИЕ',
-        desc: Engine.itemDesc(it),
-        disabled: false,
-        onClick: () => doScroll(it.uid),
-      })));
-      if (!items.length) items.push({ label: 'Зелий и свитков нет', desc: 'Зелья и свитки падают с врагов и продаются у торговца.', disabled: true });
-      showPopup($('#btn-item'), items, 'item');
-    };
-    $('#btn-flee').onclick = doFlee;
     // исследовательские кнопки
     $('#btn-advance').onclick = doAdvance;
     $('#btn-shortrest').onclick = () => { renderRest(); openModal('modal-rest'); };
@@ -2013,8 +1957,9 @@ export function bindGame(){
       if (e.target.matches('input') || (e.target.closest('button,[role=button]') && e.target.matches(':focus-visible'))) return;
       if (!S || $('#scr-game').classList.contains('hidden') || anyModalOpen() || busy) return;
       if (e.key === 'i' || e.key === 'I' || e.key === 'ш' || e.key === 'Ш') { renderInv(); openModal('modal-inv'); return; }
-      if (S.phase === 'combat' && Engine.isHeroTurn(S)) {
-        if ((e.key === ' ' || e.key === 'Enter') && !popupFor) { e.preventDefault(); $('#btn-attack').click(); }
+      if ((e.key === ' ' || e.key === 'Enter') && !popupFor && useSession.getState().actions?.canAttack) {
+        e.preventDefault();
+        $('#btn-attack').click();
       }
     });
   }

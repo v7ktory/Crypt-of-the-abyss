@@ -1,4 +1,4 @@
-import { useSession } from '../app/session'
+import type { CombatActions } from './combatControls'
 import type { CombatOption } from './combatOptions'
 
 // Short captions keep the sigils legible in the three-column spellbook.
@@ -86,12 +86,9 @@ function ActionKey({
     </button>
   )
 }
-export function HeroActions() {
-  const model = useSession((s) => s.actions)
-  if (!model) return null
-  const { ready, secondCast, abilities, spells, useAbility, cast } = model
+export function HeroActions({ model }: { model: CombatActions }) {
+  const { standard, canCast, abilities, spells, useAbility, cast } = model
   const skills = abilities.filter((f) => f.act !== 'reaction' && f.id !== 'smite')
-  const locked = !ready || secondCast
   if (!skills.length && !spells.length)
     return <p className="skill-unlock">Активные навыки откроются на 2-м уровне</p>
   const label = 'Быстрый доступ'
@@ -101,13 +98,13 @@ export function HeroActions() {
       <div className="quick-keys">
         <div className="hero-skills">
           {skills.map((f) => (
-            <ActionKey key={f.id} item={f} spell={false} locked={locked} activate={useAbility} />
+            <ActionKey key={f.id} item={f} spell={false} locked={!standard} activate={useAbility} />
           ))}
         </div>
         {!!spells.length && (
           <div className="hero-spells">
             {spells.map((sp) => (
-              <ActionKey key={sp.id} item={sp} spell locked={!ready} activate={cast} />
+              <ActionKey key={sp.id} item={sp} spell locked={!canCast} activate={cast} />
             ))}
           </div>
         )}

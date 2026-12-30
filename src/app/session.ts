@@ -1,5 +1,5 @@
 import type { HeroPanel } from '../ui/heroView'
-import type { CombatActions } from '../ui/combatOptions'
+import type { CombatActions } from '../ui/combatControls'
 import { create } from 'zustand'
 import { Vault, type Warning } from '../persistence/vault'
 import { defaults, type Preferences } from '../persistence/schema'
@@ -7,6 +7,7 @@ import type { GameState, HeroClass } from '../engine/types'
 interface Session {
   hero?: HeroPanel
   actions?: CombatActions
+  combatMenu?: 'abilities' | 'item'
   settings: Preferences
   screen: string
   busy: boolean

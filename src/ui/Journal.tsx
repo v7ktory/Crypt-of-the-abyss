@@ -52,11 +52,14 @@ function TurnOrder() {
 }
 
 export function Details() {
+  const hint = useSession((s) => s.actions?.hint)
   const summary = useSession((s) => s.runSummary)
   return (
     <>
       <div className="turn-line">
-        <div id="combat-hint" role="status"></div>
+        <div id="combat-hint" role="status" title={hint}>
+          {hint}
+        </div>
         <div id="init-strip">
           <TurnOrder />
         </div>

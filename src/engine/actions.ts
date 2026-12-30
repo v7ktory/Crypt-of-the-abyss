@@ -6,6 +6,18 @@ import { overLv, heroMod, weaponOf, castAbOf, availableSlot, featUnlocked, lg } 
 import { heroAttackOnce, applyDamageToEnemy } from './combat'
 import { afterHeroAction, fleeSuccess, guardStandardAction, pickTarget, retreatError } from './heroTurn'
 
+// Панель проверяет стоимость заранее, атака повторяет проверку после попадания.
+export function smiteCost(state: GameState) {
+  const w = weaponOf(state)
+  const wd = w ? WEAPONS[w.id] : null
+  const slot = availableSlot(state, 1)
+  let error = ''
+  if (state.bonusUsed) error = 'бонусное действие уже использовано.'
+  else if (!wd || wd.ranged) error = 'нужно оружие ближнего боя.'
+  else if (slot < 0) error = 'все ячейки заклинаний истраты.'
+  return { slot, error }
+}
+
 // opts: {target, smite}
 export function playerAttack(state: GameState, opts: Options): GameEvent[] {
   opts = opts || {}
@@ -32,15 +44,9 @@ export function playerAttack(state: GameState, opts: Options): GameEvent[] {
     e.alive &&
     state.phase === 'combat'
   ) {
-    const w = weaponOf(state)
-    const wd = w ? WEAPONS[w.id] : null
-    const lvl = availableSlot(state, 1)
-    if (state.bonusUsed) {
-      evs.push({ t: 'err', msg: 'Божественная кара не сработала: бонусное действие уже использовано.' })
-    } else if (!wd || wd.ranged) {
-      evs.push({ t: 'err', msg: 'Божественная кара не сработала: нужно оружие ближнего боя.' })
-    } else if (lvl < 0) {
-      evs.push({ t: 'err', msg: 'Божественная кара не сработала: все ячейки заклинаний истраты.' })
+    const { slot: lvl, error } = smiteCost(state)
+    if (error) {
+      evs.push({ t: 'err', msg: 'Божественная кара не сработала: ' + error })
     } else {
       state.slotsUsed[lvl] += 1
       state.bonusUsed = true

@@ -5,20 +5,18 @@ import { floorOf } from './dungeon'
 import { endCombatEffects } from './effects'
 
 // ─── действия героя в бою ───
+export function heroTurnError(state: GameState) {
+  if (state.phase !== 'combat') return 'Сейчас не бой.'
+  if (!isHeroTurn(state)) return 'Сейчас не ваш ход.'
+  if (state.fx.paralysis > 0 || state.fx.charm > 0) return 'Вы не можете действовать.'
+  return null
+}
+
 export function guardHeroTurn(state: GameState, evs: GameEvent[]) {
-  if (state.phase !== 'combat') {
-    evs.push({ t: 'err', msg: 'Сейчас не бой.' })
-    return false
-  }
-  if (!isHeroTurn(state)) {
-    evs.push({ t: 'err', msg: 'Сейчас не ваш ход.' })
-    return false
-  }
-  if (state.fx.paralysis > 0 || state.fx.charm > 0) {
-    evs.push({ t: 'err', msg: 'Вы не можете действовать.' })
-    return false
-  }
-  return true
+  const msg = heroTurnError(state)
+  if (!msg) return true
+  evs.push({ t: 'err', msg })
+  return false
 }
 
 // Пока чародей выбирает второе заклинание, доступны только магия и отказ.
