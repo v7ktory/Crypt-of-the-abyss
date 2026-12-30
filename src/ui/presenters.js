@@ -4,14 +4,13 @@ import { playRest } from '../renderer/rest'
 import { revealChest } from '../renderer/treasure'
 import {prepareHero} from './Creation'
 import { showSpellbook } from './Spellbook'
-import { spellSlots } from './spellbookView'
+import { healthView, heroEventHp, heroView, signed as fmtB } from './heroView'
 import {showInventory} from './Inventory'
-import {ABIL as ABILS,ABIL_SHORT,DMG_RU,MAX_HARD_LEVEL,xpForLevel,CLASSES,SPELLS,FEATS,ENEMIES,TAVERN_INTRO,TAVERN_CONGRATS,VICTORY,THREE_DOORS,TAVERN_PICKER,CURSE,EPITAPHS} from '../engine/data'
+import {ABIL_SHORT,DMG_RU,CLASSES,SPELLS,ENEMIES,TAVERN_INTRO,TAVERN_CONGRATS,VICTORY,THREE_DOORS,TAVERN_PICKER,CURSE,EPITAPHS} from '../engine/data'
 import { Engine } from '../engine/rules'
 import { dispatch, restore } from '../engine/dispatch'
 import { odds } from '../engine/odds'
 import { vault, configure, useSession, patch } from '../app/session'
-import { HeroArt } from '../renderer/heroes'
 import { HeroMotion } from '../renderer/hero-motion'
 import { Materials } from '../renderer/materials'
 import { Sprites } from '../renderer/sprites'
@@ -57,8 +56,6 @@ export function bindGame(){
   const DMG_CLS = { fire: 'fire', cold: 'cold', necrotic: 'necrotic', poison: 'poison', radiant: 'radiant', psychic: 'psychic', thunder: 'thunder', acid: 'acid' };
   // назывательные типы урона для карточек врагов (DMG_RU движка — в творительном падеже, для хроники)
   const DMG_NOM = { slashing: 'рубящий', piercing: 'колющий', bludgeoning: 'дробящий', fire: 'огонь', cold: 'холод', necrotic: 'некротический', psychic: 'психический', poison: 'яд', thunder: 'гром', radiant: 'излучение', acid: 'кислота', force: 'силовой' };
-  // покупка очков (point buy 5e): бюджет 27, значения 8–15
-  const fmtB = b => (b >= 0 ? '+' + b : '−' + Math.abs(b));
   const sleep = ms => playback.wait(speed ? ms/speed:0);
   const dmgCls = t => DMG_CLS[t] || 'physical';
   const itemIcon = it => ITEM_ICO[it.kind] || '❓';
@@ -672,30 +669,16 @@ export function bindGame(){
   }
 
   // ═══ ПАНЕЛИ ═══
-  function statusChips() {
-    const fx = S.fx, out = [];
-    if (fx.bless > 0) out.push(['Благословение', 'good']);
-    if (fx.concSpell) out.push(['Конц.: ' + (SPELLS[fx.concSpell] ? SPELLS[fx.concSpell].name : ''), 'good']);
-    if (fx.favor > 0) out.push(['Благодать +1d4', 'good']);
-    if (fx.acSof > 0) out.push(['Щит веры +2 КД', 'good']);
-    if (fx.shieldBuff) out.push(['Щит +2 КД', 'good']);
-    if (fx.invis > 0) out.push(['Невидимость', 'good']);
-    if (fx.images > 0) out.push(['Отражения ×' + fx.images, 'good']);
-    if (fx.advNext) out.push(['Преимущество', 'good']);
-    if (fx.hidden) out.push(['Скрыт', 'good']);
-    if (fx.biHeld) out.push(['Вдохновение ' + fx.biHeld, 'good']);
-    if (fx.quickenReady) out.push(['Ускор. заклинание', 'good']);
-    if (S.cls === 'fighter' && S.flameBlade && S.phase === 'combat') out.push(['🔥 Пламенный клинок', 'good']);   // v=20261215ab
-    if (S.cast2Offered && S.cast2On !== false) out.push(['⚡ 2-е заклинание · −1 очко', 'good']);
-    if (fx.paralysis > 0) out.push(['Паралич', 'bad']);
-    if (fx.charm > 0) out.push(['Очарован', 'bad']);
-    if (fx.poison > 0) out.push(['Яд −2 к атаке', 'bad']);
-    if (fx.curse > 0) out.push(['Проклятие −2 к спасам', 'bad']);
-    if (S.bonusUsed && S.phase === 'combat') out.push(['бонус истрат.', '']);
-    return out;
+  function renderHero(profile) {
+    const hp = visHeroHp ?? S.hp;
+    const previous = useSession.getState().hero;
+    if (previous?.profile === profile && previous.health.current === hp) return;
+    const health = healthView(hp, S.maxHp);
+    $('#scene').classList.toggle('wounded', health.wounded);
+    patch({ hero: { profile, health, toggleCast: cast2Toggle } });
   }
 
-  function refresh() {
+  function refresh(profile) {
     if (!S) return;
     refreshHeroSprite();   // v=20261215ab: модель «Пламенного клинка» (смена при активации/гашении; ключ не сменился = no-op)
     const cls = CLASSES[S.cls];
@@ -711,83 +694,7 @@ export function bindGame(){
       : 'Этаж <b>' + S.floor + '</b> · комната <b>' + Engine.roomInFloor(S.room) + '</b> · ' +
       (clearedRoom ? 'Очищено' : (ROOM_RU[S.roomType] || '…')) + (S.roomCursed ? ' · <b class="tb-curse">☠ Проклята</b>' : '');
     $('#tb-gold').textContent = '💰 ' + S.gold;
-    // панель героя
-    // v=20261215r: во время проигрывания 'dmg'-событий герой рисуется из промежуточного
-    // visHeroHp (state.hp финален уже до плеера — несколько атак врага подряд)
-    const hpShown = visHeroHp != null ? visHeroHp : S.hp;
-    const hpPct = Math.max(0, Math.round(hpShown / S.maxHp * 100));
-    // v=20261216f: «ранен» — красный пульсирующий виньет при хите ≤30% (порт 2.0 #scene.wounded);
-    // порог как у .hpbar.low, гаснет на полном хите и после смерти (S.hp > 0)
-    $('#scene').classList.toggle('wounded', S.hp > 0 && hpPct <= 30);
-    const tPrev = S.level > 1 ? xpForLevel(S.level - 1) : 0;
-    const tNext = S.level < MAX_HARD_LEVEL ? xpForLevel(S.level) : null;
-    const xpPct = tNext ? Math.min(100, Math.round((S.xp - tPrev) / (tNext - tPrev) * 100)) : 100;
-    let slotsHtml = '';
-    if (Object.keys(cls.spells).length) {
-      const maxC = Engine.maxSlotCircle(S);
-      const slots = spellSlots(S);
-      for (let c = 0; c < maxC; c++) {
-        const { total: mx, left } = slots[c];
-        let dots = '';
-        for (let i = 0; i < mx; i++) dots += i < left ? '<span class="slot-dot"></span>' : '<span class="slot-dot used"></span>';
-        const label = 'Ячейки ' + (c + 1) + '-го круга';
-        slotsHtml += `<div class="res-line" title="${label} · ${left}/${mx}"><span class="slot-label">${label}: </span><span class="slot-tier">${'I'.repeat(c+1)}</span><span class="slot-dots">${dots}</span></div>`;
-      }
-    }
-    let resExtra = '';
-    // «Очки колдовства» — единственный ресурс чародея (со 2-го уровня, «Источник магии»);
-    // на 1-м уровне строка 0/0 только путала бы игрока
-    if (S.cls === 'sorcerer' && S.sorcPtsMax > 0) {
-      const c2on = S.cast2On !== false;
-      resExtra = `<div class="res-line sorcery"><span title="Очки колдовства"><span class="points-label">Очки колдовства: </span><b>${S.sorcPts}/${S.sorcPtsMax}</b></span> ` +
-        `<button class="btn tiny cast2-tog${c2on ? ' on' : ''}" id="cast2-tog" title="Второе заклинание за очко колдовства: после первого заклинания 1-го круга и выше в бою ход не заканчивается — можно сотворить второе за 1 очко. Заговоры (например, Огненный снаряд) — не заклинания: ход они не удерживают. Выключите, если хотите заканчивать ход сразу после первого заклинания.">⚡ 2-е: ${c2on ? 'вкл' : 'выкл'}</button></div>`;
-    }
-    if (S.cls === 'paladin') resExtra = `<div class="res-line skill-count">Возложение рук: <b>${S.lolLeft}</b></div>`;
-    if (S.cls === 'bard') resExtra = `<div class="res-line skill-count">Вдохновение: <b>${S.biLeft}/${S.biMax}</b></div>`;
-    if (Engine.featUnlocked(S, 'recover')) resExtra += `<div class="res-line skill-count">Медитация: <b>${S.recoverLeft}</b></div>`;
-    if (S.feats && S.feats.length) {
-      resExtra += `<div class="res-line">Черты: <b>${S.feats.map(id => FEATS[id] ? FEATS[id].name : id).join(', ')}</b></div>`;
-    }
-    const usesBits = [];
-    if (S.cls === 'fighter') {
-      if (Engine.featUnlocked(S, 'secondwind')) usesBits.push('2-е дыхание: ' + (S.uses.secondwind ? '✔' : '—'));
-      if (Engine.featUnlocked(S, 'actionsurge')) usesBits.push('всплеск: ' + (S.uses.actionsurge ? '✔' : '—'));
-      if (Engine.featUnlocked(S, 'flameblade')) usesBits.push('клинок: ' + (S.flameBlade ? '🔥' : (S.uses.flameblade || 0) + '/2'));   // v=20261215ab
-    }
-    if (S.cls === 'sorcerer' && Engine.featUnlocked(S, 'quicken')) usesBits.push('ускор.: ' + (S.uses.quicken ? '✔' : '—'));
-    const chips = statusChips().map(c => `<span class="st-chip ${c[1]}">${c[0]}</span>`).join('');
-    const portrait = $('#hero-portrait');
-    if (portrait.dataset.key !== heroKey()) {
-      portrait.dataset.key = heroKey();
-      portrait.style.setProperty('--tone', HeroArt.accent(S.cls));
-      portrait.innerHTML = HeroArt.portrait(S.cls, S.gender === 'f');
-    }
-    portrait.classList.toggle('ha-injured', hpPct <= 30);
-    $('#hero-values').innerHTML =
-      `<div class="hp-line"><div class="hpbar${hpPct <= 30 ? ' low' : ''}"><i style="width:${hpPct}%"></i></div>` +
-      `<span class="hp-txt">${Math.max(0, hpShown)}/${S.maxHp}</span></div>` +
-      `<div class="xp-line"><span>Опыт</span><div class="xpbar"><i style="width:${xpPct}%"></i></div>` +
-      `<span>${tNext ? S.xp + ' → ' + tNext : S.xp + ' (макс. ур.)'}</span></div>` +
-      `<div class="stat-line"><span>КД <b>${Engine.heroAC(S)}</b></span>` +
-      `<span>Атака <b>${fmtB(Engine.heroAttackBonus(S))}</b></span>` +
-      `<span>Урон <b>${Engine.heroDmgExpr(S).d}${(() => { const m = Engine.heroMod(S, Engine.heroAtkAbility(S)); return m > 0 ? '+' + m : m < 0 ? '−' + Math.abs(m) : ''; })()}</b></span>` +
-      (Object.keys(cls.spells).length ? `<span>ЯС <b>${Engine.spellDC(S)}</b></span>` : '') +
-      `</div>` +
-      `<div class="save-line">${ABILS.map(a => {
-        const prof = cls.saves.includes(a);
-        const m = Engine.heroSaveBonus(S, a);
-        return `<span class="${prof ? 'sv-prof' : ''}">${ABIL_SHORT[a]} ${fmtB(m)}${prof ? '★' : ''}</span>`;
-      }).join('')}</div>` +
-      (slotsHtml ? `<div class="hero-slots">${slotsHtml}</div>` : '') + resExtra +
-      (usesBits.length ? `<div class="res-line skill-count">${usesBits.join(' · ')}</div>` : '') +
-      (chips || showCombatPanel() ? `<div class="chips">${chips}</div>` : '');
-    const t2 = $('#cast2-tog');
-    if (t2) {
-      t2.disabled = busy;
-      t2.setAttribute('aria-label','Второе заклинание');
-      t2.setAttribute('aria-pressed', String(S.cast2On !== false));
-      t2.onclick = cast2Toggle;
-    }
+    renderHero(profile ?? heroView(S, showCombatPanel()));
     // инициатива, контекст, действия, лог
     renderInit();
     renderCtx();
@@ -1042,24 +949,30 @@ export function bindGame(){
     if (!evs || !evs.length) { refresh(); return; }
     finishingCombat = S?.phase !== 'combat' && !!useSession.getState().actions &&
       evs.some(ev => ['victory', 'boss9slain', 'dead', 'fled', 'revive'].includes(ev.t));
+    const profile = heroView(S, showCombatPanel());
     busy = true;
     updateActions();
-    try{
-       await playback.play(evs,async ev=>{
-          speed=playback.instant?0:tempo()
-          await playOne(ev)
-          refresh()
-       })
-    }finally{
-       speed=tempo()
-       busy=false
-       finishingCombat=false
+    try {
+      await playback.play(evs, async ev => {
+        speed = playback.instant ? 0 : tempo();
+        const hp = heroEventHp(ev);
+        if (hp !== undefined) {
+          visHeroHp = hp;
+          renderHero(profile);
+        }
+        await playOne(ev);
+        refresh(profile);
+      });
+    } finally {
+      speed = tempo();
+      busy = false;
+      finishingCombat = false;
+      visHeroHp = null;
     }
-    visHeroHp = null;   // v=20261215r: промежуточный hp героя больше не держим — финальный refresh
     // полный refresh, не только updateActions: контекстные кнопки (Торговец/сундук/
     // вода) создаются в renderCtx() с disabled=busy и оживают только при новом
     // renderCtx — иначе после проигрывания входа в комнату они остаются серыми
-    refresh();
+    refresh(profile.combat === showCombatPanel() ? profile : undefined);
   }
 
   async function playOne(ev) {
@@ -1247,10 +1160,7 @@ export function bindGame(){
 
         floatAt(ev.target, (ev.saved ? '½ ' : '') + '−' + ev.amt, ev.crit ? 'crit' : 'd-' + dmgCls(ev.dtype));
 
-        // v=20261215r: бары — из hp события (промежуточное значение); для героя —
-        // visHeroHp (refresh() рисует панель героя из него, пока проигрывание идёт)
         if (ev.target !== 'hero') updateEnemyBars(ev);
-        else if (ev.hp != null) visHeroHp = ev.hp;
         await sleep(360);
         break;
       }
@@ -1261,16 +1171,12 @@ export function bindGame(){
           Fx.healSparkles(p.x, p.y);
         }
         floatAt(ev.target || 'hero', '+' + ev.amt + (ev.note ? ' ' + ev.note : ''), 'heal');
-        if (ev.hp != null) {
-          if ((ev.target || 'hero') === 'hero') visHeroHp = ev.hp;
-          else updateEnemyBars(ev);
-        }
+        if (ev.hp != null && ev.target !== 'hero') updateEnemyBars(ev);
         await sleep(340);
         break;
       }
       case 'revive':
         // ☥ Талисман бессмертия сгорел — герой восстал (баннер + золотая пульсация)
-        visHeroHp = ev.hp;
         banner('☥ ТАЛИСМАН БЕССМЕРТИЯ<br><small>' + (ev.inCombat ? 'герой восстаёт прямо посреди боя' : 'герой восстаёт в предыдущем зале') + '</small>', 'boss', 2600);
         animClass('hero', 'pulse', 1200);
         await sleep(1000);

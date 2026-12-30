@@ -1,3 +1,4 @@
+import { HeroProfile } from '../ui/HeroProfile'
 import { Commands } from '../ui/Commands'
 import { Creation } from '../ui/Creation'
 import { LevelUp } from '../ui/LevelUp'
@@ -97,12 +98,7 @@ function Game() {
         </div>
         <aside id="side">
           <div id="hero-panel">
-            <div className="hero-profile">
-              <div className="portrait-frame" aria-hidden="true">
-                <div id="hero-portrait"></div>
-              </div>
-              <div id="hero-values"></div>
-            </div>
+            <HeroProfile />
             <Commands />
           </div>
           <div id="log-panel">

@@ -1,4 +1,4 @@
-import { CLASSES } from '../content/classes'
+import { combatStats } from './heroView'
 import { EQ_SLOTS } from '../engine/items'
 import { Engine } from '../engine/rules'
 import type { GameState, Gear, Item } from '../engine/types'
@@ -49,10 +49,7 @@ export function equipmentView(s: GameState) {
       const item = equipped(slot)
       return { slot, uid: item?.uid, color: rarity(item), name: item && Engine.itemName(item) }
     }),
-    ac: Engine.heroAC(s),
-    attack: Engine.heroAttackBonus(s),
-    damage: Engine.heroDmgExpr(s).d,
-    dc: Object.keys(CLASSES[s.cls].spells).length ? Engine.spellDC(s) : null,
+    ...combatStats(s),
     combat: s.phase === 'combat',
   }
 }

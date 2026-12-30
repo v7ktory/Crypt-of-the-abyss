@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { signed } from './heroView'
 import { Sprites } from '../renderer/sprites'
 import { icons, labels, type equipmentView } from './itemView'
 
@@ -32,9 +33,7 @@ export function Equipment({ view, equip }: Props) {
         ))}
       </div>
       <div className="inv-stats">
-        КД <b>{view.ac}</b> · Атака{' '}
-        <b>{view.attack >= 0 ? '+' + view.attack : '−' + Math.abs(view.attack)}</b> · Урон{' '}
-        <b>{view.damage}</b>
+        КД <b>{view.ac}</b> · Атака <b>{signed(view.attack)}</b> · Урон <b>{view.damage}</b>
         {view.dc !== null && (
           <>
             {' '}

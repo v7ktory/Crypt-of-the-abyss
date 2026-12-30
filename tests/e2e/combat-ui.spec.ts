@@ -295,3 +295,34 @@ test('level rewards resume after reload without granting the same feat twice', a
   await expect(page.locator('#modal-level')).toBeHidden()
   await expect(page.locator('#log p').filter({ hasText: 'Черта выбрана: Живучий' })).toHaveCount(1)
 })
+
+test('hero profile shows each hit without replacing the portrait or moving the arena', async ({ page }) => {
+  const run = duel()
+  run.hp = 39
+  run.maxHp = 100
+  Object.assign(run.enemies[0], { id: 'harpy', name: 'Гарпия', songUsed: true, atkAdd: 100, dmgAdd: 5 })
+  await open(page, run)
+  const meter = page.getByRole('meter', { name: 'Здоровье' })
+  await expect(meter).toHaveAttribute('aria-valuenow', '39')
+  const frames = await recordFrames(page)
+  const track = await meter.evaluateHandle((el) => {
+    const portrait = document.querySelector('#hero-portrait svg')!
+    const values: string[] = []
+    const observer = new MutationObserver(() => {
+      values.push(el.getAttribute('aria-valuenow')!)
+    })
+    observer.observe(el, { attributes: true, attributeFilter: ['aria-valuenow'] })
+    return () => {
+      observer.disconnect()
+      return { values, preserved: el.isConnected && portrait.isConnected }
+    }
+  })
+  await page.click('#btn-attack')
+  await expect(meter).toHaveAttribute('aria-valuenow', '30', { timeout: 45000 })
+  await expect(page.locator('#btn-attack')).toBeEnabled({ timeout: 20000 })
+  expect(await track.evaluate((stop) => stop())).toEqual({ values: ['35', '30'], preserved: true })
+  await expect(page.locator('#hero-values .hp-txt')).toHaveText('30/100')
+  await expect(page.locator('#hero-portrait')).toHaveClass(/ha-injured/)
+  await expect(page.locator('#scene')).toHaveClass(/wounded/)
+  expect((await frames.evaluate((stop) => stop())).bounds).toHaveLength(1)
+})
