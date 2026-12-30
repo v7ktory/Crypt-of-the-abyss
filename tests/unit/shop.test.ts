@@ -71,3 +71,22 @@ it('резерв переходит в товар по прежней цене �
   expect(s.gold).toBe(0)
   expect(shopView(s)!.canHold).toBe(true)
 })
+
+it('сохранённый список выкупа не даёт торговать в бою или после ухода из лавки', () => {
+  const s = visit()
+  const uid = s.inv.find((it) => it.kind === 'potion')!.uid
+  dispatch(s, { type: 'merchantSell', args: [uid] })
+  expect(s.soldBack?.[0].item.uid).toBe(uid)
+  s.gold = 10000
+  for (const phase of ['combat', 'explore'] as const) {
+    s.phase = phase
+    if (phase === 'explore') s.merchant = null
+    const before = structuredClone(s)
+    expect(shopView(s)).toBeNull()
+    for (const type of ['merchantBack', 'merchantHold', 'merchantBuy', 'merchantSell'] as const) {
+      const events = dispatch(s, { type, args: [type === 'merchantSell' ? s.inv[0].uid : 0] }).events
+      expect(events, type).toMatchObject([{ t: 'err' }])
+      expect(s, type).toEqual(before)
+    }
+  }
+})

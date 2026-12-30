@@ -1,3 +1,4 @@
+import type { RoomControls } from '../ui/roomView'
 import type { PopupModel } from '../ui/popupView'
 import type { HeroPanel } from '../ui/heroView'
 import type { CombatActions } from '../ui/combatControls'
@@ -9,6 +10,7 @@ interface Session {
   hero?: HeroPanel
   actions?: CombatActions
   popup?: PopupModel
+  room?: RoomControls
   settings: Preferences
   screen: string
   busy: boolean

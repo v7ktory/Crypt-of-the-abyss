@@ -10,9 +10,14 @@ export function slotBetGold(state: GameState) {
   return Math.floor((state.gold * THREE_DOORS.slotBetPct) / 100)
 }
 export function slotPrice(state: GameState) {
-  const sec = state.section!
-  if (sec && sec.active && typeof sec.slotBet === 'number') return sec.slotBet
+  const sec = state.section
+  if (sec?.active && typeof sec.slotBet === 'number') return sec.slotBet
   return slotBetGold(state)
+}
+// И кнопки, и обе команды используют цену, зафиксированную при входе.
+export function payableGoldBet(state: GameState) {
+  const price = slotPrice(state)
+  return price >= 1 && state.gold >= price ? price : undefined
 }
 export function slotOutcome(state: GameState) {
   const r = ri(state, 1, 100)
@@ -76,8 +81,8 @@ export function guardSlotRoom(state: GameState, evs: GameEvent[]) {
 export function slotSpinGold(state: GameState): GameEvent[] {
   const evs: GameEvent[] = []
   if (!guardSlotRoom(state, evs)) return evs
-  const amt = slotPrice(state)
-  if (amt < 1 || state.gold < amt) {
+  const amt = payableGoldBet(state)
+  if (amt === undefined) {
     evs.push({ t: 'err', msg: 'Золота на фиксированную ставку не хватает — ставь предметом.' })
     return evs
   }
@@ -87,8 +92,7 @@ export function slotSpinGold(state: GameState): GameEvent[] {
 export function slotSpinItem(state: GameState, slot: string): GameEvent[] {
   const evs: GameEvent[] = []
   if (!guardSlotRoom(state, evs)) return evs
-  const price = slotPrice(state)
-  if (price >= 1 && state.gold >= price) {
+  if (payableGoldBet(state) !== undefined) {
     evs.push({ t: 'err', msg: 'Золота хватает — автомат принимает золото.' })
     return evs
   }

@@ -98,3 +98,28 @@ it('характеристики оружия и брони совместимы
     }
   }
 })
+
+it('второе заклинание Бездны доступно обычному врагу только на этажах 6–13 и пока герой жив', () => {
+  function cast(floor: number, hp = 1000, boss = false) {
+    const s = Engine.newGame({ cls: 'fighter', name: 'Нара', gender: 'f', stats: fighter.stats, seed: 208 })
+    s.phase = 'combat'
+    s.floor = floor
+    s.hp = s.maxHp = hp
+    const e = Engine.spawnEnemy(s, 'goblin', boss)
+    e.caster = 1
+    e.spell = { name: 'Молния', t: 'lightning', save: 'dex', dc: 19, dice: '6d6' }
+    s.enemies = [e]
+    s.turnQueue = [
+      { who: e.uid, init: 20 },
+      { who: 'hero', init: 1 },
+    ]
+    s.turnIdx = 0
+    return Engine.enemyTurn(s).filter((event) => event.t === 'spellDmg')
+  }
+  expect(cast(5)).toHaveLength(1)
+  expect(cast(6)).toHaveLength(2)
+  expect(cast(13)).toHaveLength(2)
+  expect(cast(14)).toHaveLength(1)
+  expect(cast(6, 1)).toHaveLength(1)
+  expect(cast(6, 1000, true)).toHaveLength(1)
+})

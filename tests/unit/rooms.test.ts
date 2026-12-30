@@ -78,3 +78,15 @@ it('из таверны доступны только открытые этаж�
   for (const n of [NaN, Infinity, -5, 20.5, 23, 30]) reject(s, { type: 'jumpToFloor', args: [n] })
   expect(dispatch(s, { type: 'jumpToFloor', args: [25] }).events[0]).toMatchObject({ t: 'jump', floor: 25 })
 })
+
+it('алтарь не принимает другой вид ставки, не снимает снаряжение и не расходует бросок', () => {
+  const s = room('slot')
+  s.section = { active: true, idx: 2, len: 4, keyTaken: false, slotIdx: 2, slotBet: 20 }
+  s.gold = 20
+  reject(s, { type: 'slotSpinItem', args: ['weapon'] })
+  s.gold = 19
+  reject(s, { type: 'slotSpinGold', args: [] })
+  reject(s, { type: 'slotSpinItem', args: ['missing'] })
+  s.section.slotBet = 0
+  reject(s, { type: 'slotSpinGold', args: [] })
+})

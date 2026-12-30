@@ -1,12 +1,47 @@
-import type { GameEvent, GameState } from './types'
-import { DMG_RU, ABYSS_SPELLS, ENEMIES } from './data'
+import type { Enemy, GameEvent, GameState, Monster } from './types'
+import { DMG_RU, ENEMIES } from './data'
 import { ri, rfloat, rollDice, dieStr } from './dice'
 import { hasFeat, lg } from './character'
-import { soloDmgFor, soloDmg, isClassEnemy } from './dungeon'
+import { soloDmgFor, soloDmg, isClassEnemy, rollAbyssSpell } from './dungeon'
 import { currentTurn, advanceTurn } from './combat'
 import { heroSaveRoll, applyHeroCC, CC_ONLY_SPECIALS } from './savingThrows'
 import { applyDamageToHero } from './damage'
 import { enemyAttackOnce } from './enemyAttack'
+
+function saveAgainst(
+  state: GameState,
+  e: Enemy,
+  evs: GameEvent[],
+  s: NonNullable<Monster['special']>[number] | NonNullable<Enemy['spell']>,
+) {
+  const name = s.name ?? 'Особая атака'
+  evs.push({ t: 'fxnote', target: e.uid, text: name })
+  return heroSaveRoll(state, s.save!, s.dc!, evs, name, hasFeat(state, 'mage_slayer'))
+}
+
+function castAbyssSpell(state: GameState, e: Enemy, evs: GameEvent[], s: NonNullable<Enemy['spell']>) {
+  const ok = saveAgainst(state, e, evs, s)
+  const r = rollDice(state, s.dice)
+  const base = ok ? Math.floor(r.total / 2) : r.total
+  const dmg = Math.max(1, base)
+  // v=20261214j (правда лога): в ветке успеха число выводилось ДВАЖДЫ («половина при спасе: 55» при реальных 5)
+  lg(
+    state,
+    s.name +
+      ': ' +
+      dieStr(s.dice, r.parts) +
+      ' = ' +
+      r.total +
+      (ok ? ' → половина при спасе: ' : ' → ') +
+      dmg +
+      ' ' +
+      (DMG_RU[s.t] || s.t) +
+      ' урона.',
+    ok ? 'dmg' : 'crit',
+  )
+  evs.push({ t: 'spellDmg', uid: 'hero', amt: dmg, dtype: s.t, saved: ok, sid: 'abyss', from: e.uid })
+  applyDamageToHero(state, dmg, s.t, evs, { note: s.name, saved: ok })
+}
 
 // ─── ИИ врагов ───
 export function enemyTurn(state: GameState): GameEvent[] {
@@ -31,68 +66,14 @@ export function enemyTurn(state: GameState): GameEvent[] {
 
   let acted = false
   if (e.caster && e.spell) {
-    const s = e.spell
     acted = true
-    lg(state, e.name + ' плетёт заклинание Бездны — «' + s.name + '»!', 'bad')
-    evs.push({ t: 'fxnote', target: e.uid, text: s.name })
-    const ok = heroSaveRoll(state, s.save!, s.dc!, evs, s.name!, hasFeat(state, 'mage_slayer'))
-    const r = rollDice(state, s.dice)
-    const base = ok ? Math.floor(r.total / 2) : r.total
-    const dmg = Math.max(1, base)
-    // v=20261214j (правда лога): в ветке успеха число выводилось ДВАЖДЫ («половина при спасе: 55» при реальных 5)
-    lg(
-      state,
-      s.name +
-        ': ' +
-        dieStr(s.dice, r.parts) +
-        ' = ' +
-        r.total +
-        (ok ? ' → половина при спасе: ' : ' → ') +
-        dmg +
-        ' ' +
-        (DMG_RU[s.t!] || s.t) +
-        ' урона.',
-      ok ? 'dmg' : 'crit',
-    )
-    evs.push({ t: 'spellDmg', uid: 'hero', amt: dmg, dtype: s.t, saved: ok, sid: 'abyss', from: e.uid })
-    applyDamageToHero(state, dmg, s.t!, evs, { note: s.name, saved: ok })
-    const sp2src =
-      state.floor >= 6 && state.floor <= 13 && !e.boss && state.phase === 'combat'
-        ? ABYSS_SPELLS[ri(state, 0, ABYSS_SPELLS.length - 1)]
-        : null
-    // v3.1: DC/dice — те же формулы, что в spawnEnemy (записи ABYSS_SPELLS содержат только
-    // name/t/save — прямая ссылка роняла rollDice(null); в полосе f>=6 ветка f<=1/f===2 мертва):
-    const sp2 = sp2src
-      ? {
-          name: sp2src.name,
-          t: sp2src.t,
-          save: sp2src.save,
-          dc: Math.min(19, 11 + Math.floor(state.floor / 5)),
-          dice: Math.min(20, 2 + 2 * Math.floor(state.floor / 3)) + 'd6',
-        }
-      : null
-    if (sp2) {
-      lg(state, e.name + ' сплетает ВТОРОЕ заклинание Бездны — «' + sp2.name + '»!', 'bad')
-      evs.push({ t: 'fxnote', target: e.uid, text: sp2.name })
-      const ok2 = heroSaveRoll(state, sp2.save, sp2.dc, evs, sp2.name, hasFeat(state, 'mage_slayer'))
-      const r2 = rollDice(state, sp2.dice)
-      const dmg2 = Math.max(1, ok2 ? Math.floor(r2.total / 2) : r2.total)
-      lg(
-        state,
-        sp2.name +
-          ': ' +
-          dieStr(sp2.dice, r2.parts) +
-          ' = ' +
-          r2.total +
-          (ok2 ? ' → половина при спасе: ' : ' → ') +
-          dmg2 +
-          ' ' +
-          (DMG_RU[sp2.t] || sp2.t) +
-          ' урона.',
-        ok2 ? 'dmg' : 'crit',
-      )
-      evs.push({ t: 'spellDmg', uid: 'hero', amt: dmg2, dtype: sp2.t, saved: ok2, sid: 'abyss', from: e.uid })
-      applyDamageToHero(state, dmg2, sp2.t, evs, { note: sp2.name, saved: ok2 })
+    lg(state, e.name + ' плетёт заклинание Бездны — «' + e.spell.name + '»!', 'bad')
+    castAbyssSpell(state, e, evs, e.spell)
+    // Выбор второй атаки расходует бросок только если бой продолжается.
+    if (state.floor >= 6 && state.floor <= 13 && !e.boss && state.phase === 'combat') {
+      const second = rollAbyssSpell(state)
+      lg(state, e.name + ' сплетает ВТОРОЕ заклинание Бездны — «' + second.name + '»!', 'bad')
+      castAbyssSpell(state, e, evs, second)
     }
   }
   for (const s of sp) {
@@ -103,8 +84,7 @@ export function enemyTurn(state: GameState): GameEvent[] {
       e.songUsed = true
       acted = true
       lg(state, e.name + ' поёт завораживающую песню!', 'bad')
-      evs.push({ t: 'fxnote', target: e.uid, text: s.name })
-      const ok = heroSaveRoll(state, s.save!, s.dc!, evs, s.name!, hasFeat(state, 'mage_slayer'))
+      const ok = saveAgainst(state, e, evs, s)
       if (!ok && applyHeroCC(state, 'charm', evs)) {
         lg(state, state.name + ' очарован(а) песней и пропускает следующий ход!', 'bad')
         evs.push({ t: 'status', target: 'hero', name: 'Очарован' })
@@ -115,8 +95,7 @@ export function enemyTurn(state: GameState): GameEvent[] {
       e.gazeCd = s.cd!
       acted = true
       lg(state, e.name + ' устремляет каменный взгляд прямо на вас!', 'bad')
-      evs.push({ t: 'fxnote', target: e.uid, text: s.name })
-      const ok = heroSaveRoll(state, s.save!, s.dc!, evs, s.name!, hasFeat(state, 'mage_slayer'))
+      const ok = saveAgainst(state, e, evs, s)
       if (!ok) {
         if (applyHeroCC(state, 'paralysis', evs)) {
           lg(state, 'Взгляд сковывает вас — вы замираете на ход!', 'bad')
@@ -134,8 +113,7 @@ export function enemyTurn(state: GameState): GameEvent[] {
       const rc = s.recharge || [5, 6]
       e.breathCd = ri(state, rc[0], rc[1])
       lg(state, e.name + ' издаёт ошеломляющий крик!', 'bad')
-      evs.push({ t: 'fxnote', target: e.uid, text: s.name })
-      const ok = heroSaveRoll(state, s.save!, s.dc!, evs, s.name!, hasFeat(state, 'mage_slayer'))
+      const ok = saveAgainst(state, e, evs, s)
       if (!ok && applyHeroCC(state, 'paralysis', evs)) {
         lg(state, 'Крик сковывает вас — вы замираете на ход!', 'bad')
         evs.push({ t: 'status', target: 'hero', name: 'Ошеломляющий крик' })
@@ -151,8 +129,7 @@ export function enemyTurn(state: GameState): GameEvent[] {
       const rc = s.recharge || [5, 6]
       e.breathCd = ri(state, rc[0], rc[1])
       lg(state, e.name + ' сыплет костяную пыль из рукава — «Гадкий трюк»!', 'bad')
-      evs.push({ t: 'fxnote', target: e.uid, text: s.name })
-      const ok = heroSaveRoll(state, s.save!, s.dc!, evs, s.name!, hasFeat(state, 'mage_slayer'))
+      const ok = saveAgainst(state, e, evs, s)
       if (!ok && applyHeroCC(state, 'paralysis', evs)) {
         lg(state, 'Гадкий трюк сковывает вас — вы замираете на ход!', 'bad')
         evs.push({ t: 'status', target: 'hero', name: 'Гадкий трюк' })
@@ -165,14 +142,14 @@ export function enemyTurn(state: GameState): GameEvent[] {
       acted = true
       const rc = s.recharge || [5, 6]
       e.breathCd = ri(state, rc[0], rc[1])
-      lg(state, e.name + ' раскрывает пасть — ' + s.name + '!', 'bad')
-      evs.push({ t: 'fxnote', target: e.uid, text: s.name })
-      const ok = heroSaveRoll(state, s.save!, s.dc!, evs, s.name!, hasFeat(state, 'mage_slayer'))
+      const name = s.name ?? 'Дыхание'
+      lg(state, e.name + ' раскрывает пасть — ' + name + '!', 'bad')
+      const ok = saveAgainst(state, e, evs, s)
       const r = rollDice(state, s.dmg!)
       const dmg = soloDmg(ok ? Math.floor(r.total / 2) : r.total, state, e.boss)
       lg(
         state,
-        s.name +
+        name +
           ': ' +
           dieStr(s.dmg!, r.parts) +
           ' = ' +
@@ -188,7 +165,7 @@ export function enemyTurn(state: GameState): GameEvent[] {
         ok ? 'dmg' : 'crit',
       )
       evs.push({ t: 'spellDmg', uid: 'hero', amt: dmg, dtype: s.t, saved: ok })
-      applyDamageToHero(state, dmg, s.t!, evs, { note: s.name, saved: ok })
+      applyDamageToHero(state, dmg, s.t!, evs, { note: name, saved: ok })
       // Высасывание жизни (Рыцарь смерти, забестиарий 2026-12-13): враг лечится
       // на половину нанесённого урона (healSelf в карточке особого)
       if (state.phase === 'combat' && s.healSelf && e.alive && e.hp < e.maxHp) {

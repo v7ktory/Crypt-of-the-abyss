@@ -193,55 +193,92 @@ export type GameEvent =
   | { t: 'gold'; amt: number; note?: string }
   | { t: 'levelup'; level: number; gains: string[] }
   | { t: 'err'; msg: string }
+  | { t: 'boss9slain'; name: string }
+  | { t: 'skip'; name: string }
+  | { t: 'bossTaunt'; uid: number; name: string; text: string }
+  | { t: 'bossVoice'; uid: number; etype: string; id: string; size: number }
+  | {
+      t: 'combatStart'
+      enemies: Pick<Enemy, 'uid' | 'name' | 'hp' | 'maxHp' | 'ac' | 'boss' | 'mini'>[]
+      init: Turn[]
+    }
+  | { t: 'turn'; who: 'hero' | 'enemy'; uid?: Turn['who'] }
+  | { t: 'round'; n: number }
+  | { t: 'enemyAct' | 'die'; uid: number; name: string }
+  | { t: 'victory' | 'fled'; room: number }
+  | { t: 'fleeRoll'; roll: number; bonus: number; total: number; dc: number; ok: boolean }
+  | { t: 'dead'; cause: string }
+  | { t: 'revive'; hp: number; room: number; inCombat: boolean }
+  | { t: 'react'; name: string; amt?: number }
+  | { t: 'status'; target: Turn['who']; name: string }
+  | { t: 'fxnote'; target: Turn['who']; text: string; sid?: string }
+  | { t: 'smite'; target: number; slot: number; amt: number }
+  | { t: 'xp'; amt: number }
+  | {
+      t: 'save'
+      ab: string
+      roll: number
+      bonus: number
+      total: number
+      dc: number
+      ok: boolean
+      dice: number[]
+      label: string
+      adv: boolean
+    }
+  | {
+      t: 'esave'
+      uid: number
+      ab: string
+      roll: number
+      bonus: number
+      total: number
+      dc: number
+      ok: boolean
+      fort?: number
+      dice?: number[]
+    }
+  | { t: 'cast2' | 'castOffer'; left: number }
+  | { t: 'slot'; used: number }
+  | { t: 'overchannel'; amt: number; pts: number }
+  | {
+      t: 'spellDmg'
+      uid: Turn['who']
+      amt: number
+      dtype?: string
+      saved: boolean
+      sid?: string
+      first?: boolean
+      from?: number
+    }
+  | { t: 'room'; type: string; floor: number; room: number; name: string; cursed: boolean }
+  | { t: 'sectionRoom'; idx: number; len: number; type: string; slotBet?: number }
+  | { t: 'sectionEnter'; len: number }
+  | { t: 'tavernInvite' | 'jump'; floor: number }
+  | { t: 'tavern'; mode: 'rest' }
+  | { t: 'merchantTalk'; text: string }
+  | { t: 'santa' | 'bought' | 'equip'; item: Item }
+  | { t: 'sold' | 'back'; item: Item; price: number }
+  | {
+      t: 'reels'
+      outcome: string
+      amt: number
+      betKind: Bet['kind']
+      lost?: Item
+      back?: number
+      healed?: number
+      hurt?: number
+      prize?: Item
+    }
   | {
       t:
-        | 'cast2'
-        | 'boss9slain'
-        | 'back'
-        | 'bossTaunt'
-        | 'bossVoice'
-        | 'bought'
-        | 'castOffer'
-        | 'combatStart'
-        | 'dead'
-        | 'die'
+        | 'held'
         | 'doorLocked'
         | 'doorPass'
-        | 'enemyAct'
-        | 'equip'
-        | 'esave'
         | 'extraTurn'
         | 'featOverflow'
-        | 'fled'
-        | 'fleeRoll'
-        | 'fxnote'
-        | 'held'
-        | 'jump'
         | 'longrest'
-        | 'merchantTalk'
-        | 'overchannel'
-        | 'react'
-        | 'reels'
-        | 'revive'
-        | 'room'
-        | 'round'
-        | 'santa'
-        | 'save'
-        | 'sectionEnter'
         | 'sectionExit'
-        | 'sectionRoom'
-        | 'skip'
-        | 'slot'
-        | 'smite'
-        | 'sold'
-        | 'spellDmg'
-        | 'status'
-        | 'tavern'
-        | 'tavernInvite'
         | 'toCity'
-        | 'turn'
-        | 'victory'
         | 'victoryModal'
-        | 'xp'
-      [key: string]: unknown
     }

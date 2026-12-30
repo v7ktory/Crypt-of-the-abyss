@@ -65,7 +65,8 @@ export function combatControls(s: GameState, panel: PanelState) {
   }
 }
 
-export type CombatActions = ReturnType<typeof combatControls> & {
+export type CombatActions = ReturnType<typeof combatControls> & CombatHandlers
+export interface CombatHandlers {
   attack: () => void
   toggleSmite: () => void
   endTurn: () => void

@@ -39,12 +39,19 @@ export function groupItems(items: readonly Item[]) {
   return groups
 }
 
-export function equipmentView(s: GameState) {
+export function heroAppearance(s: GameState) {
   const equipped = (slot: string) => s.inv.find((i) => i.uid === s.eq[slot])
   return {
     key:
       s.cls + (s.gender === 'f' ? '-f' : '') + (s.goldCloak ? '-cloak' : '') + (s.flameBlade ? '-flame' : ''),
     gear: { armor: equipped('armor')?.id, weapon: equipped('weapon')?.id, shield: !!equipped('shield') },
+  }
+}
+
+export function equipmentView(s: GameState) {
+  const equipped = (slot: string) => s.inv.find((i) => i.uid === s.eq[slot])
+  return {
+    ...heroAppearance(s),
     slots: Object.keys(EQ_SLOTS).map((slot) => {
       const item = equipped(slot)
       return { slot, uid: item?.uid, color: rarity(item), name: item && Engine.itemName(item) }

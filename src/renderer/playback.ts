@@ -1,6 +1,5 @@
 import { gsap } from 'gsap'
 import { patch } from '../app/session'
-import type { GameEvent } from '../engine/types'
 
 export class Playback {
   private pending = new Set<() => void>()
@@ -103,7 +102,7 @@ export class Playback {
       }
     })
   }
-  async play(events: GameEvent[], show: (event: GameEvent) => Promise<void>) {
+  async play<E extends { t: string }>(events: E[], show: (event: E) => Promise<void>) {
     if (!this.idle) throw Error('Overlapping playback')
     this.idle = false
     const token = this.generation

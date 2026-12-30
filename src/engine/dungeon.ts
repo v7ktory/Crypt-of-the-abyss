@@ -238,6 +238,18 @@ export function spawnShadow(state: GameState) {
   return e
 }
 
+export function rollAbyssSpell(state: GameState): NonNullable<Enemy['spell']> {
+  const asp = ABYSS_SPELLS[ri(state, 0, ABYSS_SPELLS.length - 1)]
+  const f = state.floor
+  return {
+    name: asp.name,
+    t: asp.t,
+    save: asp.save,
+    dc: Math.min(19, 11 + Math.floor(f / 5)), // СЛ: эт.1→11 … эт.40+→19
+    dice: (f <= 1 ? 1 : f === 2 ? 2 : Math.min(20, 2 + 2 * Math.floor(f / 3))) + 'd6',
+  }
+}
+
 export function spawnEnemy(state: GameState, id: string, asBoss?: boolean, asMini?: boolean): Enemy {
   const base = ENEMIES[id]
   const sc = scaleFor(state)
@@ -280,16 +292,8 @@ export function spawnEnemy(state: GameState, id: string, asBoss?: boolean, asMin
     ri(state, 1, 100) <= (state.floor <= 3 ? MAGIC_EARLY_PCT : MAGIC_ENEMIES_PCT) &&
     !isClassEnemy(id)
   ) {
-    const asp = ABYSS_SPELLS[ri(state, 0, ABYSS_SPELLS.length - 1)]
-    const f = state.floor
     e.caster = 1
-    e.spell = {
-      name: asp.name,
-      t: asp.t,
-      save: asp.save,
-      dc: Math.min(19, 11 + Math.floor(f / 5)), // СЛ: эт.1→11 … эт.40+→19
-      dice: (f <= 1 ? 1 : f === 2 ? 2 : Math.min(20, 2 + 2 * Math.floor(f / 3))) + 'd6',
-    }
+    e.spell = rollAbyssSpell(state)
   }
   if (isClassEnemy(id)) {
     const ros = floorData(state.floor).roster

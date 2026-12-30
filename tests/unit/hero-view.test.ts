@@ -14,7 +14,7 @@ it('показывает промежуточные хиты героя, вкл�
   expect(heroEventHp({ t: 'dmg', target: 8, amt: 12, hp: 3 })).toBeUndefined()
   expect(heroEventHp({ t: 'heal', target: 8, amt: 6, hp: 9 })).toBeUndefined()
   expect(heroEventHp({ t: 'dmg', target: 'hero', amt: 20, hp: 0 })).toBe(0)
-  expect(heroEventHp({ t: 'revive', hp: 25 })).toBe(25)
+  expect(heroEventHp({ t: 'revive', hp: 25, room: 1, inCombat: true })).toBe(25)
   expect(heroEventHp({ t: 'heal', target: 'hero', amt: 10, hp: 35 })).toBe(35)
   expect(healthView(30, 100)).toMatchObject({ percent: 30, wounded: true, low: true })
   expect(healthView(31, 100)).toMatchObject({ wounded: false, low: false })

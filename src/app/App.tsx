@@ -1,3 +1,6 @@
+import { Tavern, Victory, Floors } from '../ui/Tavern'
+import { DeathSummary, Rest, RunMenu, Records } from '../ui/RunDialogs'
+import { RoomObjects } from '../ui/RoomObjects'
 import { Popup } from '../ui/Popup'
 import { HeroProfile } from '../ui/HeroProfile'
 import { Commands } from '../ui/Commands'
@@ -16,8 +19,12 @@ import { accessibility } from '../ui/accessibility'
 export function App() {
   useStage()
   useEffect(() => {
-    bindGame()
-    return accessibility()
+    const unbind = bindGame()
+    const detach = accessibility()
+    return () => {
+      detach()
+      unbind()
+    }
   }, [])
   return (
     <>
@@ -30,16 +37,6 @@ export function App() {
       <Game />
       <Dialogs />
     </>
-  )
-}
-function Tavern() {
-  return (
-    <section id="scr-tavern" className="screen hidden">
-      <div className="tavern-bg"></div>
-      <div className="tavern-box">
-        <div id="tavern-body"></div>
-      </div>
-    </section>
   )
 }
 function Game() {
@@ -84,7 +81,9 @@ function Game() {
             <div className="sc-floor"></div>
             <div id="sc-decor"></div>
             <div id="sc-torches"></div>
-            <div id="sc-prop"></div>
+            <div id="sc-prop">
+              <RoomObjects />
+            </div>
             <div id="sc-enemies"></div>
             <div id="sc-hero"></div>
             <div className="mist">
@@ -117,9 +116,7 @@ function Dialogs() {
       <section id="scr-death" className="screen hidden">
         <div className="death-box">
           <h1>ВЫ ПАЛИ</h1>
-          <div id="death-who"></div>
-          <div id="death-epitaph"></div>
-          <div id="death-stats"></div>
+          <DeathSummary />
           <div className="title-btns">
             <button className="btn gold big" id="btn-death-new">
               Новая экспедиция
@@ -167,7 +164,7 @@ function Dialogs() {
             ✕
           </button>
           <h2>🔥 Привал</h2>
-          <div id="rest-body"></div>
+          <Rest />
         </div>
       </div>
 
@@ -176,14 +173,14 @@ function Dialogs() {
       <div role="dialog" aria-modal="true" tabIndex={-1} className="modal hidden" id="modal-victory">
         <div className="modal-card narrow">
           <h2>🏆 Победа!</h2>
-          <div id="victory-body"></div>
+          <Victory />
         </div>
       </div>
 
       <div role="dialog" aria-modal="true" tabIndex={-1} className="modal hidden" id="modal-picker">
         <div className="modal-card narrow">
           <h2>⚔ Вернуться в подземелье</h2>
-          <div id="picker-body"></div>
+          <Floors />
         </div>
       </div>
 
@@ -193,7 +190,7 @@ function Dialogs() {
             ✕
           </button>
           <h2>Меню</h2>
-          <div id="menu-body"></div>
+          <RunMenu />
         </div>
       </div>
 
@@ -203,7 +200,7 @@ function Dialogs() {
             ✕
           </button>
           <h2>Книга рекордов склепа</h2>
-          <div id="stats-body"></div>
+          <Records />
         </div>
       </div>
 

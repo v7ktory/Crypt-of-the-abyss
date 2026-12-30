@@ -13,7 +13,7 @@ Source of record is [v7ktory/Crypt-of-the-abyss at b23cf0b8a5bc2c1afe245c3f24f6f
 | js/heroes.js, js/hero-motion.js | src/renderer/heroes.js, hero-motion.ts | Ten previews, all weapon combinations generated, real attacks by all five classes |
 | js/enemies.js, js/materials.js, js/sprites.js | src/renderer files of the same names, atlas.ts | Unique sprite and pivot checks. Same procedural paths, palettes and materials |
 | js/tavern.js, js/townsfolk.js | src/renderer/tavern.js, townsfolk.js | Bran's toast and mug angle, merchant scale and shop in the dungeon and tavern |
-| js/presentation.js, js/fx.js, js/ui.js | src/renderer/{stage,atlas,playback}.ts, presentation.js, fx.js, src/ui/presenters.js | Sampled movement, spell, ranged, skip, resize and reduced motion |
+| js/presentation.js, js/fx.js, js/ui.js | src/renderer/{stage,atlas,playback}.ts, presentation.js, fx.js, src/ui/{presenters,turnController,playEvent}.ts | Sampled movement, spell, ranged, skip, resize and reduced motion |
 | js/music.js, js/sound.js | src/audio | Original synthesis, shared context, persisted mix. No perceptual audio comparison |
 | css/{style,heroes,anim,tavern}.css | src/styles plus web.css | Fixed Full HD grid. Combat bounds checked in Chromium |
 

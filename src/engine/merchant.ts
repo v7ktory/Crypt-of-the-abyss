@@ -102,9 +102,19 @@ export function makeMerchant(state: GameState) {
   }
   state.merchant = { stock }
 }
+// После ухода из лавки старый soldBack ещё может быть в сохранении.
+export function activeMerchant(state: GameState) {
+  return state.phase === 'explore' ? state.merchant : null
+}
+function shopClosed(): GameEvent[] {
+  return [{ t: 'err', msg: 'Сейчас торговец недоступен.' }]
+}
+
 export function merchantHold(state: GameState, idx: number): GameEvent[] {
   const evs: GameEvent[] = []
-  if (!state.merchant || !state.merchant.stock[idx]) return evs
+  const merchant = activeMerchant(state)
+  if (!merchant) return shopClosed()
+  if (!merchant.stock[idx]) return [{ t: 'err', msg: 'Этого товара уже нет в лавке.' }]
   if (state.held) {
     evs.push({
       t: 'err',
@@ -112,7 +122,7 @@ export function merchantHold(state: GameState, idx: number): GameEvent[] {
     })
     return evs
   }
-  const s = state.merchant.stock[idx]
+  const s = merchant.stock[idx]
   if (s.held) {
     evs.push({ t: 'err', msg: 'Эту вещь торговец уже придержал для вас.' })
     return evs
@@ -126,15 +136,17 @@ export function merchantHold(state: GameState, idx: number): GameEvent[] {
     props: s.props || null,
     offered: false,
   }
-  state.merchant.stock.splice(idx, 1)
+  merchant.stock.splice(idx, 1)
   evs.push({ t: 'held' })
   lg(state, 'Торговец согласился придержать: ' + itemName(state.held) + ' — до следующей встречи.', 'loot')
   return evs
 }
 export function merchantBuy(state: GameState, idx: number): GameEvent[] {
   const evs: GameEvent[] = []
-  if (!state.merchant || !state.merchant.stock[idx]) return evs
-  const s = state.merchant.stock[idx]
+  const merchant = activeMerchant(state)
+  if (!merchant) return shopClosed()
+  if (!merchant.stock[idx]) return [{ t: 'err', msg: 'Этого товара уже нет в лавке.' }]
+  const s = merchant.stock[idx]
   if (s.kind === 'potion' && potionCount(state) >= LOOT.potMax) {
     evs.push({
       t: 'err',
@@ -153,7 +165,7 @@ export function merchantBuy(state: GameState, idx: number): GameEvent[] {
     if (s.props) it.props = s.props
   } // редкость/свойства строки (лавка 2026-12-13)
   state.inv.push(it)
-  state.merchant.stock.splice(idx, 1)
+  merchant.stock.splice(idx, 1)
   if (s.held) state.held = null // v=20261216j — купили придержанную вещь: шанс застолбления израсходован
   evs.push({ t: 'bought', item: it })
   lg(state, 'Куплено: ' + itemName(it) + ' за ' + s.price + ' зм.', 'loot')
@@ -165,8 +177,9 @@ export function salePrice(item: Gear) {
 
 export function merchantSell(state: GameState, uid: number): GameEvent[] {
   const evs: GameEvent[] = []
+  if (!activeMerchant(state)) return shopClosed()
   const it = state.inv.find((x) => x.uid === uid)
-  if (!it) return evs
+  if (!it) return [{ t: 'err', msg: 'Такой вещи нет в сумке.' }]
   if (it.kind === 'talisman') {
     evs.push({ t: 'err', msg: 'Талисман бессмертия не продаётся — это последний шанс героя.' })
     return evs
@@ -186,7 +199,8 @@ export function merchantSell(state: GameState, uid: number): GameEvent[] {
 // Выкуп проданного: возвращает вещь в инвентарь по цене продажи (soldBack[idx].price)
 export function merchantBack(state: GameState, idx: number): GameEvent[] {
   const evs: GameEvent[] = []
-  if (!state.soldBack || !state.soldBack[idx]) return evs
+  if (!activeMerchant(state)) return shopClosed()
+  if (!state.soldBack?.[idx]) return [{ t: 'err', msg: 'Эту вещь уже нельзя выкупить.' }]
   const b = state.soldBack[idx]
   if (state.gold < b.price) {
     evs.push({ t: 'err', msg: 'Не хватает золота на выкуп.' })

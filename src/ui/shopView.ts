@@ -1,6 +1,6 @@
 import { LOOT } from '../engine/data'
 import { EQ_SLOTS } from '../engine/items'
-import { salePrice } from '../engine/merchant'
+import { activeMerchant, salePrice } from '../engine/merchant'
 import { Engine } from '../engine/rules'
 import type { GameState, Gear } from '../engine/types'
 import { equipmentView, groupItems, icons, rarity } from './itemView'
@@ -19,12 +19,13 @@ function product(item: Gear, price: number) {
 
 // У торговца товар и выкуп адресуются по индексу. У героя каждый экземпляр имеет свой UID.
 export function shopView(s: GameState) {
-  if (!s.merchant) return null
+  const merchant = activeMerchant(s)
+  if (!merchant) return null
   const worn = new Set(Object.values(s.eq))
   const groups = groupItems(
     s.inv.filter((it) => it.kind !== 'talisman' && it.kind !== 'key' && !worn.has(it.uid)),
   )
-  const stock = s.merchant.stock.map((it, index) => ({
+  const stock = merchant.stock.map((it, index) => ({
     ...product(it, it.price),
     index,
     held: !!it.held,

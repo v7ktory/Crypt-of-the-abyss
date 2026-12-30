@@ -80,6 +80,7 @@ function Command({
 
 export function Commands() {
   const actions = useSession((s) => s.actions)
+  const room = useSession((s) => s.room)
   const menu = useSession((s) => s.popup?.kind)
   return (
     <div className="hero-actions">
@@ -150,14 +151,42 @@ export function Commands() {
         />
       </div>
       {actions && <HeroActions model={actions} />}
-      <div id="actionbar" className="hidden">
+      <div id="actionbar" className={room ? '' : 'hidden'}>
         <div id="act-explore">
-          <Command id="advance" label="Идти дальше" extra="gold" />
-          <Command id="shortrest" label="Привал" />
-          <Command id="inv2" label="Инвентарь" />
+          <Command
+            id="advance"
+            label="Идти дальше"
+            extra="gold"
+            disabled={!room || room.disabled}
+            activate={(el) => room?.activate('advance', el)}
+          />
+          <Command
+            id="shortrest"
+            label="Привал"
+            disabled={!room || room.disabled}
+            activate={(el) => room?.activate('shortRest', el)}
+          />
+          <Command
+            id="inv2"
+            label="Инвентарь"
+            disabled={!room || room.disabled}
+            activate={(el) => room?.activate('inventory', el)}
+          />
         </div>
-        <div id="ctx-row"></div>
-        <div id="act-hint"></div>
+        <div id="ctx-row">
+          {room?.buttons.map(({ action, label }) => (
+            <button
+              type="button"
+              className="btn ctx-btn"
+              key={action}
+              disabled={room.disabled}
+              onClick={(e) => room.activate(action, e.currentTarget)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <div id="act-hint">{room?.hint}</div>
       </div>
     </div>
   )
