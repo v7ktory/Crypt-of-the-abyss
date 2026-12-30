@@ -692,13 +692,17 @@ a { color: var(--gold); }
 .asi-chip .asi-val { color: var(--dim); font-size: 12px; }
 .asi-hint { color: var(--dim); font-size: 12.5px; font-style: italic; }
 
+.asi-row .ab-name { flex: 0 0 116px; }
 .asi-row .ab-val { width: 40px; }
-.asi-row .ab-save { width: 96px; text-align: left; color: var(--dim); font-size: 12px; }
+.asi-row .ab-save { flex: 1; text-align: left; color: var(--dim); font-size: 12px; }
 .asi-row .ab-save.spent { color: var(--gold2); }
 
 /* выбор черты (каждые 4 уровня) */
 .feat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+#level-body h3 { color: var(--gold); margin: 10px 0 4px; }
+.feat-card > span { display: block; }
 .feat-card {
+  text-align: left;
   background: var(--bg2); border: 1px solid var(--line2); border-radius: 6px;
   padding: 8px 10px; cursor: pointer; transition: border-color .15s;
 }

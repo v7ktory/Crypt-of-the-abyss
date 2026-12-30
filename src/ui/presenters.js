@@ -6,7 +6,7 @@ import {prepareHero} from './Creation'
 import { showSpellbook } from './Spellbook'
 import { spellSlots } from './spellbookView'
 import {showInventory} from './Inventory'
-import {ABIL_RU,ABIL_SHORT,mod,DMG_RU,MAX_HARD_LEVEL,xpForLevel,CLASSES,SPELLS,FEATS,ENEMIES,TAVERN_INTRO,TAVERN_CONGRATS,VICTORY,THREE_DOORS,TAVERN_PICKER,CURSE,EPITAPHS} from '../engine/data'
+import {ABIL as ABILS,ABIL_SHORT,DMG_RU,MAX_HARD_LEVEL,xpForLevel,CLASSES,SPELLS,FEATS,ENEMIES,TAVERN_INTRO,TAVERN_CONGRATS,VICTORY,THREE_DOORS,TAVERN_PICKER,CURSE,EPITAPHS} from '../engine/data'
 import { Engine } from '../engine/rules'
 import { dispatch, restore } from '../engine/dispatch'
 import { odds } from '../engine/odds'
@@ -15,6 +15,8 @@ import { HeroArt } from '../renderer/heroes'
 import { HeroMotion } from '../renderer/hero-motion'
 import { Materials } from '../renderer/materials'
 import { Sprites } from '../renderer/sprites'
+import { showLevel, dismissLevel } from './LevelUp'
+import { levelView } from './levelView'
 import { showShop } from './Shop'
 import { icons as ITEM_ICO, labels as KIND_RU, rarity as rarCls } from './itemView'
 import { Fx } from '../renderer/fx'
@@ -55,7 +57,6 @@ export function bindGame(){
   const DMG_CLS = { fire: 'fire', cold: 'cold', necrotic: 'necrotic', poison: 'poison', radiant: 'radiant', psychic: 'psychic', thunder: 'thunder', acid: 'acid' };
   // назывательные типы урона для карточек врагов (DMG_RU движка — в творительном падеже, для хроники)
   const DMG_NOM = { slashing: 'рубящий', piercing: 'колющий', bludgeoning: 'дробящий', fire: 'огонь', cold: 'холод', necrotic: 'некротический', psychic: 'психический', poison: 'яд', thunder: 'гром', radiant: 'излучение', acid: 'кислота', force: 'силовой' };
-  const ABILS = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
   // покупка очков (point buy 5e): бюджет 27, значения 8–15
   const fmtB = b => (b >= 0 ? '+' + b : '−' + Math.abs(b));
   const sleep = ms => playback.wait(speed ? ms/speed:0);
@@ -1059,10 +1060,6 @@ export function bindGame(){
     // вода) создаются в renderCtx() с disabled=busy и оживают только при новом
     // renderCtx — иначе после проигрывания входа в комнату они остаются серыми
     refresh();
-    // модалку левелапа открываем только если она ещё закрыта (E2E 2026-12-13): pump()
-    // проигрывает ходы врагов тем же playAll, и его вызовы перезаменяли бы уже открытую
-    // модалку следующим событием очереди — игрок видел бы не первую награду, а последнюю
-    if (lvlQueue.length && $('#modal-level').classList.contains('hidden')) showLevelModal();
   }
 
   async function playOne(ev) {
@@ -1606,14 +1603,16 @@ export function bindGame(){
   // цепочка ходов врагов после действия героя
   async function pump() {
     try {
-    let guard = 0;
-    while (S && S.phase === 'combat' && !Engine.isHeroTurn(S) && guard++ < 400) {
-      const evs = issue('enemyTurn');
-      if (!evs || !evs.length) break;
-      await playAll(evs);
-      if (S.phase !== 'combat') break;
-    }
+      let guard = 0;
+      while (S && S.phase === 'combat' && !Engine.isHeroTurn(S) && guard++ < 400) {
+        const evs = issue('enemyTurn');
+        if (!evs || !evs.length) break;
+        await playAll(evs);
+      }
     } finally { playback.finishTurn() }
+    // Между ходами врагов выбор награды ещё нельзя подтвердить.
+    // При загрузке окно восстанавливается из похода, даже если очередь пуста.
+    if (S && (lvlQueue.length || S.asiLeft || S.pendingFeat)) showLevelModal();
   }
 
   async function act(fn, after) {
@@ -1850,149 +1849,20 @@ export function bindGame(){
   }
 
   // ═══ УРОВЕНЬ / ASI / ЧЕРТА ═══
-  // ASI-модалка: очки распределяются плюсиками по характеристикам (как point-buy на создании)
-  let asiPick = Object.create(null), asiSpent = 0, featSel = null;
   function showLevelModal() {
-    if (!lvlQueue.length) return;
-    const ev = lvlQueue.shift();
-    asiPick = Object.create(null); asiSpent = 0; featSel = null;
-    const needASI = (S.asiLeft || 0) > 0;
-    const needFeat = !!S.pendingFeat;
-    const evFeat = ev.gains.indexOf('выбор черты') >= 0;
-    const evASI = ev.gains.some(g => g.indexOf('улучшение характеристик') === 0);
-    // секция показывается только когда событие САМО даёт эту награду; у «пустого» события
-    // пачки (нечётный уровень между наградами) секция не нужна — очередь дойдёт до своей;
-    // исключение — остаточная модалка (очередь пуста, награда висит): тогда секция показывается
-    const showFeat = needFeat && (evFeat || (!evASI && !lvlQueue.length));
-    const showASI = needASI && !showFeat;
-    const hasReward = showASI || showFeat;
-    let h = `<h2>⭑ Уровень ${ev.level}! </h2><ul class="lvl-gains">` +
-      ev.gains.map(g => `<li>${g}</li>`).join('') + '</ul>';
-    if (showASI) {
-      h += '<h3 style="color:var(--gold);margin:10px 0 4px">Улучшение характеристик · 2 очка</h3>' +
-        '<p class="asi-hint" id="asi-left">Плюсиками, как на экране создания, распределите 2 очка: +2 в одну характеристику или +1 в две. Кап 20 — излишек уходит в +2 макс. хитов за очко.</p>' +
-        '<div id="asi-rows"></div>';
-    }
-    if (showFeat) {
-      h += '<h3 style="color:var(--gold);margin:10px 0 4px">Выбор черты</h3>' +
-        '<p class="asi-hint">Выберите одну черту — она действует постоянно.</p>' +
-        '<div class="feat-grid" id="feat-grid"></div>';
-    }
-    h += '<div class="modal-btns">' +
-      (hasReward ? '<button class="btn" id="lvl-reset">Сбросить</button>' : '') +
-      '<button class="btn gold" id="lvl-ok2"' + (hasReward ? ' disabled' : '') + '>' +
-      (hasReward ? 'Применить' : 'Продолжить') + '</button></div>';
-    $('#level-body').innerHTML = h;
-    openModal('modal-level');
-    const renderAsi = () => {
-      const box = $('#asi-rows');
-      if (!box) return;
-      asiSpent = 0;
-      ABILS.forEach(ab => { asiSpent += asiPick[ab] || 0; });
-      const left = 2 - asiSpent;
-      box.innerHTML = '';
-      ABILS.forEach(ab => {
-        const inc = asiPick[ab] || 0;
-        const cur = S.stats[ab], target = cur + inc;
-        const {value, hpGain} = Engine.previewASI(cur, inc);
-        const mNew = mod(value);
-        const statGain = value - cur;
-        let gainTxt = '';
-        if (inc) {
-          gainTxt = '→ ' + value;
-          gainTxt += hpGain > 0
-            ? ' (+' + hpGain + ' хитов' + (statGain > 0 ? ', +' + statGain + ' к стату' : '') + ')'
-            : ' (+' + inc + ')';
-        }
-        const row = document.createElement('div');
-        row.className = 'abil-row asi-row';
-        row.innerHTML =
-          `<span class="ab-name">${ABIL_RU[ab]}</span>` +
-          `<button class="ab-step" data-ab="${ab}" data-dir="-1"${inc > 0 ? '' : ' disabled'}>−</button>` +
-          `<b class="ab-val">${cur}</b>` +
-          `<button class="ab-step" data-ab="${ab}" data-dir="1"${(left > 0 && target < 22) ? '' : ' disabled'}>+</button>` +
-          `<span class="ab-save${inc ? ' spent' : ''}">${gainTxt}</span>` +
-          `<span class="ab-mod ${mNew > 0 ? 'pos' : mNew < 0 ? 'neg' : 'zero'}">${fmtB(mNew)}</span>`;
-        box.appendChild(row);
-      });
-      $$('#asi-rows .ab-step').forEach(btn => {
-        btn.onclick = () => {
-          const ab = btn.dataset.ab, dir = parseInt(btn.dataset.dir, 10);
-          asiSpent = 0; ABILS.forEach(a => { asiSpent += asiPick[a] || 0; });
-          if (dir > 0) {
-            if (asiSpent >= 2 || S.stats[ab] + (asiPick[ab] || 0) >= 22) return;
-            asiPick[ab] = (asiPick[ab] || 0) + 1;
-          } else {
-            if (!(asiPick[ab] > 0)) return;
-            asiPick[ab] -= 1;
-            if (!asiPick[ab]) delete asiPick[ab];
-          }
-          renderAsi(); syncOk();
-        };
-      });
-      const leftEl = $('#asi-left');
-      if (leftEl) leftEl.textContent = left > 0
-        ? 'Осталось очков: ' + left + '. Кап 20 — излишек уходит в хиты.'
-        : 'Очки распределены — можно применять. Кап 20 — излишек уходит в хиты.';
-    };
-    const renderFeat = () => {
-      const grid = $('#feat-grid');
-      if (!grid) return;
-      grid.innerHTML = '';
-      // уже взятые черты не предлагаются (повторный выбор блокирует и движок);
-      // если взяты все — показываем полный список (модалка не блокируется)
-      const notTaken = Object.keys(FEATS).filter(id => !(S.feats || []).includes(id));
-      (notTaken.length ? notTaken : Object.keys(FEATS)).forEach(id => {
-        const f = FEATS[id];
-        const chainLocked = Engine.armorFeatLocked(S, id);
-        const banCls = Engine.featClassLock(S, id);
-        const locked = chainLocked || !!banCls;
-        const card = document.createElement('div');
-        card.className = 'feat-card' + (featSel === id ? ' sel' : '') + (locked ? ' locked' : '');
-        card.innerHTML = `<div class="feat-card-name">${f.name}</div><div class="feat-card-desc">${f.desc}</div>` +
-          (banCls ? `<div class="feat-card-lock">🔒 Недоступно классу «${banCls}»</div>`
-            : chainLocked ? `<div class="feat-card-lock">🔒 Сначала возьмите черту «${Engine.armorFeatPrevName(id)}»</div>` : '');
-        if (!locked) card.onclick = () => { featSel = id; renderFeat(); syncOk(); };
-        grid.appendChild(card);
-      });
-    };
-    const syncOk = () => {
-      const btn = $('#lvl-ok2');
-      if (btn) btn.disabled = ! ((!showASI || asiSpent === 2) && (!showFeat || !!featSel));
-    };
-    if (showASI) renderAsi();
-    if (showFeat) renderFeat();
-    syncOk();
-    if (hasReward) {
-      $('#lvl-reset').onclick = () => {
-        asiPick = Object.create(null); asiSpent = 0; featSel = null;
-        if (showASI) renderAsi();
-        if (showFeat) renderFeat();
-        syncOk();
-      };
-    }
-    $('#lvl-ok2').onclick = () => {
-      if (hasReward) {
-        const events = showASI ? issue('applyASI', asiPick) : issue('applyFeat', featSel);
-        const error = events.find(e => e.t === 'err');
-        if (error) { toast(error.msg); return; }
-        if (events.some(e => e.t === 'featOverflow')) {
-          lvlQueue.push({ level: S.level, gains: ['Все черты взяты — награда за уровень конвертирована в улучшение характеристик (+2)'] });
-        }
-      }
+    showLevel(levelView(S, lvlQueue.shift()), confirmLevel);
+  }
+
+  function confirmLevel(command) {
+    if (busy || !S || S.phase === 'dead') return;
+    if (command) {
+      const events = issue(command.type, ...command.args);
+      const error = events.find(e => e.t === 'err');
+      if (error) return toast(error.msg);
       saveGame();
       refresh();
-      // «либо то, либо то»: если второй вид награды ещё не израсходован (пачковый левелап),
-      // для него откроется следующая модалка — два выбора в одном окне не показываем никогда
-      if ((S.asiLeft || 0) > 0 || S.pendingFeat) {
-        if (!lvlQueue.length) lvlQueue.push({ level: S.level, gains: ['Остаток награды за уровень'] });
-        showLevelModal();
-        return;
-      }
-      closeModal('modal-level');
-      refresh();
-      if (lvlQueue.length) showLevelModal();
-    };
+    }
+    showLevelModal();
   }
 
   // ═══ МЕНЮ ═══
@@ -2040,7 +1910,6 @@ export function bindGame(){
     if(!replace && run){
       S=restore(run)
       beginGameplay()
-      if(S.asiLeft||S.pendingFeat){lvlQueue=[{level:S.level,gains:[]}];showLevelModal()}
       void pump().then(saveGame)
       return
     }
@@ -2196,7 +2065,7 @@ export function bindGame(){
       m.addEventListener('click', e => {
         if (e.target !== m) return;
         if (m.id === 'modal-victory') return;                                                   // победа требует явного выбора
-        if (m.id === 'modal-level' && S && ((S.asiLeft || 0) > 0 || S.pendingFeat)) return;   // ASI обязателен
+        if (m.id === 'modal-level') return dismissLevel();
         m.classList.add('hidden');
       });
     });
@@ -2230,7 +2099,7 @@ export function bindGame(){
         if (open.length) {
           const m = open[open.length - 1];
           if (m.id === 'modal-victory') return;                                                 // победа требует явного выбора
-          if (m.id === 'modal-level' && S && ((S.asiLeft || 0) > 0 || S.pendingFeat)) return;
+          if (m.id === 'modal-level') return dismissLevel();
           m.classList.add('hidden');
         }
         return;

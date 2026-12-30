@@ -1,5 +1,6 @@
 import { Commands } from '../ui/Commands'
 import { Creation } from '../ui/Creation'
+import { LevelUp } from '../ui/LevelUp'
 import { Shop } from '../ui/Shop'
 import { Spellbook } from '../ui/Spellbook'
 import { Inventory } from '../ui/Inventory'
@@ -173,11 +174,7 @@ function Dialogs() {
         </div>
       </div>
 
-      <div role="dialog" aria-modal="true" tabIndex={-1} className="modal hidden" id="modal-level">
-        <div className="modal-card narrow">
-          <div id="level-body"></div>
-        </div>
-      </div>
+      <LevelUp />
 
       <div role="dialog" aria-modal="true" tabIndex={-1} className="modal hidden" id="modal-victory">
         <div className="modal-card narrow">

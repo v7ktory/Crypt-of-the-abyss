@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
+import { xpForLevel } from '../../src/engine/data'
 import fighter from '../fixtures/fighter.json' with { type: 'json' }
 import { hero, open, watchErrors } from './helpers'
 import { recordFrames } from './sceneBounds'
@@ -208,4 +209,89 @@ test('spellbook remembers the amount but requires fresh consent to spend sorcery
   await page.locator('[data-cast=shield]').click()
   await expect(page.locator('#btn-attack')).toBeEnabled()
   await expect(page.locator('.sorcery b')).toHaveText('1/6')
+})
+
+test('level rewards stay in order after one kill grants five levels', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const run = duel()
+  run.seed = 36
+  Object.assign(run.enemies[0], { hp: 1, xp: xpForLevel(5) })
+  await open(page, run)
+  await page.click('#btn-attack')
+  const title = page.locator('#level-title')
+  const ok = page.locator('#lvl-ok2')
+  const reset = page.locator('#lvl-reset')
+  const add = (ab: string) => page.locator(`#asi-rows [data-ab="${ab}"][data-dir="1"]`)
+  await expect(title).toContainText('Уровень 2!')
+  const names = page.locator('#asi-rows .ab-name')
+  await expect(names).toHaveCount(6)
+  expect(
+    await names.evaluateAll((nodes) =>
+      nodes.filter((n) => n.scrollWidth > n.clientWidth).map((n) => n.textContent),
+    ),
+  ).toEqual([])
+  await add('str').click()
+  await page.locator('#asi-rows [data-ab=str][data-dir="-1"]').click()
+  await expect(page.locator('.asi-row .spent')).toHaveCount(0)
+  await add('str').click()
+  await add('dex').click()
+  await expect(add('wis')).toBeDisabled()
+  await ok.click()
+  await expect(title).toContainText('Уровень 3!')
+  await expect(page.locator('#asi-rows')).toHaveCount(0)
+  await ok.click()
+  await expect(title).toContainText('Уровень 4!')
+  await expect(page.locator('[data-feat=keen_caster]')).toBeDisabled()
+  const tough = page.locator('[data-feat=tough]')
+  await tough.click()
+  await reset.click()
+  await expect(tough).toHaveAttribute('aria-pressed', 'false')
+  await expect(ok).toBeDisabled()
+  await page.keyboard.press('Escape')
+  await expect(title).toBeVisible()
+  await tough.press('Enter')
+  await ok.click()
+  await expect(title).toContainText('Уровень 5!')
+  await ok.click()
+  await expect(title).toContainText('Уровень 6!')
+  await expect(ok).toBeDisabled()
+  await expect(
+    page
+      .locator('.asi-row')
+      .filter({ has: page.locator('[data-ab=str]') })
+      .locator('.ab-val'),
+  ).toHaveText(String(run.stats.str + 1))
+  await add('wis').click()
+  await reset.click()
+  await add('wis').click()
+  await add('wis').click()
+  await ok.click()
+  await expect(page.locator('#modal-level')).toBeHidden()
+  await expect(page.locator('#log')).toContainText('Черта выбрана: Живучий')
+})
+
+test('level rewards resume after reload without granting the same feat twice', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const run = hero()
+  run.level = 6
+  run.room = 3
+  run.roomType = 'chest'
+  run.pendingFeat = true
+  run.asiLeft = 1
+  await open(page, run)
+  await page.locator('[data-feat=tough]').click()
+  await page.locator('#lvl-ok2').click()
+  await expect(page.locator('#asi-rows')).toBeVisible()
+  await expect(page.locator('#root')).not.toHaveAttribute('data-saving')
+  await page.reload()
+  await page.locator('.slot-row.filled .slot-choice').click()
+  await expect(page.locator('#asi-rows')).toBeVisible()
+  await expect(page.locator('#feat-grid')).toHaveCount(0)
+  await expect(page.locator('#hero-values')).toContainText('Живучий')
+  await page.locator('#modal-level').click({ position: { x: 10, y: 10 } })
+  await expect(page.locator('#modal-level')).toBeVisible()
+  await page.locator('#asi-rows [data-ab=dex][data-dir="1"]').dblclick()
+  await page.locator('#lvl-ok2').click()
+  await expect(page.locator('#modal-level')).toBeHidden()
+  await expect(page.locator('#log p').filter({ hasText: 'Черта выбрана: Живучий' })).toHaveCount(1)
 })

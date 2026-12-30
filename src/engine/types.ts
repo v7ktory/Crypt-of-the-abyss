@@ -189,6 +189,7 @@ export type GameEvent =
       saved?: boolean
       note?: string
     }
+  | { t: 'levelup'; level: number; gains: string[] }
   | { t: 'err'; msg: string }
   | {
       t:
@@ -215,7 +216,6 @@ export type GameEvent =
         | 'gold'
         | 'held'
         | 'jump'
-        | 'levelup'
         | 'longrest'
         | 'loot'
         | 'merchantTalk'

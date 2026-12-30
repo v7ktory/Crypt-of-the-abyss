@@ -256,6 +256,11 @@ export function gainXP(state: GameState, amt: number, evs: GameEvent[]) {
   evs.push({ t: 'xp', amt })
   checkLevel(state, evs)
 }
+export function levelRewardAt(level: number) {
+  if (level % 4 === 0) return 'feat'
+  return level % 2 === 0 ? 'asi' : 'info'
+}
+
 export function checkLevel(state: GameState, evs: GameEvent[]) {
   // после MAX_LEVEL уровни не конечны: растёт опыт (xpForLevel), способности усиливаются
   while (state.level < MAX_HARD_LEVEL && state.xp >= xpForLevel(state.level)) {
@@ -265,8 +270,8 @@ export function checkLevel(state: GameState, evs: GameEvent[]) {
     state.maxHp += add + toughAdd
     state.hp = Math.min(state.maxHp, state.hp + add + toughAdd)
     const gains = ['+' + (add + toughAdd) + ' макс. хитов']
-    if (state.level % 4 === 0) {
-      // каждый 4-й уровень — ВЫБОР ЧЕРТЫ (вместо характеристик —
+    const reward = levelRewardAt(state.level)
+    if (reward === 'feat') {
       if (featChoiceAvailable(state)) {
         state.pendingFeat = true
         gains.push('выбор черты')
@@ -276,7 +281,7 @@ export function checkLevel(state: GameState, evs: GameEvent[]) {
         state.asiLeft = (state.asiLeft || 0) + 1
         gains.push('все доступные черты взяты — улучшение характеристик (+2)')
       }
-    } else if (state.level % 2 === 0) {
+    } else if (reward === 'asi') {
       // остальные чётные (2, 6, 10, …) — улучшение характеристик
       state.asiLeft = (state.asiLeft || 0) + 1
       gains.push('улучшение характеристик (+2 к одной или +1 к двум)')
