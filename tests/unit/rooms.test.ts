@@ -1,6 +1,8 @@
 import { it, expect } from 'vitest'
 import { dispatch, type Command } from '../../src/engine/dispatch'
 import { parseRun } from '../../src/persistence/schema'
+import { newGame } from '../../src/engine/creation'
+import { roomDef } from '../../src/engine/dungeon'
 import { restCooldown } from '../../src/engine/rest'
 import fighter from '../fixtures/fighter.json'
 
@@ -89,4 +91,20 @@ it('алтарь не принимает другой вид ставки, не 
   reject(s, { type: 'slotSpinItem', args: ['missing'] })
   s.section.slotBet = 0
   reject(s, { type: 'slotSpinGold', args: [] })
+})
+
+it('первый фонтан заменяется боем только на старте похода, без повторного броска', () => {
+  // При seed 9 бросок особой комнаты выбирает фонтан.
+  const start = newGame({ cls: 'fighter', gender: 'm', name: 'Воин', stats: fighter.stats, seed: 9 })
+  const first = structuredClone(start)
+  const second = structuredClone(start)
+  expect(roomDef(first, 1).type).toBe('combat')
+  expect(roomDef(second, 2).type).toBe('fountain')
+  expect(roomDef(structuredClone(start), 11).type).toBe('fountain')
+  expect(first.seed).toBe(second.seed)
+
+  const { events } = dispatch(start, { type: 'enterRoom', args: [] })
+  expect(events[0]).toMatchObject({ t: 'room', room: 1, type: 'combat' })
+  expect(start.phase).toBe('combat')
+  expect(start.enemies.length).toBeGreaterThan(0)
 })
