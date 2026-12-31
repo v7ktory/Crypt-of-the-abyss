@@ -445,3 +445,42 @@ test('talisman retreat restores the hero and survives reload', async ({ page }) 
   await expect(page.locator('#btn-advance')).toBeEnabled()
   await expect(page.locator('#log')).toContainText('восстаёт из небытия и отступает')
 })
+
+test('клинок воина целиком помещается в текстуру атаки PixiJS', async ({ page }) => {
+  // Проверяем растровый слой оружия. В исходном SVG клинок был целым даже при обрезке в бою.
+  await page.addInitScript(() => {
+    const atlases: Blob[] = []
+    Object.assign(window, { atlases })
+    const create = URL.createObjectURL
+    URL.createObjectURL = (blob) => {
+      if (blob instanceof Blob && blob.type === 'image/svg+xml') atlases.push(blob)
+      return create.call(URL, blob)
+    }
+  })
+  await open(page)
+  const margin = await page.locator('#sc-hero .ha-wrist').evaluate(async (wrist) => {
+    const blade = [...wrist.querySelectorAll('path')].sort(
+      (a, b) => b.getBBox().height - a.getBBox().height,
+    )[0]
+    const path = blade.getAttribute('d')
+    for (const blob of (window as Window & typeof globalThis & { atlases: Blob[] }).atlases) {
+      const doc = new DOMParser().parseFromString(await blob.text(), 'image/svg+xml')
+      const cell = [...doc.querySelectorAll('path')].find((p) => p.getAttribute('d') === path)?.closest('svg')
+      if (!cell) continue
+      const img = new Image()
+      img.src = URL.createObjectURL(blob)
+      await img.decode()
+      URL.revokeObjectURL(img.src)
+      const canvas = document.createElement('canvas')
+      const w = (canvas.width = Number(cell.getAttribute('width')))
+      const h = (canvas.height = Number(cell.getAttribute('height')))
+      const ctx = canvas.getContext('2d')!
+      ctx.drawImage(img, -Number(cell.getAttribute('x')), -Number(cell.getAttribute('y')))
+      const pixels = ctx.getImageData(0, 0, w, h).data
+      const first = pixels.findIndex((value, i) => i % 4 === 3 && value > 0)
+      return Math.floor(first / (4 * w))
+    }
+    throw new Error('В атласе нет клинка воина')
+  })
+  expect(margin).toBeGreaterThan(0)
+})

@@ -4,11 +4,15 @@ import { Container, Matrix, Rectangle, Sprite, Texture } from 'pixi.js'
 // A model is an ordered tree. Split only at moving joints, leaving static
 // adjacent paint operations together. Keep the source pivot and paint order.
 const joint = '[style*="transform-origin"],[data-attack],.ha-playing,.ha-dueling,.ha-eyes,.ha-spark,.ha-fire'
-type Layer = { parent: SVGGraphicsElement; paint: string }
+const size = 416
+type Layer = { parent: SVGGraphicsElement; paint: string; origin: number }
 function layers(root: SVGGraphicsElement, result: Layer[] = []) {
+  // Weapon geometry is relative to the grip at (0, 0), including nested
+  // flame, bowstring and staff layers. Leave room on both sides of the grip.
+  const origin = root.closest('.ha-wrist') ? size / 2 : 60
   let paint = ''
   const flush = () => {
-    if (paint) result.push({ parent: root, paint })
+    if (paint) result.push({ parent: root, paint, origin })
     paint = ''
   }
   for (const child of root.children) {
@@ -21,8 +25,6 @@ function layers(root: SVGGraphicsElement, result: Layer[] = []) {
   flush()
   return result
 }
-const size = 416,
-  origin = 60
 // Atlas images are isolated SVG documents, so model IDs cannot collide.
 async function raster(parts: Layer[]) {
   const image = new Image()
@@ -30,7 +32,7 @@ async function raster(parts: Layer[]) {
   const defs = document.querySelector('#svg-defs defs')!.outerHTML
   const body = parts
     .map(
-      ({ paint }, i) =>
+      ({ paint, origin }, i) =>
         `<svg x="${(i % columns) * size}" y="${Math.floor(i / columns) * size}" width="${size}" height="${size}" viewBox="-${origin} -${origin} ${size} ${size}" overflow="hidden" stroke-linecap="round" stroke-linejoin="round">${paint}</svg>`,
     )
     .join('')
@@ -94,7 +96,7 @@ export class Actor {
       return
     }
     const rect = gameRect(this.svg)
-    this.parts.forEach(({ parent }, i) => {
+    this.parts.forEach(({ parent, origin }, i) => {
       const sprite = this.pose.children[i]
       const m = gameMatrix(parent)
       if (!m) return
