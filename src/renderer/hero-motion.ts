@@ -337,30 +337,5 @@ export const HeroMotion = (() => {
         [1, 0],
       ])
   }
-  function react(root: Root, speed: number, kind: string) {
-    const move = sequence(root, speed, 350)
-    const block = kind === 'block'
-    move('pose', [
-      [0, 0],
-      [0.26, block ? -3 : -7, 0, block ? 6 : 1],
-      [1, 0],
-    ])
-    move('head', [
-      [0, 0],
-      [0.35, kind === 'hit' ? -13 : 6],
-      [1, 0],
-    ])
-    move('guard', [
-      [0, 0],
-      [0.26, block ? -49 : 15, block ? 17 : 0, block ? -12 : 0],
-      [0.46, block ? -43 : 8],
-      [1, 0],
-    ])
-    move('arm', [
-      [0, 0],
-      [0.35, block ? -14 : 15],
-      [1, 0],
-    ])
-  }
-  return { attack, react }
+  return { attack }
 })()

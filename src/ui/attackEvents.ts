@@ -1,5 +1,7 @@
 import { ENEMIES } from '../content/bestiary'
-import type { GameEvent, GameState } from '../engine/types'
+import { defenseFor, defenseLabel, type AttackEvent } from './combatReactions'
+import { defend } from '../renderer/reaction-motion'
+import type { GameState } from '../engine/types'
 import { enemyType } from '../engine/dungeon'
 import { signed as fmtB } from './heroView'
 import type { Effects } from './sceneEffects'
@@ -12,10 +14,9 @@ import { HeroMotion } from '../renderer/hero-motion'
 import { Fx } from '../renderer/fx'
 import { Sound } from '../audio/sound'
 
-type AttackEvent = Extract<GameEvent, { t: 'atk' | 'eatk' }>
-function rollResult(b: HTMLElement, ev: AttackEvent) {
+function rollResult(b: HTMLElement, ev: AttackEvent, label: string) {
   const rc = ev.res === 'crit' ? 'crit' : ev.res === 'hit' ? 'ok' : 'bad'
-  const rt = ev.res === 'crit' ? 'КРИТ!' : ev.res === 'hit' ? 'попадание' : 'мимо'
+  const rt = ev.res === 'crit' ? 'КРИТ!' : ev.res === 'hit' ? 'попадание' : label
   const result = document.createElement('div')
   result.className = 'rb-res ' + rc
   result.textContent = '= ' + ev.total + ' против КД ' + ev.ac + ' — ' + rt
@@ -32,10 +33,10 @@ export async function playAttack(ev: AttackEvent, S: GameState, effects: Effects
   const attackIndex = hero ? 0 : (base?.attacks.findIndex((a) => a.name === ev.attack) ?? 0)
   const spell = hero && !!ev.spell
   const melee = !spell && !ev.ranged && base?.sprite !== 'sirena'
+  const defense = defenseFor(ev, S)
+  const label = defenseLabel[defense ?? 'miss']
   const strike = hero && melee && speed ? nextStrike(unitEl(from), S.cls) : undefined
-  const cue = hero
-    ? { t: 'atk', target: to, ranged: ev.ranged, spell, strike }
-    : { ...ev, attackIndex, step: melee ? step : undefined }
+  const cue = hero ? { ...ev, spell, strike } : { ...ev, attackIndex, step: melee ? step : undefined }
 
   if (!hero && speed && !step.hit)
     Sound.enemyVoice(enemyType(enemy?.id), enemy?.id ?? null, base?.size ?? null)
@@ -52,7 +53,7 @@ export async function playAttack(ev: AttackEvent, S: GameState, effects: Effects
   const weight = hero ? weaponWeight(weaponOf(S)?.id) : enemyWeight(enemyStyle(enemy?.id ?? '', attackIndex))
   const moved = melee && (await moveToward(from, to, weight))
   if (!effects.tempo()) {
-    if (ev.res === 'miss') floatAt(to, !hero && S.eq.shield ? 'блок' : 'мимо', 'miss')
+    if (ev.res === 'miss') floatAt(to, label, 'miss')
     if (moved) await moveBack()
     return
   }
@@ -72,16 +73,18 @@ export async function playAttack(ev: AttackEvent, S: GameState, effects: Effects
       `<div class="rb-sub">${weapon} · ${fmtB(ev.bonus)}${detail}</div>`,
   )
   const contact = () => {
-    rollResult(badge, ev)
-    Dir.strike(cue, S.cls, !!S.eq.shield)
-    Sound.result(ev, hero)
-    if (!spell && ev.res === 'miss') floatAt(to, !hero && S.eq.shield ? 'блок' : 'мимо', 'miss')
+    rollResult(badge, ev, label)
+    Dir.strike(cue, S.cls, defense)
+    Sound.result(ev, hero, defense)
+    if (!spell && ev.res === 'miss') floatAt(to, label, 'miss')
   }
   const recover = async (ms: number) => {
     await sleep(ms)
     badge.remove()
     if (moved && !step.more) await moveBack()
   }
+  const target = unitEl(to)
+  const guard = defend(target, defense, speed)
   if (melee) {
     const timing = meleeTiming(weight, ev.res, step)
     const actor = unitEl(from)
@@ -95,7 +98,7 @@ export async function playAttack(ev: AttackEvent, S: GameState, effects: Effects
         strike,
       })
     }
-    await playMelee({ actor, target: unitEl(to), speed, timing, pose, swing: Sound.swing, contact })
+    await playMelee({ actor, target, guard, speed, timing, pose, swing: Sound.swing, contact })
     if (timing.stop && effects.tempo()) playback.alongsideNext('dmg', () => recover(timing.follow))
     else await recover(timing.follow)
     return

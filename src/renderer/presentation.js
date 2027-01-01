@@ -1,4 +1,5 @@
-import { gameRect } from '../app/desktop'
+import { recoil } from './reaction-motion'
+import { gameRect, gameMatrix } from '../app/desktop'
 import { accent, emitter, follow, impact, projectile, wave } from './bestiary/effects'
 import { enemyAttack, enemyCast, enemyStyle, enemyContact, enemyRelease } from './enemy-motion'
 import { HeroMotion } from './hero-motion'
@@ -228,28 +229,52 @@ export function createCombatDirector({ scene, unit, point, tempo }) {
       )
     }
   }
-  // исход: промах — откат или рассеивание о щит; попадание — дуга клинка + свечение + искры;
-  // крит — золотая вспышка на цели
-  function strike(ev, cls, shield) {
+  function guard(target, defense, p) {
+    if (!defense || defense === 'miss') return
+    const hero = target === 'hero'
+    const block = defense === 'block'
+    const dodge = defense === 'dodge'
+    const color = dodge ? '#c1e6ff' : block ? '#99dcff' : '#ffe094'
+    if (!dodge) {
+      // Берём положение щита или лезвия после установки кадра контакта.
+      const [part, x, y] = hero
+        ? block ? ['.ha-shield', 73, 147] : ['.ha-wrist', 7, -39]
+        : block ? ['.dd-arm-r', 36, 138] : ['.be-elbow', 66, 202]
+      const joint = unit(target)?.querySelector(part)
+      const matrix = joint && gameMatrix(joint)
+      if (matrix) {
+        const pos = new DOMPoint(x, y).matrixTransform(matrix)
+        const box = gameRect(scene)
+        p = { x: pos.x - box.left, y: pos.y - box.top }
+      }
+      scatter(p, color, block ? 7 : 10)
+    }
+    const mark = layer('v-guard ' + defense, p, color)
+    const shape = dodge
+      ? '<path d="M-56 -12Q-10 -25 50 -15Q-10 -20 -56 -12M-36 4L58 -3L-6 7ZM-46 17Q18 6 36 14Z"/>'
+      : block
+        ? '<circle r="33" stroke="currentColor" stroke-width="3" fill="none"/><path d="M-45 0L-8 -7L0 -47L7 -7L45 0L7 7L0 47L-8 7Z"/>'
+        : '<path d="M-60 40L-9 0L-31 -45L0 -9L60 -40L9 0L31 45L0 9Z"/><circle fill="white" r="6"/>'
+    mark.innerHTML = `<svg viewBox="-60 -60 120 120" fill="currentColor">${shape}</svg>`
+    animate(
+      mark,
+      [
+        { opacity: 0.8, scale: dodge ? 1 : 0.3 },
+        { opacity: 1, scale: 1, offset: 0.24 },
+        { opacity: 0, scale: 1.26, transform: dodge ? `translateX(${hero ? -32 : 32}px)` : 'none' },
+      ],
+      dodge ? 205 : 285,
+      true,
+    )
+  }
+  function strike(ev, cls, defense) {
     if (!tempo()) return
     const target = ev.t === 'atk' ? ev.target : 'hero',
       p = point(target)
     const foe = target === 'hero' ? monster(ev) : null
     const [color, , , shape] = foe ? [accent(foe.kind)] : forms[cls]
     if (ev.res === 'miss') {
-      const block = target === 'hero' && shield
-      if (target === 'hero') HeroMotion.react(unit(target), tempo(), block ? 'block' : 'dodge')
-      if (block) scatter(p, '#ddeeff', 8)
-      else
-        animate(
-          unit(target),
-          [
-            { translate: '0px' },
-            { translate: `${target === 'hero' ? -20 : 20}px -7px` },
-            { translate: '0px' },
-          ],
-          320,
-        )
+      guard(target, defense, p)
       return
     }
     if (!ev.spell) {
@@ -278,20 +303,14 @@ export function createCombatDirector({ scene, unit, point, tempo }) {
       scatter(p, '#ffec93', 19)
     }
   }
-  // попадание: свечение стихии + вспышка + отдача (сильнее — дальше)
-  function damage(ev) {
-    if (!tempo()) return
-    if (colors[ev.dtype]) glow(point(ev.target), colors[ev.dtype])
-    const sp = unit(ev.target)
-    if (ev.target === 'hero') HeroMotion.react(sp, tempo(), 'hit')
-    const dist =
-      ((ev.target === 'hero' ? -1 : 1) * Math.min(20, 5 + ev.amt * 0.6)) /
-      Math.max(1, (sp?.clientHeight || 120) / 135)
-    animate(
-      sp,
-      [{ filter: 'brightness(2)' }, { translate: dist + 'px', offset: 0.24 }, { translate: '0px' }],
-      285,
-    )
+  function damage(ev, impact) {
+    if (!tempo() || impact === 'none') return
+    const p = point(ev.target)
+    if (impact === 'immune' || impact === 'resisted') {
+      const ward = layer('v-ward', p, '#9cdfec')
+      animate(ward, [{ opacity: 1, scale: 0.46 }, { opacity: 0, scale: 1.2 }], 305, true)
+    } else if (colors[ev.dtype]) glow(p, colors[ev.dtype])
+    recoil(unit(ev.target), impact, tempo())
   }
   // смерть по облику: дракон/великан падает, нежить всплывает и тает, тень рассыпается,
   // элементаль гаснет, прочие сдавливаются; босс — взрыв искр и всплеск свечения

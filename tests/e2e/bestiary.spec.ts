@@ -90,10 +90,10 @@ test('bestiary animates every attack and active special, including shared sprite
                 if (Math.abs(rect.x + rect.width / 2 - 50) > 12) errors.push(id + ' off target')
               }
             }
-            dir.strike(cue, 'fighter', false)
+            dir.strike(cue, 'fighter')
             if (!!fx.querySelector('.v-slash svg path') !== !!speed) errors.push(id + ' impact')
             clear()
-            dir.strike({ ...cue, res: 'miss' }, 'fighter', true)
+            dir.strike({ ...cue, res: 'miss' }, 'fighter', 'block')
             if (fx.querySelector('.v-slash')) errors.push(id + ' blocked hit')
             clear()
           }

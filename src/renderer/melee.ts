@@ -39,6 +39,7 @@ type Stroke = {
   target: Element | null
   timing: ReturnType<typeof meleeTiming>
   speed: number
+  guard?: Animation[]
   pose: () => void
   swing: () => void
   contact: () => void
@@ -46,12 +47,13 @@ type Stroke = {
 
 // Синхронно ведём суставы до точки контакта даже при пропуске кадров.
 // Pixi считывает те же матрицы, что и SVG. Эффекты на арене продолжают играть.
-export async function playMelee({ actor, target, timing, speed, pose, swing, contact }: Stroke) {
+export async function playMelee({ actor, target, timing, speed, guard = [], pose, swing, contact }: Stroke) {
   if (!speed || playback.instant) return
   const animations = () => actor?.getAnimations({ subtree: true }) ?? []
   const existing = new Set(animations())
   pose()
   const joints = animations().filter((a) => !existing.has(a) && !('animationName' in a))
+  joints.push(...guard)
   const idle: Animation[] = []
   const { wind, swing: stroke, stop } = timing
   let swung = false

@@ -5,6 +5,8 @@ import { signed as fmtB } from './heroView'
 import type { Effects } from './sceneEffects'
 import type { Units } from './sceneUnits'
 import { HeroMotion } from '../renderer/hero-motion'
+import { defend } from '../renderer/reaction-motion'
+import { impactFor } from './combatReactions'
 import { Fx } from '../renderer/fx'
 import { Sound } from '../audio/sound'
 
@@ -37,15 +39,16 @@ export async function playEffect(ev: EffectEvent, S: GameState, effects: Effects
   const speed = effects.tempo()
   switch (ev.t) {
     case 'dmg': {
-      if (ev.note === 'иммунитет') {
+      const impact = impactFor(ev, S)
+      Dir.damage(ev, impact)
+      if (impact === 'immune') {
         floatAt(ev.target, 'иммунитет', 'note')
         await sleep(420)
         break
       }
 
-      Dir.damage(ev)
-
-      floatAt(ev.target, (ev.saved ? '½ ' : '') + '−' + ev.amt, ev.crit ? 'crit' : 'd-' + dmgCls(ev.dtype))
+      const label = (impact === 'resisted' ? 'сопротивление ' : '') + (ev.saved ? '½ ' : '')
+      floatAt(ev.target, label + (ev.amt ? '−' + ev.amt : '0'), ev.crit ? 'crit' : 'd-' + dmgCls(ev.dtype))
 
       if (ev.target !== 'hero') updateEnemyBars(ev)
       await sleep(360)
@@ -106,7 +109,6 @@ export async function playEffect(ev: EffectEvent, S: GameState, effects: Effects
       break
     }
     case 'spellDmg': {
-      Dir.damage({ target: ev.uid, amt: ev.amt, dtype: ev.dtype })
       // заклинания на спасбросок: детонация по цели. По всем врагам —
       // Огненный шар (снаряд + вспышка + тряска), Дребезги (ударная волна от
       // героя), Огненные ладони (огонь на каждом); одиночные — рябь/волна шёпота
@@ -162,7 +164,8 @@ export async function playEffect(ev: EffectEvent, S: GameState, effects: Effects
       break
     case 'react':
       floatAt('hero', '✦ ' + ev.name + (ev.amt ? ' ' + ev.amt : ''), 'note')
-      animClass('hero', 'pulse', 620)
+      if (ev.name === 'Невероятный уклон') defend(unitEl('hero'), 'dodge', speed, true)
+      else animClass('hero', 'pulse', 620)
       await sleep(400)
       break
     case 'smite': {

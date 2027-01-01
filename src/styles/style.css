@@ -388,7 +388,10 @@ a { color: var(--gold); }
 .float.heal { color: #8ad06a; }
 .float.goldf { color: var(--gold2); font-size: 16px; }
 .float.xp { color: #b8a0e0; font-size: 15px; }
-.float.miss { color: #9a8f78; font-size: 15px; font-style: italic; }
+.float.miss {
+  color: #f5dfb1; font-size: 17px; line-height: 24px; padding: 1px 18px;
+  background: linear-gradient(90deg, transparent, #120e0bf2 18% 82%, transparent);
+}
 .float.note { color: var(--text); font-size: 14px; font-style: italic; }
 .float.d-fire { color: #f08040; }
 .float.d-cold { color: #8ac0e8; }

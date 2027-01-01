@@ -192,9 +192,17 @@ export const Sound = (() => {
   }
 
   // исход броска атаки: крит/промах/попадание; у героя-заклинателя — магический звук
-  function result(ev, isHero) {
+  function result(ev, isHero, defense) {
     if (ev.res === 'crit') crit();
-    else if (ev.res === 'miss') miss();
+    else if (defense === 'block') {
+      noise(.115,.16,'bandpass',980,180,1.3,0);
+      tone('triangle',163,62,.17,.13,0);
+      tone('sine',760,650,.11,.041,.009);
+    } else if (defense === 'parry') {
+      noise(.062,.12,'bandpass',3600,1100,2,0);
+      tone('sine',1720,1690,.22,.056,0);
+      tone('sine',2450,2360,.145,.035,.008);
+    } else if (ev.res === 'miss') miss();
     else if (ev.res === 'hit') { if (ev.spell) spellHit(); else if (isHero) hit(); else hitHero(); }
   }
 

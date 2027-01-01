@@ -48,7 +48,12 @@ export function sceneEffects(tempo: () => number) {
     d.className = 'float ' + (cls || '')
     d.textContent = text
     d.style.left = p.x + 'px'
-    d.style.top = p.y - 8 + 'px'
+    // Над врагом есть ещё карточка с именем и HP. Вся траектория
+    // подписи защиты должна проходить выше неё, в том числе у боссов.
+    const card =
+      cls === 'miss' && uid !== 'hero' ? unitEl(uid)?.closest('.enemy-unit')?.querySelector('.e-card') : null
+    const top = card ? Math.min(p.y, gameRect(card).top - gameRect($('#scene')).top) : p.y
+    d.style.top = top - (cls === 'miss' ? 40 : 8) + 'px'
     // v=20261216a: время жизни цифры — под темп (floatUp имел фикс. 1.05 с: на быстром
     // темпе цифры висели в воздухе и накладывались на цифры следующей атаки)
     const life = speed ? Math.round(1150 / speed) : 1150
