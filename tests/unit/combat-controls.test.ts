@@ -1,6 +1,5 @@
 import { expect, it } from 'vitest'
 import { guardHeroTurn, retreatError } from '../../src/engine/heroTurn'
-import { odds } from '../../src/engine/odds'
 import { parseRun } from '../../src/persistence/schema'
 import { combatControls } from '../../src/ui/combatControls'
 import fighter from '../fixtures/fighter.json'
@@ -15,14 +14,13 @@ it('previews the selected living target without changing the combat or rolling d
     const view = combatControls(s, { ...panel, targetUid: enemy.uid })
     expect(view.canAttack).toBe(true)
     expect(view.hint).toContain(enemy.name)
-    expect(view.chance).toBe(Math.round(100 * odds(s, enemy)) + '%')
-    expect(view.attackLabel).toContain(view.chance)
+    expect(view.attackLabel).toBe('Атака · ' + view.weapon)
+    expect(view.attackLabel).not.toContain('%')
   }
   expect(s).toEqual(before)
   s.enemies[0].alive = false
   expect(combatControls(s, { ...panel, targetUid: s.enemies[0].uid })).toMatchObject({
     canAttack: false,
-    chance: '',
   })
   s.eq.weapon = null
   expect(combatControls(s, panel)).toMatchObject({ canAttack: true, weapon: 'Без оружия' })
@@ -51,7 +49,6 @@ it('locks all actions during playback, enemy turns and incapacitation', () => {
     canCast: false,
     canEndTurn: false,
     canFlee: false,
-    chance: '',
   }
   expect(combatControls(s, { ...panel, busy: true })).toMatchObject(locked)
   for (const effect of ['charm', 'paralysis'] as const) {
@@ -84,7 +81,6 @@ it('only enables spells and ending the turn during a second cast offer', () => {
     canFlee: false,
     canCast: true,
     canEndTurn: true,
-    chance: '',
   })
   expect(view.spells.find((sp) => sp.id === 'firebolt')?.note).toBeTruthy()
   expect(combatControls(s, { ...panel, busy: true }).canEndTurn).toBe(false)

@@ -414,10 +414,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-#btn-attack .command-name {
-  flex: 1;
-  text-align: left;
-}
 #attack-weapon {
   display: block;
   font:
@@ -428,15 +424,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   margin-top: 3px;
-}
-#attack-chance {
-  font: 600 20px var(--serif);
-  padding-left: 9px;
-  border-left: 1px solid #ffdc945e;
-  white-space: nowrap;
-}
-#attack-chance:empty {
-  display: none;
 }
 #hero-panel #btn-smite {
   flex-direction: column;
@@ -541,26 +528,4 @@
 .hero-spells .hero-key {
   background: radial-gradient(ellipse at 50% 0%, #3b304a, #211b1b);
   border-color: #5a4554;
-}
-
-/* With Smite beside Attack the weapon name can use the whole second line. */
-#hero-panel .primary-move:has(#btn-smite:not(.hidden)) #btn-attack {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-content: center;
-  gap: 2px 6px;
-  padding-inline: 7px;
-  text-align: left;
-}
-#btn-attack:has(+ #btn-smite:not(.hidden)) .command-name {
-  display: contents;
-}
-#btn-attack svg {
-  grid-row: 1/3;
-}
-#attack-weapon {
-  grid-area: 2/2/3/-1;
-}
-#attack-chance {
-  grid-area: 1/3;
 }

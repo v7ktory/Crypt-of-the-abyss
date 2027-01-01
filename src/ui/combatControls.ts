@@ -1,7 +1,6 @@
 import { CLASSES } from '../content/classes'
 import { availableSlot, weaponOf } from '../engine/character'
 import { heroTurnError, pickTarget, retreatError } from '../engine/heroTurn'
-import { odds } from '../engine/odds'
 import { Engine } from '../engine/rules'
 import type { GameState } from '../engine/types'
 import { abilityOptions, spellOptions } from './combatOptions'
@@ -23,8 +22,6 @@ export function combatControls(s: GameState, panel: PanelState) {
   const canAttack = standard && !!enemy
   const item = weaponOf(s)
   const weapon = item ? Engine.itemName(item) + ' ' + signed(Engine.heroAttackBonus(s)) : 'Без оружия'
-  const chance = canAttack ? Math.round(odds(s, enemy) * 100) + '%' : ''
-  const attackLabel = 'Атака · ' + weapon + (chance ? ' · Попадание ' + chance : '')
 
   const abilities = abilityOptions(s, smiteOn)
   const smite = abilities.find((ability) => ability.id === 'smite')
@@ -48,8 +45,7 @@ export function combatControls(s: GameState, panel: PanelState) {
     standard,
     canAttack,
     weapon,
-    chance,
-    attackLabel,
+    attackLabel: 'Атака · ' + weapon,
     showSmite,
     canSmite,
     smiteActive,

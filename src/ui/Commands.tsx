@@ -28,7 +28,6 @@ interface CommandProps {
   expanded?: boolean
   title?: string
   weapon?: string
-  chance?: string
   activate?: (anchor: HTMLButtonElement) => void
 }
 
@@ -42,7 +41,6 @@ function Command({
   expanded,
   title,
   weapon,
-  chance,
   activate,
 }: CommandProps) {
   return (
@@ -73,7 +71,6 @@ function Command({
         {id === 'smite' ? 'Кара' : label}
         {id === 'attack' && <small id="attack-weapon">{weapon}</small>}
       </span>
-      {id === 'attack' && <span id="attack-chance">{chance}</span>}
     </button>
   )
 }
@@ -92,7 +89,6 @@ export function Commands() {
             extra="gold"
             title={actions?.attackLabel}
             weapon={actions?.weapon}
-            chance={actions?.chance}
             hidden={actions?.secondCast}
             disabled={!actions?.canAttack}
             activate={actions?.attack}

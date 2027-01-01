@@ -93,14 +93,16 @@ it('алтарь не принимает другой вид ставки, не 
   reject(s, { type: 'slotSpinGold', args: [] })
 })
 
-it('первый фонтан заменяется боем только на старте похода, без повторного броска', () => {
-  // При seed 9 бросок особой комнаты выбирает фонтан.
-  const start = newGame({ cls: 'fighter', gender: 'm', name: 'Воин', stats: fighter.stats, seed: 9 })
+it.each([
+  { seed: 9, type: 'fountain' },
+  { seed: 13, type: 'chest' },
+])('комната $type заменяется боем только на старте похода, без повторного броска', ({ seed, type }) => {
+  const start = newGame({ cls: 'fighter', gender: 'm', name: 'Воин', stats: fighter.stats, seed })
   const first = structuredClone(start)
   const second = structuredClone(start)
   expect(roomDef(first, 1).type).toBe('combat')
-  expect(roomDef(second, 2).type).toBe('fountain')
-  expect(roomDef(structuredClone(start), 11).type).toBe('fountain')
+  expect(roomDef(second, 2).type).toBe(type)
+  expect(roomDef(structuredClone(start), 11).type).toBe(type)
   expect(first.seed).toBe(second.seed)
 
   const { events } = dispatch(start, { type: 'enterRoom', args: [] })

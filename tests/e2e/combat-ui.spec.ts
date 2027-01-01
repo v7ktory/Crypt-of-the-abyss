@@ -76,7 +76,7 @@ test('combat frame stays fixed while both fighters approach, strike and retreat'
   await expect(page.locator('#skip')).toBeVisible()
   await expect(page.locator('#btn-attack')).toBeDisabled()
   await expect(page.locator('#btn-item')).toBeDisabled()
-  await expect(page.locator('#attack-chance')).toBeEmpty()
+  await expect(page.locator('#btn-attack')).not.toContainText('%')
   // Two complete round trips on software WebGL can take over 25s with tracing.
   await expect(page.locator('#btn-attack')).toBeEnabled({ timeout: 45000 })
   const { bounds, tracks } = await frames.evaluate((stop) => stop())
@@ -93,24 +93,24 @@ test('combat frame stays fixed while both fighters approach, strike and retreat'
   }
 })
 
-test('target selection updates attack odds and keyboard actions respect open menus', async ({ page }) => {
+test('target selection keeps the attack button free of percentages and keyboard actions respect open menus', async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await open(page)
   const attack = page.locator('#btn-attack')
-  const chance = page.locator('#attack-chance')
   await expect(page.locator('#btn-flee')).toBeDisabled()
   await expect(page.locator('#btn-spells')).toBeDisabled()
-  await expect(chance).toHaveText(/\d+%/)
-  const first = await chance.textContent()
+  const weapon = page.locator('#attack-weapon')
+  await expect(weapon).toBeVisible()
+  const label = 'Атака · ' + (await weapon.textContent())
+  await expect(attack).not.toContainText('%')
+  await expect(attack).toHaveAccessibleName(label)
   await page.locator('.enemy-unit[data-uid="6"]').click()
   await expect(page.locator('#combat-hint')).toContainText('Кобольд')
-  await expect(chance).not.toHaveText(first!)
-  await expect(attack).toHaveAccessibleName(
-    'Атака · ' +
-      (await page.locator('#attack-weapon').textContent()) +
-      ' · Попадание ' +
-      (await chance.textContent()),
-  )
+  await expect(attack).not.toContainText('%')
+  await expect(attack).toHaveAccessibleName(label)
+  await expect(attack).toHaveAttribute('title', label)
 
   const log = page.locator('#log')
   const before = await log.innerText()

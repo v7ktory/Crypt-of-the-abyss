@@ -155,8 +155,8 @@ export function roomDef(state: GameState, n: number): { type: string; cursed?: b
   if (rfloat(state) < ROOM_SPECIAL_CHANCE) {
     const r = rfloat(state)
     let type = r < 0.34 ? 'chest' : r < 0.67 ? 'merchant' : 'fountain'
-    // В начале похода ресурсы полны. Меняем только выпавший фонтан без нового броска.
-    if (n === 1 && type === 'fountain') return { type: 'combat' }
+    // Только первая комната похода. Не перебрасываем тип и не меняем шансы других встреч.
+    if (n === 1 && (type === 'fountain' || type === 'chest')) return { type: 'combat' }
     // Кровавое проклятие: под давлением торговец и фонтан не появляются (сундук остаётся)
     if (type !== 'chest' && state.curse && state.curse.pending) type = 'combat'
     return { type }
