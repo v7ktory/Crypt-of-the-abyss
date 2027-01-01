@@ -3,7 +3,10 @@ import type { GameEvent, GameState } from '../engine/types'
 import { enemyType } from '../engine/dungeon'
 import { signed as fmtB } from './heroView'
 import type { Effects } from './sceneEffects'
-import { enemyContact } from '../renderer/enemy-motion'
+import { weaponOf } from '../engine/character'
+import { playback } from '../renderer/playback'
+import { playMelee, meleeTiming, weaponWeight, enemyWeight } from '../renderer/melee'
+import { enemyContact, enemyStyle } from '../renderer/enemy-motion'
 import { HeroMotion } from '../renderer/hero-motion'
 import { Fx } from '../renderer/fx'
 import { Sound } from '../audio/sound'
@@ -20,90 +23,91 @@ function rollResult(b: HTMLElement, ev: AttackEvent) {
 export async function playAttack(ev: AttackEvent, S: GameState, effects: Effects) {
   const { Dir, unitEl, unitMid, animClass, moveToward, moveBack, badgeAt, floatAt, sleep } = effects
   const speed = effects.tempo()
-  switch (ev.t) {
-    case 'atk': {
-      const spell = !!ev.spell
-      let st = null
-      if (speed !== 0) Sound.swing()
+  const hero = ev.t === 'atk'
+  const from = hero ? 'hero' : ev.uid
+  const to = hero ? ev.target : 'hero'
+  const enemy = hero ? undefined : S.enemies.find((x) => x.uid === ev.uid)
+  const base = enemy && ENEMIES[enemy.id]
+  const attackIndex = hero ? 0 : (base?.attacks.findIndex((a) => a.name === ev.attack) ?? 0)
+  const spell = hero && !!ev.spell
+  const melee = !spell && !ev.ranged && base?.sprite !== 'sirena'
+  const cue = hero ? { t: 'atk', target: to, ranged: ev.ranged, spell } : { ...ev, attackIndex }
 
-      Dir.dice({ dice: ev.dice, roll: ev.roll, res: ev.res })
-      if (speed !== 0) Sound.dice(speed)
-      Dir.prepare({ t: 'atk', target: ev.target, ranged: ev.ranged, spell }, S.cls)
-      if (spell && speed !== 0) {
-        st = Fx.styleFor(ev.sid)
-        const hm = unitMid('hero')
-        animClass('hero', 'fx-castglow', 480) // герой вспыхивает при касте
-        await Fx.chargeGlow(hm.x, hm.y, st) // искры сходятся в ладони
-      }
-      const moved = !spell && !ev.ranged ? await moveToward('hero', ev.target) : false
-      if (!spell && !ev.ranged && speed) {
-        const hero = unitEl('hero')
-        const drop = (unitMid(ev.target).y - unitMid('hero').y) / Math.max(1, hero?.clientHeight ?? 0)
-        HeroMotion.attack(hero, S.cls, speed, { aim: Math.max(-0.4, Math.min(1, drop * 3)) })
-      }
-
-      const b = badgeAt(
-        'hero',
-        `<div class="rb-main">d20: ${ev.roll}</div>` +
-          `<div class="rb-sub">${ev.spell || ev.weapon || 'Атака'} · ${fmtB(ev.bonus)}` +
-          (ev.parts && ev.parts.length ? ' (' + ev.parts.join(', ') + ')' : '') +
-          '</div>',
-      )
-      // снаряд летит, пока показывается d20; при промахе рассеивается, при попадании — взрыв
-      let flight = null
-      if (spell && speed !== 0) flight = Fx.fly(unitMid('hero'), unitMid(ev.target), st, {})
-      await sleep(430)
-      if (flight) await flight
-      rollResult(b, ev)
-
-      Dir.strike(
-        { t: 'atk', target: ev.target, res: ev.res, spell: !!ev.spell, ranged: !!ev.ranged },
-        S.cls,
-        !!(S.eq && S.eq.shield),
-      )
-      if (speed !== 0) Sound.result(ev, true)
-      if (spell && speed !== 0) {
-        const tp = unitMid(ev.target)
-        if (ev.res === 'miss') await Fx.burst(tp.x, tp.y, st, { kind: 'fizzle' })
-        else await Fx.burst(tp.x, tp.y, st, { size: ev.res === 'crit' ? 1.3 : 1 })
-      } else if (ev.res === 'miss') floatAt(ev.target, 'мимо', 'miss')
-      await sleep(115)
-      b.remove()
-      if (moved) await moveBack()
-      break
-    }
-    case 'eatk': {
-      const en = S.enemies.find((x) => x.uid === ev.uid)
-      const eb = en && ENEMIES[en.id]
-      const attackIndex = eb?.attacks.findIndex((a) => a.name === ev.attack) ?? 0
-      const cue = { ...ev, attackIndex }
-      if (speed !== 0) {
-        Sound.enemyVoice(enemyType(en?.id), en ? en.id : null, eb ? eb.size : null)
-        Sound.swing()
-      }
-      Dir.dice({ dice: ev.dice, roll: ev.roll, res: ev.res, foe: 1 })
-      if (speed !== 0) Sound.dice(speed)
-
-      const moved = !ev.ranged && eb?.sprite !== 'sirena' ? await moveToward(ev.uid, 'hero') : false
-
-      Dir.prepare(cue, S.cls)
-      const b = badgeAt(
-        ev.uid,
-        `<div class="rb-main">${ev.name}: d20 ${ev.roll}</div>` +
-          `<div class="rb-sub">${ev.attack} · ${fmtB(ev.bonus)}` +
-          (ev.cw ? ` · колкое слово −${ev.cw}` : '') +
-          '</div>',
-      )
-      await sleep(enemyContact)
-      rollResult(b, ev)
-
-      Dir.strike(cue, S.cls, !!(S.eq && S.eq.shield))
-      if (speed !== 0) Sound.result(ev, false)
-      if (ev.res === 'miss') floatAt('hero', S.eq.shield ? 'блок' : 'мимо', 'miss')
-      await sleep(115)
-      b.remove()
-      if (moved) await moveBack()
-      break
-    }
+  if (!hero && speed) Sound.enemyVoice(enemyType(enemy?.id), enemy?.id ?? null, base?.size ?? null)
+  if (!melee && speed) Sound.swing()
+  Dir.dice({ dice: ev.dice, roll: ev.roll, res: ev.res, foe: hero ? 0 : 1 })
+  if (speed) Sound.dice(speed)
+  if (hero) Dir.prepare(cue, S.cls)
+  const style = spell && speed ? Fx.styleFor(ev.sid) : null
+  if (spell && speed) {
+    const hm = unitMid('hero')
+    animClass('hero', 'fx-castglow', 480)
+    await Fx.chargeGlow(hm.x, hm.y, style)
   }
+  const weight = hero ? weaponWeight(weaponOf(S)?.id) : enemyWeight(enemyStyle(enemy?.id ?? '', attackIndex))
+  const moved = melee && (await moveToward(from, to, weight))
+  if (!effects.tempo()) {
+    if (ev.res === 'miss') floatAt(to, !hero && S.eq.shield ? 'блок' : 'мимо', 'miss')
+    if (moved) await moveBack()
+    return
+  }
+
+  const title = hero ? 'd20' : ev.name + ': d20'
+  const weapon = hero ? ev.spell || ev.weapon || 'Атака' : ev.attack
+  const detail = hero
+    ? ev.parts?.length
+      ? ' (' + ev.parts.join(', ') + ')'
+      : ''
+    : ev.cw
+      ? ' · колкое слово −' + ev.cw
+      : ''
+  const badge = badgeAt(
+    from,
+    `<div class="rb-main">${title}: ${ev.roll}</div>` +
+      `<div class="rb-sub">${weapon} · ${fmtB(ev.bonus)}${detail}</div>`,
+  )
+  const contact = () => {
+    rollResult(badge, ev)
+    Dir.strike(cue, S.cls, !!S.eq.shield)
+    Sound.result(ev, hero)
+    if (!spell && ev.res === 'miss') floatAt(to, !hero && S.eq.shield ? 'блок' : 'мимо', 'miss')
+  }
+  const recover = async (ms: number) => {
+    await sleep(ms)
+    badge.remove()
+    if (moved) await moveBack()
+  }
+  if (melee) {
+    const timing = meleeTiming(weight, ev.res)
+    const actor = unitEl(from)
+    const pose = () => {
+      if (!hero) return Dir.prepare(cue, S.cls)
+      const drop = (unitMid(to).y - unitMid(from).y) / Math.max(1, actor?.clientHeight ?? 0)
+      HeroMotion.attack(actor, S.cls, speed, { aim: Math.max(-0.4, Math.min(1, drop * 3)), weight })
+    }
+    await playMelee({ actor, target: unitEl(to), speed, timing, pose, swing: Sound.swing, contact })
+    if (timing.stop && effects.tempo()) playback.alongsideNext('dmg', () => recover(timing.follow))
+    else await recover(timing.follow)
+    return
+  }
+
+  if (!hero) Dir.prepare(cue, S.cls)
+  const flight = spell ? Fx.fly(unitMid(from), unitMid(to), style, {}) : null
+  await sleep(enemyContact)
+  if (flight) await flight
+  if (!effects.tempo()) {
+    badge.remove()
+    return
+  }
+  contact()
+  if (spell) {
+    const p = unitMid(to)
+    await Fx.burst(
+      p.x,
+      p.y,
+      style,
+      ev.res === 'miss' ? { kind: 'fizzle' } : { size: ev.res === 'crit' ? 1.3 : 1 },
+    )
+  }
+  await recover(115)
 }

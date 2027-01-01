@@ -5,8 +5,19 @@ import { patch, useSession } from '../app/session'
 import { playback } from './playback'
 import { Actor } from './atlas'
 import { travelPlan, walkingPose } from './travel'
-export function distance(dx: number, heroHeight: number, foeHeight: number, hero: boolean) {
-  const reach = hero ? heroHeight * 0.37 + foeHeight * 0.17 : heroHeight * 0.13 + foeHeight * 0.26
+import type { Weight } from './melee'
+// Дистанция до цели в долях высоты каждой модели. У длинного оружия
+// точка удара дальше от корпуса, короткий выпад требует сближения.
+const reachByWeight = {
+  light: { hero: 0.37, enemy: 0.26 },
+  normal: { hero: 0.44, enemy: 0.32 },
+  heavy: { hero: 0.47, enemy: 0.43 },
+}
+export function distance(dx: number, heroHeight: number, foeHeight: number, hero: boolean, weight: Weight) {
+  const range = reachByWeight[weight]
+  const reach = hero
+    ? heroHeight * range.hero + foeHeight * 0.17
+    : heroHeight * 0.13 + foeHeight * range.enemy
   return Math.sign(dx) * Math.max(Math.abs(dx) * 0.18, Math.abs(dx) - reach)
 }
 class Stage {
@@ -202,8 +213,12 @@ class Stage {
       pose.stop()
     }
   }
-  async approach(from: SVGSVGElement, to: SVGSVGElement, hero: boolean, speed: number) {
+  async approach(from: SVGSVGElement, to: SVGSVGElement, hero: boolean, speed: number, weight: Weight) {
     if (!speed || !from || !to || playback.instant) return false
+    // При быстром клике после загрузки первый ResizeObserver может прийти уже
+    // во время шага. Сохраняем видимые границы до начала движения.
+    if (this.roomWidth !== this.scene.clientWidth || this.roomHeight !== this.scene.clientHeight)
+      this.resize()
     this.sync()
     const actor = this.actors.get(from)
     if (!actor) return false
@@ -215,6 +230,7 @@ class Stage {
       hero ? a.height : b.height,
       hero ? b.height : a.height,
       hero,
+      weight,
     )
     const webgl = this.hasGPU && useSession.getState().settings.quality === 'high'
     actor.begin(gameRect(this.scene), webgl)

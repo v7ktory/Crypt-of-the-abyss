@@ -66,22 +66,27 @@ export class Playback {
     return this.bounded(ms, () => {})
   }
   tween(node: { x: number }, to: number, ms: number, draw: () => void) {
-    const token = this.generation
-    if (!ms || this.skip) return Promise.resolve()
     const from = node.x
     const ease = gsap.parseEase('sine.inOut')
+    return this.frames(ms, (p) => {
+      node.x = p === 1 ? to : from + (to - from) * ease(p)
+      draw()
+    })
+  }
+  frames(ms: number, draw: (progress: number) => void) {
+    const token = this.generation
+    if (!ms || this.skip) return Promise.resolve()
+    let elapsed = 0
     // A long rendering frame must not consume the whole approach. Let the
     // motion stretch briefly on slower GPUs, with a bounded watchdog.
     return this.bounded(ms + 250, (done, progress) => {
       let last = performance.now()
-      let elapsed = 0
       const tick = () => {
         const now = performance.now()
         if (now <= last) return
         elapsed = Math.min(ms, elapsed + Math.min(ms / 10, now - last))
         last = now
-        node.x = elapsed === ms ? to : from + (to - from) * ease(elapsed / ms)
-        draw()
+        draw(elapsed / ms)
         if (elapsed === ms) done()
         else {
           // A first draw of the next combatant can block software WebGL for
@@ -95,12 +100,15 @@ export class Playback {
         gsap.ticker.remove(tick)
         // The wall clock can outrun the ticker on a throttled tab. Complete
         // travel before starting impact, but never move a cancelled actor.
-        if (this.generation === token && node.x !== to) {
-          node.x = to
-          draw()
-        }
+        if (this.generation === token && elapsed < ms) draw(1)
       }
     })
+  }
+  // Возврат бойца можно совместить с соседним событием урона.
+  // Следующее действие начнётся только после завершения обоих движений.
+  private transition?: { event: string; run: () => Promise<void> }
+  alongsideNext(event: string, run: () => Promise<void>) {
+    this.transition = { event, run }
   }
   async play<E extends { t: string }>(events: E[], show: (event: E) => Promise<void>) {
     if (!this.idle) throw Error('Overlapping playback')
@@ -109,15 +117,23 @@ export class Playback {
     patch({ busy: true })
     try {
       for (const event of events) {
+        const tail = this.transition
+        this.transition = undefined
+        if (tail && event.t !== tail.event) await tail.run()
         this.skip = this.fastForward || token !== this.generation
         patch({ event: event.t })
+        const parallel = tail?.event === event.t ? tail.run() : undefined
         try {
           await show(event)
         } catch (error) {
           console.error('Presentation', event.t, error)
+        } finally {
+          await parallel
         }
       }
+      await this.transition?.run()
     } finally {
+      this.transition = undefined
       this.cancel()
       this.idle = true
       this.skip = false

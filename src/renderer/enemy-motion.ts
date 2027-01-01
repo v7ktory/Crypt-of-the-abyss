@@ -46,8 +46,9 @@ export const repertoire = {
 export type Kind = keyof typeof repertoire
 export type Style = (typeof repertoire)[Kind][number]
 export type Special = 'cry' | 'breath' | 'song' | 'gaze' | 'dirtytrick' | 'abyss'
-export function enemyStyle(kind: Kind, index = 0): Style {
-  return repertoire[kind]?.[index] ?? repertoire[kind]?.[0] ?? 'rake'
+export function enemyStyle(kind: string, index = 0): Style {
+  const moves = repertoire[kind as Kind]
+  return moves?.[index] ?? moves?.[0] ?? 'rake'
 }
 
 type Pose = [degrees: number, x?: number, y?: number, scale?: number]
@@ -73,6 +74,9 @@ function track(root: Element, speed: number) {
       transform: `translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`,
       easing,
     })
+    // После контакта тяжёлая конечность ещё движется по дуге, затем возвращается.
+    const carry = part === 'dd-arm-l' || part === 'be-elbow' || part === 'be-body'
+    const [angle, x = 0, y = 0, scale] = strike
     play(
       el,
       speed,
@@ -80,7 +84,10 @@ function track(root: Element, speed: number) {
         { offset: 0, easing: 'cubic-bezier(.36,.03,.35,1)' },
         pose(hit * load, wind, 'ease-in'),
         pose(hit * (load + 0.055), wind, 'cubic-bezier(.43,0,.32,1)'),
-        pose(hit, strike, 'cubic-bezier(.28,.04,.46,.99)'),
+        pose(hit, strike),
+        ...(carry && hit === enemyContact
+          ? [pose(hit + 55, [angle + (angle - wind[0]) * 0.055, x * 1.08, y + 1, scale], 'ease-in-out')]
+          : []),
         { offset: 1 },
       ],
       end,

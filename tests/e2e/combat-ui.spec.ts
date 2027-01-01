@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
+import { enemyContact } from '../../src/renderer/enemy-motion'
 import { xpForLevel } from '../../src/engine/data'
 import fighter from '../fixtures/fighter.json' with { type: 'json' }
 import { hero, open, watchErrors } from './helpers'
@@ -91,6 +92,64 @@ test('combat frame stays fixed while both fighters approach, strike and retreat'
     expect(path.length - top - 1).toBeGreaterThan(3)
     expect(path.at(-1)).toBe(0)
   }
+})
+
+test('остановка на контакте обоих бойцов, урон до отхода и пропуск в момент удара', async ({ page }) => {
+  await open(page, { ...duel(), seed: 36 })
+  await page.waitForSelector('.enemy-sp')
+  const result = await page.evaluate(async () => {
+    const hero = document.querySelector<SVGElement>('.hero-sp')!
+    const enemy = document.querySelector<SVGElement>('.enemy-sp')!
+    const fx = document.querySelector('#sc-fx')!
+    const hits: { time: number; paused: boolean; away: boolean }[] = []
+    let damageAtContact = false
+    const observer = new MutationObserver((records) => {
+      for (const record of records)
+        for (const node of record.addedNodes) {
+          if (!(node instanceof Element)) continue
+          if (node.matches('.float.crit')) damageAtContact = Number(hero.dataset.offset) > 0
+          if (!node.matches('.v-slash')) continue
+          const hitter = hits.length === 0 ? hero : enemy
+          const joint = hitter.querySelector('.ha-wrist,.dd-arm-l')!
+          const track = joint.getAnimations().find((a) => !('animationName' in a))
+          hits.push({
+            time: Number(track?.currentTime),
+            paused: track?.playState === 'paused',
+            away: Math.abs(Number(hitter.dataset.offset)) > 0,
+          })
+          if (hits.length === 2) document.querySelector<HTMLButtonElement>('#skip')!.click()
+        }
+    })
+    observer.observe(fx, { childList: true })
+    const attack = document.querySelector<HTMLButtonElement>('#btn-attack')!
+    attack.click()
+    await new Promise<void>((resolve) => {
+      function check() {
+        if (!attack.disabled && hits.length) resolve()
+        else requestAnimationFrame(check)
+      }
+      requestAnimationFrame(check)
+    })
+    observer.disconnect()
+    const paused = [hero, enemy]
+      .flatMap((a) => a.getAnimations({ subtree: true }))
+      .filter((a) => a.playState === 'paused')
+    return {
+      hits,
+      damageAtContact,
+      paused: paused.length,
+      offsets: [hero.dataset.offset, enemy.dataset.offset],
+    }
+  })
+  expect(result.hits).toHaveLength(2)
+  for (const hit of result.hits) {
+    expect(hit.time).toBeCloseTo(enemyContact, 0)
+    expect(hit.paused && hit.away).toBe(true)
+  }
+  expect(result.damageAtContact).toBe(true)
+  expect(result.paused).toBe(0)
+  expect(result.offsets).toEqual(['0', '0'])
+  await expect(page.locator('#sc-fx .v-slash, .roll-badge')).toHaveCount(0)
 })
 
 test('target selection keeps the attack button free of percentages and keyboard actions respect open menus', async ({

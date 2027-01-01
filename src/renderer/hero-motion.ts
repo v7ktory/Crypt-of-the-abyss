@@ -1,7 +1,9 @@
 import type { HeroClass } from '../engine/types'
-type Root = Element | null | undefined
-type Stroke = { ranged?: boolean; spell?: boolean; aim?: number }
+import type { Weight } from './melee'
 import { HeroArt } from './heroes'
+
+type Root = Element | null | undefined
+type Stroke = { ranged?: boolean; spell?: boolean; aim?: number; weight?: Weight }
 
 // Двигаем только суставы внутри SVG: перемещение по сцене, прыжок и
 // эффекты движка по-прежнему управляют внешней фигурой.
@@ -21,8 +23,7 @@ export const HeroMotion = (() => {
     }
   }
 
-  // Замах, контакт, инерция, возврат. В бою контакт совпадает с
-  // разрешением d20 через 430 мс; у магии — с вылетом снаряда.
+  // Углы суставов в исходной позе замаха и в точке контакта.
   const styles = {
     fighter: { lean: 6, pull: -37, cut: 61, elbow: 19 },
     paladin: { lean: 5, pull: -52, cut: 73, elbow: 24 },
@@ -59,7 +60,12 @@ export const HeroMotion = (() => {
       ),
     )
   }
-  function attack(root: Root, cls: HeroClass, speed: number, { ranged, spell, aim = 0 }: Stroke = {}) {
+  function attack(
+    root: Root,
+    cls: HeroClass,
+    speed: number,
+    { ranged, spell, aim = 0, weight = 'normal' }: Stroke = {},
+  ) {
     if (!speed) return
     if (!ranged || spell) trace(root, cls, speed, spell, aim)
     if (spell || ranged) {
@@ -145,11 +151,30 @@ export const HeroMotion = (() => {
       })
     }
     const { lean, pull, cut, elbow } = styles[cls]
+    const load = weight === 'heavy' ? 1.3 : weight === 'light' ? 0.7 : 1
+    // Перенос веса на переднюю ногу опережает движение кисти.
     move('pose', [
       [0, 0],
-      [0.4, -3, 0, 4],
-      [0.6, lean, 0, 3],
-      [0.72, lean * 0.8],
+      [0.29, -3 * load, -2, 4 * load],
+      [0.48, lean * 0.45, 1, 2],
+      [0.6, lean, 3, 1],
+      [0.7, lean * 0.94, 3, 2],
+      [0.88, 1, 0, 1],
+      [1, 0],
+    ])
+    move('lead', [
+      [0, 0],
+      [0.34, 3, 0, -6 * load],
+      [0.51, -5 * load, 0, -2],
+      [0.74, -5 * load, 0, -2],
+      [0.89, -2, 0, -4],
+      [1, 0],
+    ])
+    move('trail', [
+      [0, 0],
+      [0.29, -1, 0, -3 * load],
+      [0.58, 2 * load, 0, -1],
+      [0.72, 2 * load],
       [1, 0],
     ])
     move('head', [
@@ -173,15 +198,16 @@ export const HeroMotion = (() => {
     ])
     move('wrist', [
       [0, 0],
-      [0.44, pull],
+      [0.44, pull * load],
       [0.6, cut + aim * 18],
-      [0.7, cut + aim * 20 + 7],
+      [0.71, cut + aim * 20 + 10 * load],
       [1, 0],
     ])
     move('cape', [
       [0, 0],
-      [0.43, -4],
-      [0.68, 12],
+      [0.45, -5 * load],
+      [0.73, 13 * load],
+      [0.92, -2],
       [1, 0],
     ])
     if (cls === 'rogue')

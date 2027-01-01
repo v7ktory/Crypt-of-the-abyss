@@ -1,5 +1,6 @@
 import { gameRect } from '../app/desktop'
 import { playback } from '../renderer/playback'
+import type { Weight } from '../renderer/melee'
 import { stage } from '../renderer/stage'
 import { createCombatDirector } from '../renderer/presentation'
 import { required as $ } from './dom'
@@ -98,10 +99,10 @@ export function sceneEffects(tempo: () => number) {
         el.style.animationDuration = ''
     }, dur + 30)
   }
-  function moveToward(uid: Unit, target: Unit) {
+  function moveToward(uid: Unit, target: Unit, weight: Weight) {
     const from = unitEl(uid),
       to = unitEl(target)
-    return from && to ? stage.approach(from, to, uid === 'hero', tempo()) : false
+    return from && to ? stage.approach(from, to, uid === 'hero', tempo(), weight) : false
   }
   function moveBack() {
     return stage.back(tempo())
