@@ -9,6 +9,12 @@ import { heroAppearance } from './itemView'
 import { required as $, elements as $$ } from './dom'
 export function sceneUnits(state: () => GameState, busy: () => boolean, onTarget: () => void) {
   let targetUid: number | null = null
+  // При победе движок очищает список до показа последнего удара.
+  // Данные о моделях нужны до смены сцены, HP берём из текущего события.
+  let onStage: GameState['enemies'] = []
+  function combatView(s: GameState) {
+    return !s.enemies.length && onStage.length ? { ...s, enemies: onStage } : s
+  }
   function applySceneTheme() {
     const S = state()
     const fd = floorData(S.floor)
@@ -56,8 +62,8 @@ export function sceneUnits(state: () => GameState, busy: () => boolean, onTarget
     if (useSession.getState().popup?.kind === 'enemy') closePopup()
     const host = $('#sc-enemies')
     host.innerHTML = ''
-    if (S.phase !== 'combat') return
-    S.enemies.forEach((e) => {
+    onStage = S.phase === 'combat' ? S.enemies : []
+    onStage.forEach((e) => {
       if (!e.alive) return
       const base = ENEMIES[e.id]
       const d = document.createElement('div')
@@ -113,8 +119,7 @@ export function sceneUnits(state: () => GameState, busy: () => boolean, onTarget
   }
 
   function updateEnemyBars(ev: { target: number | 'hero'; hp?: number }) {
-    const S = state()
-    const e = S.enemies.find((enemy) => enemy.uid === ev.target)
+    const e = onStage.find((enemy) => enemy.uid === ev.target)
     if (!e) return
     const u = document.querySelector(`#sc-enemies .enemy-unit[data-uid="${e.uid}"]`)
     if (!u) return
@@ -145,6 +150,7 @@ export function sceneUnits(state: () => GameState, busy: () => boolean, onTarget
     renderEnemies,
     selectLivingTarget,
     updateEnemyBars,
+    combatView,
     campHero() {
       const { key, gear } = heroAppearance(state())
       return Sprites.svg(key, 'camp-model', gear)

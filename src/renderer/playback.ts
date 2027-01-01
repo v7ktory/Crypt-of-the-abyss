@@ -104,11 +104,12 @@ export class Playback {
       }
     })
   }
-  // Возврат бойца можно совместить с соседним событием урона.
+  // Возврат бойца можно совместить с уроном и следующим сразу за ним
+  // падением. Спасбросок, смена цели или ход всегда ждут окончания отхода.
   // Следующее действие начнётся только после завершения обоих движений.
-  private transition?: { event: string; run: () => Promise<void> }
-  alongsideNext(event: string, run: () => Promise<void>) {
-    this.transition = { event, run }
+  private transition?: { event: string; run: () => Promise<void>; through?: string }
+  alongsideNext(event: string, run: () => Promise<void>, through?: string) {
+    this.transition = { event, run, through }
   }
   async play<E extends { t: string }>(events: E[], show: (event: E, index: number) => Promise<void>) {
     if (!this.idle) throw Error('Overlapping playback')
@@ -128,7 +129,9 @@ export class Playback {
         } catch (error) {
           console.error('Presentation', event.t, error)
         } finally {
-          await parallel
+          if (parallel && tail?.through && events[index + 1]?.t === tail.through && !this.transition)
+            this.alongsideNext(tail.through, () => parallel)
+          else await parallel
         }
       }
       await this.transition?.run()

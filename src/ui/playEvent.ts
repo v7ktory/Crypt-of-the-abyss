@@ -52,7 +52,7 @@ export function eventPlayer(host: Host) {
     switch (ev.t) {
       case 'atk':
       case 'eatk':
-        return playAttack(ev, S, effects, step)
+        return playAttack(ev, units.combatView(S), effects, step)
       case 'bossVoice':
         break // Звук уже проигран через Sound.forEvent.
       case 'spring': {
@@ -307,7 +307,7 @@ export function eventPlayer(host: Host) {
         await sleep(500)
         break
       default:
-        return playEffect(ev, S, effects, units)
+        return playEffect(ev, units.combatView(S), effects, units)
     }
   }
 }

@@ -6,7 +6,8 @@ import type { Effects } from './sceneEffects'
 import type { Units } from './sceneUnits'
 import { HeroMotion } from '../renderer/hero-motion'
 import { defend } from '../renderer/reaction-motion'
-import { impactFor } from './combatReactions'
+import { settle, staggerMs, fallMs } from '../renderer/defeat-motion'
+import { impactFor, isKnockedDown } from './combatReactions'
 import { Fx } from '../renderer/fx'
 import { Sound } from '../audio/sound'
 
@@ -40,7 +41,8 @@ export async function playEffect(ev: EffectEvent, S: GameState, effects: Effects
   switch (ev.t) {
     case 'dmg': {
       const impact = impactFor(ev, S)
-      Dir.damage(ev, impact)
+      const down = isKnockedDown(ev)
+      Dir.damage(ev, impact, down)
       if (impact === 'immune') {
         floatAt(ev.target, 'иммунитет', 'note')
         await sleep(420)
@@ -51,7 +53,7 @@ export async function playEffect(ev: EffectEvent, S: GameState, effects: Effects
       floatAt(ev.target, label + (ev.amt ? '−' + ev.amt : '0'), ev.crit ? 'crit' : 'd-' + dmgCls(ev.dtype))
 
       if (ev.target !== 'hero') updateEnemyBars(ev)
-      await sleep(360)
+      await sleep(down ? staggerMs : 360)
       break
     }
     case 'heal': {
@@ -102,9 +104,11 @@ export async function playEffect(ev: EffectEvent, S: GameState, effects: Effects
         `<div class="rb-main">${ABIL_SHORT[ev.ab]} ${ev.total} против СЛ ${ev.dc}</div>` +
           `<div class="rb-res ${ev.ok ? 'bad' : 'ok'}">${ev.ok ? 'сопротивился' : 'не справился'}</div>`,
       )
+      if (ev.fort && ev.ok) {
+        updateEnemyBars({ target: ev.uid, hp: 1 })
+        settle(unitEl(ev.uid), speed, 'rise')
+      }
       await sleep(540)
-
-      if (ev.fort && ev.ok) updateEnemyBars({ target: ev.uid, hp: 1 })
       b.remove()
       break
     }
@@ -190,19 +194,13 @@ export async function playEffect(ev: EffectEvent, S: GameState, effects: Effects
       const u = document.querySelector(`#sc-enemies .enemy-unit[data-uid="${ev.uid}"]`)
       if (u) {
         unitCenter(ev.uid)
-        // deathFade идёт под темп (v=aw аудит): иначе на быстром темпе плита удалялась
-        // во время затухания — враг визуально «исчезал» на полупрозрачности
-        const sp = u.querySelector<SVGSVGElement>('.dd-sp')
-        if (sp) {
-          sp.style.animationDuration = (speed ? 0.75 / speed : 0.75) + 's'
-          sp.classList.add('dying')
-        }
+        u.querySelector('.enemy-sp')?.classList.add('dying')
         const card = u.querySelector<HTMLElement>('.e-card')!
         card.style.transition = 'opacity ' + (speed ? 0.5 / speed : 0.5) + 's'
         card.style.opacity = '0'
       }
 
-      await sleep(790)
+      await sleep(fallMs + 40)
       if (u) u.remove()
       units.selectLivingTarget()
       break

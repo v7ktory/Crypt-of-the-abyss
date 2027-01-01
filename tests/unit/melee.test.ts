@@ -67,3 +67,26 @@ it('показывает урон при отходе, завершает отх
     'home',
   ])
 })
+
+it('совмещает падение с отходом, но завершает движение до выдачи награды', async () => {
+  const queue = new Playback()
+  const calls: string[] = []
+  await queue.play(
+    ['atk', 'dmg', 'die', 'gold'].map((t) => ({ t })),
+    async ({ t }) => {
+      calls.push(t)
+      if (t === 'atk')
+        queue.alongsideNext(
+          'dmg',
+          async () => {
+            calls.push('retreat')
+            await Promise.resolve()
+            await Promise.resolve()
+            calls.push('home')
+          },
+          'die',
+        )
+    },
+  )
+  expect(calls).toEqual(['atk', 'retreat', 'dmg', 'die', 'home', 'gold'])
+})

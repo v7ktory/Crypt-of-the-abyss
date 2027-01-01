@@ -1,3 +1,4 @@
+import { fallStyle, settle, stagger, fallMs } from './defeat-motion'
 import { recoil } from './reaction-motion'
 import { gameRect, gameMatrix } from '../app/desktop'
 import { accent, emitter, follow, impact, projectile, wave } from './bestiary/effects'
@@ -267,6 +268,25 @@ export function createCombatDirector({ scene, unit, point, tempo }) {
       true,
     )
   }
+  // Локальный разлом в точке контакта. Два слоя вместо второй вспышки
+  // на всю сцену и отдельной анимации для каждой из 19 искр.
+  function critical(p, heroHit, reverse) {
+    const color = heroHit ? '#ff9067' : '#ffda73'
+    const flare = layer('v-critical', p, color)
+    flare.style.rotate = reverse ? '34deg' : '-34deg'
+    flare.innerHTML = `<svg viewBox="-128 -80 256 160" fill="currentColor">
+      <path d="M-126 4L-30 -6L-56 -33L-12 -13L-3 -72L6 -18L50 -38L22 -6L124 -4L30 8L58 29L12 14L3 68L-4 19L-50 38L-20 7Z"/>
+      <path fill="#fff9dd" d="M-123 4L-8 -4L-3 -39L4 -6L124 -4L8 4L3 39L-4 6Z"/>
+      <path d="M-88 -10L-27 -17L-34 -11ZM61 13L106 8L20 21ZM-70 18L-29 12L-48 18ZM12 -30L33 -60L23 -35Z"/>
+    </svg>`
+    animate(
+      flare,
+      [{ scale: 0.32 }, { scale: 1.06, offset: 0.22 }, { scale: '1.46 .05', opacity: 0 }],
+      340, true,
+    )
+    const ring = layer('v-critical-ring', p, color)
+    animate(ring, [{scale: 0.25}, {opacity: 0.93, offset: 0.22}, {scale: 1.45, opacity: 0}], 410, true)
+  }
   function strike(ev, cls, defense) {
     if (!tempo()) return
     const target = ev.t === 'atk' ? ev.target : 'hero',
@@ -277,9 +297,9 @@ export function createCombatDirector({ scene, unit, point, tempo }) {
       guard(target, defense, p)
       return
     }
+    const reverse = ev.strike === 'rise' || (ev.step?.hit ?? 0) % 2 === 1
     if (!ev.spell) {
       const cut = layer('v-slash', p, color)
-      const reverse = ev.strike === 'rise' || (ev.step?.hit ?? 0) % 2 === 1
       const angle = reverse ? -58 : ev.strike === 'overhead' ? 78 : ev.strike === 'thrust' ? 32 : 0
       if (ev.strike === 'thrust') cut.style.transform = 'scale(1.22, .58)'
       cut.innerHTML = foe
@@ -295,42 +315,53 @@ export function createCombatDirector({ scene, unit, point, tempo }) {
         300,
         true,
       )
-      glow(p, color)
+      if (ev.res !== 'crit') glow(p, color)
       scatter(p, color, 7)
     }
-    if (ev.res === 'crit') {
-      glow(p, '#ffdc6b', 1.65)
-      scatter(p, '#ffec93', 19)
-    }
+    if (ev.res === 'crit') critical(p, target === 'hero', reverse)
   }
-  function damage(ev, impact) {
+  function damage(ev, impact, down) {
     if (!tempo() || impact === 'none') return
     const p = point(ev.target)
     if (impact === 'immune' || impact === 'resisted') {
       const ward = layer('v-ward', p, '#9cdfec')
       animate(ward, [{ opacity: 1, scale: 0.46 }, { opacity: 0, scale: 1.2 }], 305, true)
     } else if (colors[ev.dtype]) glow(p, colors[ev.dtype])
-    recoil(unit(ev.target), impact, tempo())
+    if (down) stagger(unit(ev.target), tempo(), ev.crit)
+    else recoil(unit(ev.target), impact, tempo())
   }
-  // смерть по облику: дракон/великан падает, нежить всплывает и тает, тень рассыпается,
-  // элементаль гаснет, прочие сдавливаются; босс — взрыв искр и всплеск свечения
   function death(ev, family) {
     if (!tempo()) return
-    const p = point(ev.uid),
-      shade = ev.shadow || ev.id === 'specter'
-    const fall = family === 'dragon' || family === 'giant',
-      spirit = family === 'undead' || shade
-    const color = spirit ? '#8df9ff' : family === 'elemental' ? '#ffa047' : '#dbb07b'
-    scatter(p, color, ev.boss ? 26 : 14, spirit)
-    if (ev.boss) glow(p, color, 1.6)
-    const frames = shade
-      ? [{ scale: 1 }, { scale: 1.12 }, { scale: 0.02, rotate: '160deg' }]
-      : spirit
-        ? [{ translate: '0px' }, { translate: '0px -65px', filter: 'blur(8px)' }]
-        : fall
-          ? [{ rotate: '0deg' }, { rotate: '-52deg', translate: '0px 26%' }]
-          : [{ scale: '1 1' }, { scale: '1.2 .18', translate: '0px 40%' }]
-    animate(unit(ev.uid), frames, 630)
+    const model = unit(ev.uid)
+    if (!model) return
+    const p = point(ev.uid)
+    const style = fallStyle(family, ev.shadow || ev.id === 'specter')
+    const spirit = style === 'spirit' || style === 'shadow'
+    const color = spirit ? '#8df9ff' : style === 'embers' ? '#ffa047' : '#dbb07b'
+    const height = model.clientHeight || 180
+    settle(model, tempo(), style)
+    scatter(p, color, ev.boss ? 18 : 9, spirit || style === 'embers')
+    if (ev.boss) {
+      const seal = layer('v-critical-ring boss-fall', p, color)
+      animate(seal, [{ scale: .35 }, { opacity: 1, offset: .24 }, { scale: 2, opacity: 0 }], fallMs, true)
+    }
+    if (spirit || style === 'embers') {
+      const trail = layer('v-wisp', p, color)
+      animate(trail, [
+        {opacity:0, scale:'.4 .3'},
+        {opacity:.68, offset:.35},
+        {opacity:0, scale:'.78 1.4', transform:'translateY(-42%)'},
+      ], fallMs, true)
+    } else {
+      const dust = layer('v-dust', {x:p.x - height*.19, y:p.y + height*.46}, color)
+      dust.style.width = Math.round(height * (style === 'heavy' ? 1.38 : 1.05)) + 'px'
+      animate(dust, [
+        {opacity:0,scale:'.1 .1'},
+        {opacity:0,scale:'.1 .1',offset:.49},
+        {opacity:.84,scale:'.62 .72',offset:.61},
+        {opacity:0,scale:'1.21 1',transform:'translateY(-36%)'},
+      ], fallMs, true, 'linear')
+    }
   }
   return { dice, prepare, strike, damage, death, glow, special }
 }

@@ -24,6 +24,9 @@ test('legacy migration, real melee, ordered impact and return', async ({ page })
   })
   await page.locator('#btn-attack').click()
   await expect.poll(async () => Number(await actor.getAttribute('data-peak'))).toBeGreaterThan(5)
+  // WebKit с программным WebGL может всё ещё показывать замах на 12-й секунде.
+  // Проверяем конечную позицию после разблокировки управления в конце хода.
+  await expect(page.locator('#btn-menu')).toBeEnabled({ timeout: 65000 })
   await expect(actor).toHaveAttribute('data-offset', '0')
   console.log(
     test.info().project.name,
@@ -31,7 +34,6 @@ test('legacy migration, real melee, ordered impact and return', async ({ page })
     await actor.getAttribute('data-peak'),
   )
   expect(await actor.getAttribute('data-layer')).toMatch(/pixi|svg/)
-  await expect(page.locator('#btn-menu')).toBeEnabled()
   await expect(page.locator('#log')).toContainText('d20')
   await page.click('#btn-inv')
   await expect(page.locator('#inv-body [data-eq]').first()).toBeDisabled()

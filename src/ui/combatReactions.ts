@@ -1,5 +1,5 @@
 import { SHIELDS } from '../content/armor'
-import { ENEMIES } from '../content/bestiary'
+import { ENEMIES, type EnemyId } from '../content/bestiary'
 import { WEAPONS } from '../content/weapons'
 import { hasFeat, oddOf, weaponOf } from '../engine/character'
 import type { GameEvent, GameState } from '../engine/types'
@@ -8,8 +8,21 @@ import type { Defense, Impact } from '../renderer/reaction-motion'
 export type AttackEvent = Extract<GameEvent, { t: 'atk' | 'eatk' }>
 type Damage = Extract<GameEvent, { t: 'dmg' | 'heal' }>
 
-const shields = new Set(['bandit', 'skeleton', 'goblin', 'hobgoblin', 'deathknight', 'rustedbaron'])
-const armed = new Set([...shields, 'orc', 'firegiant', 'eric_pinsow', 'marilith', 'pitfiend'])
+const shields = new Set<string>([
+  'bandit',
+  'skeleton',
+  'goblin',
+  'hobgoblin',
+  'death_knight',
+  'rustedbaron',
+] satisfies EnemyId[])
+const armed = new Set<string>([
+  'orc',
+  'fire_giant',
+  'eric_pinsow',
+  'marilith',
+  'pit_fiend',
+] satisfies EnemyId[])
 export const defenseLabel = { miss: 'мимо', block: 'блок', parry: 'парирование', dodge: 'уклонение' }
 
 // Только постановка уже состоявшегося промаха. Не приписываем щиту
@@ -22,7 +35,7 @@ export function defenseFor(ev: AttackEvent, state: GameState): Defense | undefin
     if (ev.spell) return 'miss'
     const id = state.enemies.find((e) => e.uid === ev.target)?.id
     if (id && gap <= 2 && shields.has(id)) return 'block'
-    if (id && gap <= 3 && !ev.ranged && armed.has(id)) return 'parry'
+    if (id && gap <= 3 && !ev.ranged && (shields.has(id) || armed.has(id))) return 'parry'
   } else {
     if (ev.deflected || ev.cw >= gap) return 'miss'
     const shield = oddOf(state, 'shield')
@@ -32,6 +45,10 @@ export function defenseFor(ev: AttackEvent, state: GameState): Defense | undefin
     if (melee && gap <= 3 && weapon && !WEAPONS[weapon.id].ranged) return 'parry'
   }
   return 'dodge'
+}
+
+export function isKnockedDown(ev: Damage) {
+  return ev.t === 'dmg' && ev.target !== 'hero' && ev.amt > 0 && ev.hp === 0
 }
 
 export function impactFor(ev: Damage, state: GameState): Impact {

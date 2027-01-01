@@ -1,6 +1,8 @@
 import { expect, it } from 'vitest'
 import { parseRun } from '../../src/persistence/schema'
-import { defenseFor, impactFor } from '../../src/ui/combatReactions'
+import { dispatch } from '../../src/engine/dispatch'
+import { fallStyle } from '../../src/renderer/defeat-motion'
+import { defenseFor, impactFor, isKnockedDown } from '../../src/ui/combatReactions'
 import fighter from '../fixtures/fighter.json'
 
 const run = () => parseRun(structuredClone(fighter))
@@ -60,4 +62,48 @@ it('выбирает силу отдачи по полученному урон�
   expect(impactFor({ ...hit, dtype: 'cold' }, state)).toBe('resisted')
   state.enemies[0].id = 'rustedbaron'
   expect(impactFor({ ...hit, target: 5, dtype: 'slashing' }, state)).toBe('resisted')
+})
+
+it('использует игровые идентификаторы вооружённых боссов', () => {
+  const state = run()
+  state.enemies[0].id = 'death_knight'
+  expect(defenseFor(strike, state)).toBe('block')
+  for (const id of ['fire_giant', 'pit_fiend']) {
+    state.enemies[0].id = id
+    expect(defenseFor(strike, state)).toBe('parry')
+  }
+})
+
+it('учитывает промежуточный урон, не принимает иммунитет и гибель героя за падение врага', () => {
+  const hit = { t: 'dmg', target: 5, amt: 4, hp: 0 } as const
+  expect(isKnockedDown(hit)).toBe(true)
+  expect(isKnockedDown({ ...hit, hp: 3 })).toBe(false)
+  expect(isKnockedDown({ ...hit, amt: 0, note: 'иммунитет' })).toBe(false)
+  expect(isKnockedDown({ ...hit, target: 'hero' })).toBe(false)
+  expect(isKnockedDown({ ...hit, t: 'heal' })).toBe(false)
+})
+
+it.each([
+  [36, true],
+  [3, false],
+] as const)('ноль хитов зомби и результат Стойкости нежити, seed %s', (seed, saved) => {
+  const state = run()
+  state.seed = seed
+  state.enemies = [{ ...state.enemies[0], id: 'zombie', hp: 1, ac: 5, maxHp: 20 }]
+  state.turnQueue = state.turnQueue.slice(0, 2)
+  const { events } = dispatch(state, { type: 'playerAttack', args: [{}] })
+  expect(events[1].t === 'dmg' && isKnockedDown(events[1])).toBe(true)
+  expect(events[2]).toMatchObject({ t: 'esave', fort: 1, ok: saved })
+  expect(events[3].t).toBe(saved ? 'fxnote' : 'die')
+  if (saved) expect(state.enemies[0].hp).toBe(1)
+  else expect(state.enemies).toEqual([])
+})
+
+it('отличает гибель тяжёлых, бестелесных и огненных врагов, в том числе теней дракона', () => {
+  expect(fallStyle('dragon', true)).toBe('shadow')
+  expect(fallStyle('undead', false)).toBe('spirit')
+  expect(fallStyle('giant', false)).toBe('heavy')
+  expect(fallStyle('dragon', false)).toBe('heavy')
+  expect(fallStyle('elemental', false)).toBe('embers')
+  expect(fallStyle('beast', false)).toBe('collapse')
 })

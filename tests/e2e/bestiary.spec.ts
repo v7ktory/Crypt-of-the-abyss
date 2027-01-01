@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { build } from 'vite'
+import { enemyType } from '../../src/engine/dungeon'
 import { ENEMIES } from '../../src/engine/data'
 import { Sprites } from '../../src/renderer/sprites'
 import { enemyContact, enemyRelease } from '../../src/renderer/enemy-motion'
@@ -15,6 +16,7 @@ test('bestiary animates every attack and active special, including shared sprite
 }) => {
   const actors = Object.entries(ENEMIES).map(([id, e]) => ({
     id,
+    family: enemyType(id),
     art: Sprites.svg(e.sprite, 'enemy-sp', { id }),
     shots: e.attacks.map((a) => !!a.ranged || id === 'sirena'),
     abilities: e.special?.filter((s) => s.name).map((s) => ({ type: s.type, element: s.t })) ?? [],
@@ -45,7 +47,7 @@ test('bestiary animates every attack and active special, including shared sprite
       const errors: string[] = []
       const action = (el: Element) =>
         el.getAnimations({ subtree: true }).filter((a) => !('animationName' in a))
-      for (const { id, art, shots, abilities } of actors) {
+      for (const { id, family, art, shots, abilities } of actors) {
         scene.innerHTML = '<div id="sc-fx"></div>' + art
         const fx = scene.querySelector('#sc-fx')!
         const actor = scene.querySelector('svg')!
@@ -103,6 +105,23 @@ test('bestiary animates every attack and active special, including shared sprite
               errors.push(id + ' ' + type)
             clear()
           }
+          dir.damage({ target: 1, amt: 10, hp: 0, crit: true }, 'critical', true)
+          const body = actor.querySelector('.be-body')!
+          const pose = (end: boolean) => {
+            const motion = body.getAnimations().find((a) => !('animationName' in a))
+            if (!motion) return ''
+            motion.pause()
+            motion.currentTime = end ? Number(motion.effect!.getTiming().duration) : 0
+            return getComputedStyle(body).transform
+          }
+          const held = pose(true)
+          dir.death({ id, uid: 1 }, family)
+          if (speed) {
+            if (!held || pose(false) !== held || pose(true) === held) errors.push(id + ' discontinuous fall')
+            const effect = family === 'undead' || family === 'elemental' ? '.v-wisp' : '.v-dust'
+            if (!fx.querySelector(effect)) errors.push(id + ' death effect')
+          } else if (action(scene).length || fx.childElementCount) errors.push(id + ' instant death')
+          clear()
         }
       }
       scene.remove()

@@ -449,7 +449,8 @@ a { color: var(--gold); }
 @keyframes hitShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
 .hit { animation: hitShake .4s; }
 @keyframes deathFade { 0% { opacity: 1; } 100% { opacity: 0; filter: grayscale(1) brightness(.35); transform: translateY(10px) scaleY(.88); } }
-.dying { animation: deathFade .75s forwards; }
+.hero-sp.dying { animation: deathFade .75s forwards; }
+.enemy-sp.dying { transform-origin: 50% 96.4%; }
 @keyframes pulseGlow { 0%, 100% { filter: drop-shadow(0 0 6px rgba(201, 143, 60, .2)); } 50% { filter: drop-shadow(0 0 22px rgba(240, 160, 60, .55)); } }
 .pulse { animation: pulseGlow .6s; }
 @keyframes heroFlee { 0% { opacity: 1; transform: translateX(0); } 12% { transform: translateX(12px); } 100% { opacity: 0; transform: translateX(-1113.6px); } }

@@ -28,7 +28,29 @@
 .dice-res.ok { color: var(--gold2); }
 .dice-res.fail { color: #d06a5a; }
 .dice-res.critg { text-shadow: 0 0 9px #c98f3c, 0 1px 3px #000; }
+.v-critical, .v-critical-ring, .v-wisp, .v-dust,
 .v-light, .v-shard, .v-slash, .v-bolt, .v-guard, .v-ward { position: absolute; pointer-events: none; translate: -50% -50%; }
+.v-critical { width: 244px; filter: drop-shadow(0 0 8px currentColor); }
+.v-critical svg { display: block; width: 100%; }
+.v-critical-ring {
+  width: 166px; aspect-ratio: 1; border-radius: 50%;
+  border: 2px solid currentColor; border-width: 1px 5px;
+  box-shadow: inset 0 0 12px currentColor, 0 0 7px currentColor;
+}
+.v-critical-ring.boss-fall { border: 6px double currentColor; }
+.v-wisp {
+  width: 132px; height: 190px; mix-blend-mode: screen;
+  background: radial-gradient(ellipse 29% 56% at 50% 50%, currentColor, transparent),
+    radial-gradient(ellipse 15% 50% at 75% 55%, currentColor, transparent),
+    radial-gradient(ellipse 12% 45% at 21% 40%, currentColor, transparent);
+}
+.v-dust {
+  height: 54px;
+  background: radial-gradient(ellipse 50% 12% at 50% 74%, currentColor, transparent),
+    radial-gradient(ellipse 25% 35% at 28% 56%, #bca480cc, transparent),
+    radial-gradient(ellipse 20% 39% at 71% 48%, #bca48099, transparent),
+    radial-gradient(ellipse 45% 28% at 50% 66%, #4f392d, transparent);
+}
 .v-guard { width: 116px; filter: drop-shadow(0 0 6px currentColor); }
 .v-guard svg { display: block; width: 100%; }
 .v-ward { width: 155px; height: 194px; border-radius: 50%; border: 2px solid currentColor; box-shadow: inset 0 0 18px currentColor, 0 0 8px currentColor; }

@@ -50,7 +50,11 @@ export async function playAttack(ev: AttackEvent, S: GameState, effects: Effects
     animClass('hero', 'fx-castglow', 480)
     await Fx.chargeGlow(hm.x, hm.y, style)
   }
-  const weight = hero ? weaponWeight(weaponOf(S)?.id) : enemyWeight(enemyStyle(enemy?.id ?? '', attackIndex))
+  const weight = hero
+    ? weaponWeight(weaponOf(S)?.id)
+    : enemyWeight(
+        enemyStyle(unitEl(from)?.querySelector<SVGGElement>('.be-model')?.dataset.kind ?? '', attackIndex),
+      )
   const moved = melee && (await moveToward(from, to, weight))
   if (!effects.tempo()) {
     if (ev.res === 'miss') floatAt(to, label, 'miss')
@@ -99,7 +103,8 @@ export async function playAttack(ev: AttackEvent, S: GameState, effects: Effects
       })
     }
     await playMelee({ actor, target, guard, speed, timing, pose, swing: Sound.swing, contact })
-    if (timing.stop && effects.tempo()) playback.alongsideNext('dmg', () => recover(timing.follow))
+    if (timing.stop && effects.tempo())
+      playback.alongsideNext('dmg', () => recover(timing.follow), hero ? 'die' : undefined)
     else await recover(timing.follow)
     return
   }
