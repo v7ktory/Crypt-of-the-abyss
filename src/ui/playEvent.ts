@@ -9,6 +9,7 @@ import { Sound } from '../audio/sound'
 import { Music } from '../audio/music'
 import { required as $ } from './dom'
 import { playReels } from './altarAnimation'
+import type { ComboStep } from '../renderer/melee'
 import { playAttack } from './attackEvents'
 import { playEffect } from './effectEvents'
 import { roomNames as ROOM_RU } from './roomView'
@@ -37,7 +38,7 @@ export function eventPlayer(host: Host) {
   const { effects, units, toast, lootPopup, deathSeq, renderProp, renderInit, updateActions } = host
   const { banner, animClass, floatAt, unitCenter, sleep, resetHero } = effects
   const { refreshHeroSprite, renderEnemies, applySceneTheme } = units
-  return async (ev: PresentationEvent) => {
+  return async (ev: PresentationEvent, step?: ComboStep) => {
     const speed = effects.tempo()
     const S = host.state()
     // эффекты заклинаний (fx.js) масштабируются темпом; 0 — «мгновенно», без эффектов
@@ -51,7 +52,7 @@ export function eventPlayer(host: Host) {
     switch (ev.t) {
       case 'atk':
       case 'eatk':
-        return playAttack(ev, S, effects)
+        return playAttack(ev, S, effects, step)
       case 'bossVoice':
         break // Звук уже проигран через Sound.forEvent.
       case 'spring': {

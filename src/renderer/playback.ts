@@ -110,13 +110,13 @@ export class Playback {
   alongsideNext(event: string, run: () => Promise<void>) {
     this.transition = { event, run }
   }
-  async play<E extends { t: string }>(events: E[], show: (event: E) => Promise<void>) {
+  async play<E extends { t: string }>(events: E[], show: (event: E, index: number) => Promise<void>) {
     if (!this.idle) throw Error('Overlapping playback')
     this.idle = false
     const token = this.generation
     patch({ busy: true })
     try {
-      for (const event of events) {
+      for (const [index, event] of events.entries()) {
         const tail = this.transition
         this.transition = undefined
         if (tail && event.t !== tail.event) await tail.run()
@@ -124,7 +124,7 @@ export class Playback {
         patch({ event: event.t })
         const parallel = tail?.event === event.t ? tail.run() : undefined
         try {
-          await show(event)
+          await show(event, index)
         } catch (error) {
           console.error('Presentation', event.t, error)
         } finally {

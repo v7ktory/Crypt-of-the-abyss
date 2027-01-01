@@ -55,7 +55,7 @@ export function bindGame() {
   const turns = turnController({
     state,
     save,
-    playOne: (event) => playOne(event),
+    playOne: (event, step) => playOne(event, step),
     reward() {
       if (levels.length || state().asiLeft || state().pendingFeat) showNextLevel()
     },

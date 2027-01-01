@@ -215,6 +215,8 @@ class Stage {
   }
   async approach(from: SVGSVGElement, to: SVGSVGElement, hero: boolean, speed: number, weight: Weight) {
     if (!speed || !from || !to || playback.instant) return false
+    // В середине серии сохраняем и позицию, и выбранный слой отрисовки.
+    if (this.current?.svg === from) return true
     // При быстром клике после загрузки первый ResizeObserver может прийти уже
     // во время шага. Сохраняем видимые границы до начала движения.
     if (this.roomWidth !== this.scene.clientWidth || this.roomHeight !== this.scene.clientHeight)

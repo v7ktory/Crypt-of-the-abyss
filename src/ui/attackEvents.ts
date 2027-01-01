@@ -5,7 +5,8 @@ import { signed as fmtB } from './heroView'
 import type { Effects } from './sceneEffects'
 import { weaponOf } from '../engine/character'
 import { playback } from '../renderer/playback'
-import { playMelee, meleeTiming, weaponWeight, enemyWeight } from '../renderer/melee'
+import { nextStrike } from '../renderer/strikes'
+import { playMelee, meleeTiming, weaponWeight, enemyWeight, single } from '../renderer/melee'
 import { enemyContact, enemyStyle } from '../renderer/enemy-motion'
 import { HeroMotion } from '../renderer/hero-motion'
 import { Fx } from '../renderer/fx'
@@ -20,7 +21,7 @@ function rollResult(b: HTMLElement, ev: AttackEvent) {
   result.textContent = '= ' + ev.total + ' против КД ' + ev.ac + ' — ' + rt
   b.append(result)
 }
-export async function playAttack(ev: AttackEvent, S: GameState, effects: Effects) {
+export async function playAttack(ev: AttackEvent, S: GameState, effects: Effects, step = single) {
   const { Dir, unitEl, unitMid, animClass, moveToward, moveBack, badgeAt, floatAt, sleep } = effects
   const speed = effects.tempo()
   const hero = ev.t === 'atk'
@@ -31,13 +32,17 @@ export async function playAttack(ev: AttackEvent, S: GameState, effects: Effects
   const attackIndex = hero ? 0 : (base?.attacks.findIndex((a) => a.name === ev.attack) ?? 0)
   const spell = hero && !!ev.spell
   const melee = !spell && !ev.ranged && base?.sprite !== 'sirena'
-  const cue = hero ? { t: 'atk', target: to, ranged: ev.ranged, spell } : { ...ev, attackIndex }
+  const strike = hero && melee && speed ? nextStrike(unitEl(from), S.cls) : undefined
+  const cue = hero
+    ? { t: 'atk', target: to, ranged: ev.ranged, spell, strike }
+    : { ...ev, attackIndex, step: melee ? step : undefined }
 
-  if (!hero && speed) Sound.enemyVoice(enemyType(enemy?.id), enemy?.id ?? null, base?.size ?? null)
+  if (!hero && speed && !step.hit)
+    Sound.enemyVoice(enemyType(enemy?.id), enemy?.id ?? null, base?.size ?? null)
   if (!melee && speed) Sound.swing()
   Dir.dice({ dice: ev.dice, roll: ev.roll, res: ev.res, foe: hero ? 0 : 1 })
   if (speed) Sound.dice(speed)
-  if (hero) Dir.prepare(cue, S.cls)
+  if (hero && !step.hit) Dir.prepare(cue, S.cls)
   const style = spell && speed ? Fx.styleFor(ev.sid) : null
   if (spell && speed) {
     const hm = unitMid('hero')
@@ -75,15 +80,20 @@ export async function playAttack(ev: AttackEvent, S: GameState, effects: Effects
   const recover = async (ms: number) => {
     await sleep(ms)
     badge.remove()
-    if (moved) await moveBack()
+    if (moved && !step.more) await moveBack()
   }
   if (melee) {
-    const timing = meleeTiming(weight, ev.res)
+    const timing = meleeTiming(weight, ev.res, step)
     const actor = unitEl(from)
     const pose = () => {
       if (!hero) return Dir.prepare(cue, S.cls)
       const drop = (unitMid(to).y - unitMid(from).y) / Math.max(1, actor?.clientHeight ?? 0)
-      HeroMotion.attack(actor, S.cls, speed, { aim: Math.max(-0.4, Math.min(1, drop * 3)), weight })
+      HeroMotion.attack(actor, S.cls, speed, {
+        aim: Math.max(-0.4, Math.min(1, drop * 3)),
+        weight,
+        step,
+        strike,
+      })
     }
     await playMelee({ actor, target: unitEl(to), speed, timing, pose, swing: Sound.swing, contact })
     if (timing.stop && effects.tempo()) playback.alongsideNext('dmg', () => recover(timing.follow))

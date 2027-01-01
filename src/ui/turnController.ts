@@ -1,6 +1,8 @@
 import { dispatch, type Command } from '../engine/dispatch'
 import { isHeroTurn } from '../engine/combat'
 import type { GameEvent, GameState } from '../engine/types'
+import { attackSeries } from './attackSeries'
+import type { ComboStep } from '../renderer/melee'
 import { playback } from '../renderer/playback'
 import { useSession } from '../app/session'
 import { closePopup } from './Popup'
@@ -9,7 +11,7 @@ import type { PresentationEvent } from './roomActions'
 
 interface TurnHost {
   state: () => GameState
-  playOne: (event: PresentationEvent) => Promise<void>
+  playOne: (event: PresentationEvent, step?: ComboStep) => Promise<void>
   refresh: (view?: HeroView) => void
   renderHero: (view: HeroView) => void
   updateActions: () => void
@@ -44,7 +46,8 @@ export function turnController(host: TurnHost) {
     busy = true
     try {
       host.updateActions()
-      await playback.play(events, async (event) => {
+      const steps = attackSeries(events)
+      await playback.play(events, async (event, index) => {
         if (event.t === 'dmg' || event.t === 'heal' || event.t === 'revive') {
           const hp = heroEventHp(event)
           if (hp !== undefined) {
@@ -52,7 +55,7 @@ export function turnController(host: TurnHost) {
             host.renderHero(profile)
           }
         }
-        await host.playOne(event)
+        await host.playOne(event, steps[index])
       })
     } finally {
       busy = false

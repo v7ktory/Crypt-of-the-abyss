@@ -2,6 +2,9 @@ import type { Attack } from '../engine/types'
 import { enemyContact as contactFrame, type Style } from './enemy-motion'
 import { playback } from './playback'
 
+export type ComboStep = { hit: number; more: boolean }
+export const single: ComboStep = { hit: 0, more: false }
+
 export type Weight = 'light' | 'normal' | 'heavy'
 
 // Поза контакта в исходной анимации. Длительность замаха зависит от оружия.
@@ -21,9 +24,14 @@ const timings = {
   normal: { wind: 255, swing: 105, stop: 55, follow: 140 },
   heavy: { wind: 336, swing: 124, stop: 82, follow: 180 },
 }
-export function meleeTiming(weight: Weight, result: Attack['res']) {
+export function meleeTiming(weight: Weight, result: Attack['res'], step = single) {
   const { wind, swing, stop, follow } = timings[weight]
-  return { wind, swing, follow, stop: result === 'miss' ? 0 : result === 'crit' ? 115 : stop }
+  return {
+    wind: step.hit ? Math.round(wind * 0.68) : wind,
+    swing,
+    follow: step.more ? 190 : follow,
+    stop: result === 'miss' ? 0 : result === 'crit' ? 115 : stop,
+  }
 }
 
 type Stroke = {

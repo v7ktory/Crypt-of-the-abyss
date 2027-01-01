@@ -42,6 +42,8 @@ export function createCombatDirector({ scene, unit, point, tempo }) {
   // лоток d20 сверху сцены: выпавшая кость + discarded-кубы преимущества
   function dice(ev) {
     if (!tempo() || !ev.roll) return
+    // При серии предыдущий кубик ещё не успел погаснуть.
+    host.querySelector('.dice-tray')?.remove()
     const tray = layer(
       'dice-tray' + (ev.foe ? ' foe' : ''),
       { x: scene.clientWidth / 2, y: 12 },
@@ -199,7 +201,7 @@ export function createCombatDirector({ scene, unit, point, tempo }) {
       if (ev.ranged || ev.spell) HeroMotion.attack(sp, cls, tempo(), ev)
     } else {
       const { model, kind, style } = monster(ev)
-      if (model) enemyAttack(model, kind, style, tempo())
+      if (model) enemyAttack(model, kind, style, tempo(), ev.step)
       if (ev.ranged || style === 'shards') {
         launch(ev.uid, style)
         return
@@ -252,15 +254,18 @@ export function createCombatDirector({ scene, unit, point, tempo }) {
     }
     if (!ev.spell) {
       const cut = layer('v-slash', p, color)
+      const reverse = ev.strike === 'rise' || (ev.step?.hit ?? 0) % 2 === 1
+      const angle = reverse ? -58 : ev.strike === 'overhead' ? 78 : ev.strike === 'thrust' ? 32 : 0
+      if (ev.strike === 'thrust') cut.style.transform = 'scale(1.22, .58)'
       cut.innerHTML = foe
         ? impact(foe.style)
         : `<svg viewBox="-80 -80 160 160"><path d="${shape}" fill="currentColor"/></svg>`
       animate(
         cut,
         [
-          { opacity: 0.3, scale: 0.45, rotate: foe ? '-12deg' : '-55deg' },
-          { opacity: 1, scale: 1.1, offset: 0.35 },
-          { opacity: 0, scale: 1.22 },
+          { opacity: 0.3, scale: 0.45, rotate: (angle + (reverse ? 30 : foe ? -12 : -55)) + 'deg' },
+          { opacity: 1, scale: 1.1, rotate: angle + 'deg', offset: 0.35 },
+          { opacity: 0, scale: 1.22, rotate: (angle + (reverse ? -12 : 12)) + 'deg' },
         ],
         300,
         true,
