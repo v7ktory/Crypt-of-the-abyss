@@ -1,4 +1,4 @@
-import { gameRect } from '../app/desktop'
+import { gameMatrix, gameRect } from '../app/desktop'
 import { playback } from '../renderer/playback'
 import type { Weight } from '../renderer/melee'
 import { stage } from '../renderer/stage'
@@ -34,6 +34,24 @@ export function sceneEffects(tempo: () => number) {
     }
     const p = unitCenter(uid)
     return p ? { x: p.x, y: p.y + 26 } : { x: sc.width / 2, y: sc.height / 2 }
+  }
+  function castOrigin() {
+    const hero = unitEl('hero')
+    // Точки в локальных координатах кисти, струн лютни и сферы чародея.
+    const anchors = [
+      ['.ha-strum', 76, 138],
+      ['.ha-guard .ha-spark', 19, 96],
+      ['.ha-wrist', 0, 0],
+    ] as const
+    for (const [selector, x, y] of anchors) {
+      const hand = hero?.querySelector<SVGGraphicsElement>(selector)
+      const matrix = hand && gameMatrix(hand)
+      if (!matrix) continue
+      const p = new DOMPoint(x, y).matrixTransform(matrix)
+      const scene = gameRect($('#scene'))
+      return { x: p.x - scene.left, y: p.y - scene.top }
+    }
+    return unitMid('hero')
   }
   // v=20261216f: режиссёр боя (порт 2.0): лоток d20, дуги клинков, формы смерти.
   // Темп = кнопка «Темп»: 0 («мгновенно») — director молчит (tempo())
@@ -148,6 +166,7 @@ export function sceneEffects(tempo: () => number) {
     unitEl,
     unitCenter,
     unitMid,
+    castOrigin,
     floatAt,
     badgeAt,
     animClass,

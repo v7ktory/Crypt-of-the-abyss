@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { Engine } from '../../src/engine/rules'
-import { open, hero, watchErrors } from './helpers'
+import { open, hero, watchErrors, skipWhenShown } from './helpers'
 import { watchRoom } from './sceneBounds'
 watchErrors()
 
@@ -34,9 +34,9 @@ test('treasure skip keeps the chosen vault chest open', async ({ page }) => {
   await open(page, run)
   const checkBounds = await watchRoom(page)
   const chest = page.locator('.vc').last()
+  const checkSkip = await skipWhenShown(page, '.treasure-show')
   await chest.locator('.coffer-lock').click()
-  await expect(page.locator('.treasure-show')).toBeVisible()
-  await page.click('#skip')
+  await checkSkip()
   await expect(page.locator('.treasure-show')).toHaveCount(0)
   await expect(page.locator('#ctx-row button').first()).toBeEnabled()
   await expect(chest).toHaveClass(/opened/)

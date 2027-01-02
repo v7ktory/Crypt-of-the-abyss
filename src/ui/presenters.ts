@@ -67,7 +67,6 @@ export function bindGame() {
     state,
     save,
     dialogs,
-    effects,
     turns,
     target: units.target,
     smite: () => ui.smite(),

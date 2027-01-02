@@ -966,15 +966,6 @@ button.pp-item:hover:not(:disabled) { background: #241a0c; }
   20%  { opacity: .85; }
   100% { transform: translate(-50%, -50%) scale(1.45); opacity: 0; }
 }
-.dd-sp.fx-veil { animation: fx-veilmirror 900ms ease-in-out; }
-@keyframes fx-veilmirror {
-  0%, 100% { opacity: 1; filter: none; }
-  18% { opacity: .5; }
-  34% { opacity: 1; }
-  52% { opacity: .55; filter: drop-shadow(7px 0 7px rgba(124, 232, 240, .55)); }
-  68% { opacity: 1; filter: drop-shadow(-6px 0 6px rgba(124, 232, 240, .4)); }
-  84% { opacity: .7; }
-}
 .fx-chargewrap { position: absolute; width: 0; height: 0; pointer-events: none; }
 .fx-charge {
   position: absolute; left: 0; top: 0; width: 5px; height: 5px; border-radius: 50%;

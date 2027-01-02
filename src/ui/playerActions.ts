@@ -2,9 +2,9 @@ import { activeMerchant } from '../engine/merchant'
 import type { GameState } from '../engine/types'
 import type { CombatHandlers } from './combatControls'
 import type { Overlays } from './overlays'
-import type { Effects } from './sceneEffects'
+import { withInvocation } from './techniques'
 import type { Turns } from './turnController'
-import { Fx } from '../renderer/fx'
+import { SCROLLS } from '../content/spells'
 import { showInventory } from './Inventory'
 import { showShop } from './Shop'
 import { showSpellbook } from './Spellbook'
@@ -22,25 +22,24 @@ interface PlayerHost {
   save: () => void
   turns: Turns
   dialogs: Overlays
-  effects: Effects
 }
-const auraSpells = new Set(['bless', 'shieldoffaith', 'divinefavor', 'invisibility'])
 export function playerActions(host: PlayerHost) {
-  const { state, target, turns, effects } = host
+  const { state, target, turns } = host
   const { act, issue, busy } = turns
   const { toast, openModal, closeModal, hideItemTip } = host.dialogs
   const drink = (uid: number) => act(() => issue({ type: 'usePotion', args: [uid] }))
-  const read = (uid: number) => act(() => issue({ type: 'useScroll', args: [uid] }))
+  const read = (uid: number) =>
+    act(() => {
+      const scroll = state().inv.find((i) => i.kind === 'scroll' && i.uid === uid)
+      const id = scroll && SCROLLS[scroll.id]?.spell
+      return withInvocation(id, issue({ type: 'useScroll', args: [uid] }))
+    })
 
   function cast(id: string, overchannel = 0) {
     closeModal('modal-spells')
     void act(() => {
       const events = issue({ type: 'castSpell', args: [id, { target: target(), overchannel }] })
-      if (effects.tempo() && auraSpells.has(id) && !events.some((e) => e.t === 'err')) {
-        const p = effects.unitMid('hero')
-        Fx.aura(p.x, p.y, Fx.styleFor(id))
-      }
-      return events
+      return withInvocation(id, events)
     })
   }
   const combat: CombatHandlers = {
@@ -66,8 +65,12 @@ export function playerActions(host: PlayerHost) {
       openModal('modal-spells')
     },
     useAbility(id) {
-      void act(() => issue({ type: 'useAbility', args: [id] }))
-      if (id === 'quicken') toast('Ускоренное заклинание: сотворите заклинание 1-го круга бонусным действием')
+      void act(() => {
+        const events = issue({ type: 'useAbility', args: [id] })
+        if (id === 'quicken' && events.some((e) => e.t === 'fxnote'))
+          toast('Ускоренное заклинание: сотворите заклинание 1-го круга бонусным действием')
+        return withInvocation(id, events)
+      })
     },
     cast,
   }

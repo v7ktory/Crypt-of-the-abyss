@@ -46,7 +46,7 @@ export async function playAttack(ev: AttackEvent, S: GameState, effects: Effects
   if (hero && !step.hit) Dir.prepare(cue, S.cls)
   const style = spell && speed ? Fx.styleFor(ev.sid) : null
   if (spell && speed) {
-    const hm = unitMid('hero')
+    const hm = effects.castOrigin()
     animClass('hero', 'fx-castglow', 480)
     await Fx.chargeGlow(hm.x, hm.y, style)
   }
@@ -110,7 +110,7 @@ export async function playAttack(ev: AttackEvent, S: GameState, effects: Effects
   }
 
   if (!hero) Dir.prepare(cue, S.cls)
-  const flight = spell ? Fx.fly(unitMid(from), unitMid(to), style, {}) : null
+  const flight = spell ? Fx.fly(effects.castOrigin(), unitMid(to), style, {}) : null
   await sleep(enemyContact)
   if (flight) await flight
   if (!effects.tempo()) {

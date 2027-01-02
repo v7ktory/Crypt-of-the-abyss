@@ -2,6 +2,8 @@ import type { GameEvent, GameState } from '../engine/types'
 import { Engine } from '../engine/rules'
 import { THREE_DOORS, ENEMIES } from '../engine/data'
 import { gameRect } from '../app/desktop'
+import { invoke } from '../renderer/technique-motion'
+import { playback } from '../renderer/playback'
 import { playRest } from '../renderer/rest'
 import { revealChest } from '../renderer/treasure'
 import { Fx } from '../renderer/fx'
@@ -43,6 +45,15 @@ export function eventPlayer(host: Host) {
     const S = host.state()
     // эффекты заклинаний (fx.js) масштабируются темпом; 0 — «мгновенно», без эффектов
     Fx.speed = speed
+    if (ev.t === 'invoke') {
+      const ms = invoke(effects.unitEl('hero'), ev.id, speed)
+      if (!ms) return
+      if (!ev.overlap) return sleep(ms)
+      // Подпись и результат лечения появляются во время жеста.
+      await sleep(150)
+      if (effects.tempo()) playback.alongsideNext(ev.overlap, () => sleep(ms - 150))
+      return
+    }
     // процедурный звук (sound.js): диспетчер для всех событий, кроме атак —
     // их озвучивает анимация (взмах оружия и исход броска); при темпе «мгновенно» тишина
     if (speed !== 0 && ev.t !== 'atk' && ev.t !== 'eatk') Sound.forEvent(ev)
@@ -61,7 +72,8 @@ export function eventPlayer(host: Host) {
         break
       }
       case 'camp': {
-        const host = document.querySelector<HTMLElement>('#scr-tavern:not(.hidden)') || $<HTMLElement>('#scene')
+        const host =
+          document.querySelector<HTMLElement>('#scr-tavern:not(.hidden)') || $<HTMLElement>('#scene')
         const hero = units.campHero()
         await playRest(host, { kind: 'camp', hero, skipLabel: 'Пропустить' }, speed)
         break

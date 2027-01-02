@@ -26,3 +26,26 @@ export async function open(page: Page, run: unknown = fighter) {
 export function hero(cls: HeroClass = 'fighter') {
   return Engine.newGame({ cls, name: 'Nara', stats: fighter.stats, seed: 208, gender: 'f' })
 }
+
+export async function skipWhenShown(page: Page, selector: string) {
+  // На медленном WebGL окно может исчезнуть, пока драйвер ждёт
+  // стабильности кнопки. Нажимаем её при первом появлении эффекта.
+  const skip = await page.evaluateHandle((selector) => {
+    let clicked = false
+    const observer = new MutationObserver(() => {
+      const button = document.querySelector<HTMLButtonElement>('#skip')
+      if (!button || button.disabled || !document.querySelector(selector)) return
+      observer.disconnect()
+      button.click()
+      clicked = true
+    })
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['disabled'],
+    })
+    return () => clicked
+  }, selector)
+  return () => expect.poll(() => skip.evaluate((clicked) => clicked())).toBe(true)
+}

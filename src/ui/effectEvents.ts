@@ -5,6 +5,7 @@ import { signed as fmtB } from './heroView'
 import type { Effects } from './sceneEffects'
 import type { Units } from './sceneUnits'
 import { HeroMotion } from '../renderer/hero-motion'
+import { invoke } from '../renderer/technique-motion'
 import { defend } from '../renderer/reaction-motion'
 import { settle, staggerMs, fallMs } from '../renderer/defeat-motion'
 import { impactFor, isKnockedDown } from './combatReactions'
@@ -122,7 +123,7 @@ export async function playEffect(ev: EffectEvent, S: GameState, effects: Effects
         const p = unitMid(ev.uid)
         const aoe = !!(st.aoe || (SPELLS[ev.sid] && SPELLS[ev.sid].target === 'allEnemies'))
         if (aoe && ev.first !== false) {
-          const hm = unitMid('hero')
+          const hm = ev.from ? unitMid(ev.from) : effects.castOrigin()
           if (st.fly) await Fx.fly(hm, p, st, { big: true })
           if (st.shock) await Fx.shockRing(hm, st)
           await Fx.burst(p.x, p.y, st, { size: (st.size || 1) * 1.15 })
@@ -135,15 +136,16 @@ export async function playEffect(ev: EffectEvent, S: GameState, effects: Effects
           await Fx.burst(p.x, p.y, st, {}) // Злая насмешка — рябь прямо на враге
         } else {
           // Диссонантный шёпот — волна летит в цель; заклинание Бездны (v-k) — снаряд от кастера
-          await Fx.fly(ev.from ? unitMid(ev.from) : unitMid('hero'), p, st, {})
+          await Fx.fly(ev.from ? unitMid(ev.from) : effects.castOrigin(), p, st, {})
           await Fx.burst(p.x, p.y, st, {})
         }
       }
       await sleep(430)
       break
     }
-    case 'fxnote':
-      if (speed && typeof ev.target === 'number') {
+    case 'fxnote': {
+      const ms = ev.sid ? invoke(unitEl('hero'), ev.sid, speed, unitEl(ev.target)) : 0
+      if (speed && !ev.sid && typeof ev.target === 'number') {
         const enemy = S.enemies.find((e) => e.uid === ev.target)
         const ability = enemy && ENEMIES[enemy.id].special?.find((s) => s.name && s.name === ev.text)
         if (ability || enemy?.caster) Dir.special(ev.target, ability?.type || 'abyss', ability?.t)
@@ -156,12 +158,12 @@ export async function playEffect(ev: EffectEvent, S: GameState, effects: Effects
       if (speed !== 0 && ev.sid === 'mirrorimage') {
         // Отражения — кольца-мерцания + двойники
         const p = unitMid('hero')
-        animClass('hero', 'fx-veil', 920)
         await Fx.veil(p.x, p.y, Fx.styleFor('mirrorimage'))
       }
       floatAt(ev.target || 'hero', ev.text, 'note')
-      await sleep(360)
+      await sleep(ev.sid === 'shield' || ev.sid === 'mirrorimage' ? 360 : Math.max(360, ms))
       break
+    }
     case 'status':
       floatAt(ev.target || 'hero', ev.name + '!', 'note')
       await sleep(330)
@@ -169,6 +171,7 @@ export async function playEffect(ev: EffectEvent, S: GameState, effects: Effects
     case 'react':
       floatAt('hero', '✦ ' + ev.name + (ev.amt ? ' ' + ev.amt : ''), 'note')
       if (ev.name === 'Невероятный уклон') defend(unitEl('hero'), 'dodge', speed, true)
+      else if (ev.name === 'Колкое слово') invoke(unitEl('hero'), 'cuttingwords', speed)
       else animClass('hero', 'pulse', 620)
       await sleep(400)
       break
@@ -176,6 +179,7 @@ export async function playEffect(ev: EffectEvent, S: GameState, effects: Effects
       const t = ev.target
       if (speed !== 0) {
         // божественная кара — столб излучения и искры
+        invoke(unitEl('hero'), 'smite', speed, unitEl(t))
         const p = unitMid(t)
         Fx.burst(p.x, p.y, Fx.styleFor('smite'), {})
       }

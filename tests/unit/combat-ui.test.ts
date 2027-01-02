@@ -65,7 +65,7 @@ it('continues an active walk after a long render stall without skipping the rema
     const trip = playback.tween(actor, 200, 400, () => positions.push(actor.x))
     const step = ticker.mock.calls[0][0]
     for (let i = 1; i <= 10; i++) {
-      const delay = i === 2 ? 1500 : 240
+      const delay = i <= 2 ? 3200 : 240
       await vi.advanceTimersByTimeAsync(delay)
       const now = performance.now()
       step(now / 1000, delay, i, now)

@@ -79,7 +79,8 @@ export class Playback {
     let elapsed = 0
     // A long rendering frame must not consume the whole approach. Let the
     // motion stretch briefly on slower GPUs, with a bounded watchdog.
-    return this.bounded(ms + 250, (done, progress) => {
+    const stallMs = 5000
+    return this.bounded(Math.max(ms + 250, stallMs), (done, progress) => {
       let last = performance.now()
       const tick = () => {
         const now = performance.now()
@@ -92,7 +93,7 @@ export class Playback {
           // A first draw of the next combatant can block software WebGL for
           // longer than the entire walk. Once moving, time out only after a
           // sustained stall. Skip and tab visibility still cancel immediately.
-          progress(2500)
+          progress(stallMs)
         }
       }
       gsap.ticker.add(tick)

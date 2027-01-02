@@ -177,7 +177,9 @@ it('finishes interrupted timelines at the intended position without reviving can
   const ticker = vi.spyOn(gsap.ticker, 'add').mockImplementation((callback) => callback)
   try {
     const stalled = p.tween(target, 84, 150, () => {})
-    await vi.advanceTimersByTimeAsync(500)
+    await vi.advanceTimersByTimeAsync(4999)
+    expect(target.x).toBe(0)
+    await vi.advanceTimersByTimeAsync(1)
     await stalled
     expect(target.x).toEqual(84)
     const moving = p.tween(target, 0, 180, () => {})
@@ -186,7 +188,7 @@ it('finishes interrupted timelines at the intended position without reviving can
     await vi.advanceTimersByTimeAsync(1500)
     expect(target.x).toBeGreaterThan(0)
     expect(target.x).toBeLessThan(84)
-    await vi.advanceTimersByTimeAsync(1100)
+    await vi.advanceTimersByTimeAsync(3600)
     await moving
     expect(target.x).toBe(0)
     const interrupted = p.tween(target, 84, 180, () => {})

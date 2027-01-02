@@ -4,9 +4,13 @@ import { itemName } from '../engine/items'
 import { togglePopup } from './Popup'
 import { wagerRows } from './popupView'
 import type { ActivateRoom } from './roomView'
+import type { Invocation } from './techniques'
 
 export type PresentationEvent =
-  GameEvent | { t: 'camp' | 'spring' } | { t: 'treasure'; anchor: SVGElement; item?: Item; title: string }
+  | GameEvent
+  | Invocation
+  | { t: 'camp' | 'spring' }
+  | { t: 'treasure'; anchor: SVGElement; item?: Item; title: string }
 export function treasurePreview(events: GameEvent[]) {
   const items: Item[] = []
   let gold = 0

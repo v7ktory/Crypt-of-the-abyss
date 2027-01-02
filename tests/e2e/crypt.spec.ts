@@ -22,7 +22,7 @@ test('3D crypt casts moving shadows and restores 2D on demand', async ({ page, b
   })
   await page.click('#btn-attack')
   await expect(hero).toHaveAttribute('data-cast-moved', 'true')
-  await expect(page.locator('#btn-menu')).toBeEnabled()
+  await expect(page.locator('#btn-menu')).toBeEnabled({ timeout: 65000 })
   await expect.poll(async () => Number(await hero.getAttribute('data-shadow-delta'))).toBeLessThan(2)
   await page.locator('#topbar .settings-button').click()
   const quality = page.locator('#settings select:has(option[value="high"])')
