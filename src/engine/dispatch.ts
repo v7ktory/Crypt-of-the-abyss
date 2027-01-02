@@ -1,3 +1,4 @@
+import { awaken } from './fury'
 import { setConcentration } from './effects'
 import { convertExhaustedFeat } from './character'
 import { Engine } from './rules'
@@ -63,6 +64,8 @@ export function dispatch(state: GameState, command: Command) {
   return { state, events }
 }
 export function restore(state: GameState) {
+  // Старый слот мог быть записан ниже порога до появления второй фазы.
+  if (state.phase === 'combat' && state.enemies[0]) awaken(state, state.enemies[0])
   setConcentration(state.fx, state.fx.concSpell, state.fx.concLeft)
   Engine.twohandShieldFix(state)
   convertExhaustedFeat(state)

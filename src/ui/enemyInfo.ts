@@ -1,4 +1,5 @@
 import { ABIL_SHORT, CURSE, ENEMIES } from '../engine/data'
+import type { FuryMove } from '../content/fury'
 import type { Enemy } from '../engine/types'
 import { signed } from './heroView'
 import type { PopupRow } from './popupView'
@@ -18,7 +19,7 @@ const DMG_NOM: Record<string, string> = {
   force: 'силовой',
 }
 
-export function enemyRows(e: Enemy) {
+export function enemyRows(e: Enemy, move?: FuryMove) {
   const base = ENEMIES[e.id]
   const items: PopupRow[] = []
   const role = e.shadow
@@ -40,6 +41,15 @@ export function enemyRows(e: Enemy) {
     tag: 'CR ' + base.cr,
     desc: [role, stats.filter(Boolean).join(' · ')].filter(Boolean).join(' '),
   })
+  if (move) {
+    const attack = base.attacks[move.index]
+    items.push({
+      label: 'Ярость · ' + move.name,
+      tag:
+        e.furyCd === undefined ? 'при 50% хитов' : e.furyCd === 0 ? 'приём готов' : 'до приёма · ' + e.furyCd,
+      desc: `В первый ход ярости и далее каждый третий ход вместо обычного действия — «${attack.name}»${attack.count ? ' ×' + attack.count : ''}. Первый удар наносит на ${move.damage} больше урона до сольной поправки. Тип урона — ${DMG_NOM[move.type]}.`,
+    })
+  }
   if (e.caster && e.spell) {
     const s = e.spell
     items.push({
@@ -50,7 +60,8 @@ export function enemyRows(e: Enemy) {
         (DMG_NOM[s.t] || s.t) +
         ' урон): спасбросок ' +
         (ABIL_SHORT[s.save] || s.save) +
-        ', игнорирует КД; половина урона при успехе. Творит каждый раунд.',
+        ', игнорирует КД; половина урона при успехе. ' +
+        (move ? 'Творит во все ходы без приёма ярости.' : 'Творит каждый раунд.'),
     })
   } else {
     for (const a of base.attacks) {

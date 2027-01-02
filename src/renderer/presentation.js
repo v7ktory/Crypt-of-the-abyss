@@ -296,7 +296,8 @@ export function createCombatDirector({ scene, unit, point, tempo }) {
       p = point(target)
     const foe = target === 'hero' ? monster(ev) : null
     const profile = foe && guardianOf(unit(ev.uid))
-    const [color, , , shape] = foe ? [profile?.tone ?? accent(foe.kind)] : forms[cls]
+    const fury = ev.furyIndex !== undefined
+    const [color, , , shape] = foe ? [fury ? '#ff5836' : profile?.tone ?? accent(foe.kind)] : forms[cls]
     if (ev.res === 'miss') {
       guard(target, defense, p)
       return
@@ -308,7 +309,7 @@ export function createCombatDirector({ scene, unit, point, tempo }) {
       if (ev.strike === 'thrust') cut.style.transform = 'scale(1.22, .58)'
       if (profile) {
         cut.classList.add('guard-strike')
-        cut.style.width = '235px'
+        cut.style.width = fury ? '285px' : '235px'
         cut.innerHTML = `<svg viewBox="-80 -80 160 160" fill="currentColor">${signature(profile, foe.style)}</svg>`
       } else {
         cut.innerHTML = foe
@@ -326,7 +327,7 @@ export function createCombatDirector({ scene, unit, point, tempo }) {
         true,
       )
       if (ev.res !== 'crit') glow(p, color)
-      scatter(p, color, 7)
+      scatter(p, color, fury ? 14 : 7)
     }
     if (ev.res === 'crit') critical(p, target === 'hero', reverse)
   }

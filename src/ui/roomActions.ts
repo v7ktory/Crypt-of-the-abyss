@@ -14,6 +14,9 @@ export type PresentationEvent =
 
 // В коридоре движок объявляет реплику до входа. На сцене сначала нужен её автор.
 export function presentationOrder(events: PresentationEvent[]) {
+  // Если оставшиеся удары этой же команды добили босса, обещать его следующий ход уже нельзя.
+  if (events.some((e) => e.t === 'fury'))
+    events = events.filter((e) => e.t !== 'fury' || !events.some((d) => d.t === 'die' && d.uid === e.uid))
   const i = events.findIndex((e) => e.t === 'sectionRoom' && e.type === 'miniboss')
   const cue = events[i - 1]
   if (cue?.t !== 'bossTaunt' && cue?.t !== 'bossVoice') return events

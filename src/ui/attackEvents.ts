@@ -9,6 +9,7 @@ import { weaponOf } from '../engine/character'
 import { playback } from '../renderer/playback'
 import { nextStrike } from '../renderer/strikes'
 import { playMelee, meleeTiming, weaponWeight, enemyWeight, single } from '../renderer/melee'
+import { chargeGuardian } from '../renderer/guardian-motion'
 import { enemyContact, enemyStyle } from '../renderer/enemy-motion'
 import { HeroMotion } from '../renderer/hero-motion'
 import { Fx } from '../renderer/fx'
@@ -30,7 +31,7 @@ export async function playAttack(ev: AttackEvent, S: GameState, effects: Effects
   const to = hero ? ev.target : 'hero'
   const enemy = hero ? undefined : S.enemies.find((x) => x.uid === ev.uid)
   const base = enemy && ENEMIES[enemy.id]
-  const attackIndex = hero ? 0 : (base?.attacks.findIndex((a) => a.name === ev.attack) ?? 0)
+  const attackIndex = hero ? 0 : (ev.furyIndex ?? base?.attacks.findIndex((a) => a.name === ev.attack) ?? 0)
   const spell = hero && !!ev.spell
   const melee = !spell && !ev.ranged && base?.sprite !== 'sirena'
   const defense = defenseFor(ev, S)
@@ -38,6 +39,12 @@ export async function playAttack(ev: AttackEvent, S: GameState, effects: Effects
   const strike = hero && melee && speed ? nextStrike(unitEl(from), S.cls) : undefined
   const cue = hero ? { ...ev, spell, strike } : { ...ev, attackIndex, step: melee ? step : undefined }
 
+  if (!hero && speed && ev.furyIndex !== undefined) {
+    chargeGuardian(unitEl(ev.uid), speed)
+    floatAt(ev.uid, ev.attack, 'crit')
+    await sleep(420)
+    if (!effects.tempo()) return
+  }
   if (!hero && speed && !step.hit)
     Sound.enemyVoice(enemyType(enemy?.id), enemy?.id ?? null, base?.size ?? null)
   if (!melee && speed) Sound.swing()

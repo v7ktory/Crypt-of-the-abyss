@@ -4,6 +4,7 @@ import { DMG_RU, ENEMIES } from './data'
 import { featUnlocked, hasFeat, lg } from './character'
 import { floorData, roomInFloor } from './dungeon'
 import { tryTalismanRevive } from './talisman'
+import { awaken } from './fury'
 import { killEnemy } from './victory'
 
 export function applyDamageToEnemy(
@@ -40,7 +41,12 @@ export function applyDamageToEnemy(
     hp: e.hp,
   })
   if (dtype === 'fire' || dtype === 'acid') e.regenHit = true
-  if (e.hp <= 0) killEnemy(state, e, evs, amt)
+  if (e.hp <= 0) return killEnemy(state, e, evs, amt)
+  const move = amt > 0 && awaken(state, e)
+  if (move) {
+    evs.push({ t: 'fury', uid: e.uid, move: move.name })
+    lg(state, e.name + ' впадает в ярость! Следующий приём — «' + move.name + '».', 'bad')
+  }
 }
 
 export function applyDamageToHero(

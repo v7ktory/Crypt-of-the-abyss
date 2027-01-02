@@ -1,3 +1,4 @@
+import type { FuryMove } from '../content/fury'
 import type { GameEvent, GameState, Monster, Enemy } from './types'
 import { DMG_RU, ENEMIES, ENEMY_ADAPT_K } from './data'
 import { ri, rollDice, dieStr, modStr } from './dice'
@@ -12,7 +13,9 @@ export function enemyAttackOnce(
   e: Enemy,
   atk: Monster['attacks'][number],
   evs: GameEvent[],
+  fury?: FuryMove,
 ) {
+  if (fury) atk = { ...atk, name: fury.name, t: fury.type }
   const base = ENEMIES[e.id]
   let bonus = atk.bonus + (e.curse ? e.curse.atk : 0) + (e.atkAdd || 0) // Кровавое проклятие +2; этажное усиление (аудит 2026-12-13)
   bonus += Math.max(0, (state.adaptAC != null ? state.adaptAC : adaptACBase(state)) - ENEMY_ADAPT_K - bonus)
@@ -80,6 +83,7 @@ export function enemyAttackOnce(
     uid: e.uid,
     name: e.name,
     attack: atk.name,
+    ...(fury && { furyIndex: fury.index }),
     roll,
     dice: adv !== dis ? [r1, r2] : [roll],
     cw,
@@ -127,6 +131,10 @@ export function enemyAttackOnce(
   if (statAdd) segs.push(modStr(statAdd, 'модификатор'))
   if (e.dmgAdd) segs.push(modStr(e.dmgAdd, 'усиление этажа'))
   if (e.curse) segs.push(modStr(e.curse.dmg, 'кровавое проклятие'))
+  if (fury) {
+    amt += fury.damage
+    segs.push(modStr(fury.damage, 'ярость'))
+  }
   const preSolo = amt
   amt = soloDmg(amt, state, e.boss)
   lg(

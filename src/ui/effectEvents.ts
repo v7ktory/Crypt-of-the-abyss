@@ -4,6 +4,7 @@ import type { GameEvent, GameState } from '../engine/types'
 import { signed as fmtB } from './heroView'
 import type { Effects } from './sceneEffects'
 import type { Units } from './sceneUnits'
+import { showFury } from '../renderer/guardian-motion'
 import { HeroMotion } from '../renderer/hero-motion'
 import { affliction } from './conditions'
 import { showCondition, scorch } from '../renderer/conditions'
@@ -34,6 +35,7 @@ type EffectEvent = GameEvent & {
     | 'die'
     | 'fleeRoll'
     | 'skip'
+    | 'fury'
     | 'enemyAct'
     | 'overchannel'
 }
@@ -229,6 +231,20 @@ export async function playEffect(ev: EffectEvent, S: GameState, effects: Effects
       floatAt('hero', (ev.name || '') + ': ход пропущен', 'note')
       await sleep(430)
       break
+    case 'fury': {
+      const ms = showFury(unitEl(ev.uid), 0, speed)
+      if (!ms) break
+      const title = banner('ЯРОСТЬ', 'fury-title')
+      title.style.animationDuration = ms / speed + 'ms'
+      const detail = document.createElement('small')
+      detail.textContent = 'Следующий приём — ' + ev.move
+      title.append(detail)
+      const enemy = S.enemies.find((e) => e.uid === ev.uid)
+      if (enemy) Sound.enemyVoice(enemyType(enemy.id), enemy.id, ENEMIES[enemy.id].size)
+      await sleep(ms)
+      title.remove()
+      break
+    }
     case 'enemyAct':
       animClass(ev.uid, 'pulse', 620)
       await sleep(210)

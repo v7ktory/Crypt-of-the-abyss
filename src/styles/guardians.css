@@ -28,3 +28,32 @@
 }
 .guard-title svg { width: 225px; height: 51px; display:block; margin: 0 auto 6px; stroke-linejoin: round; }
 .guard-title small { font-size: 15px; letter-spacing: .13em; }
+
+.enemy-unit[data-fury] .e-card {
+  position: relative;
+  border-color: #e46741;
+  box-shadow: inset 0 0 12px #9f231f70, 0 0 10px #df33274d;
+}
+.enemy-unit[data-fury] .e-name { color: #ffbf8b; }
+.enemy-unit[data-fury] .e-hpbar i { background: linear-gradient(#ffbd60, #e33923 62%, #9b170f); }
+.fury-label {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 4px);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font: bold 12px var(--serif);
+  padding: 3px 14px;
+  color: #ffc9a9;
+  background: linear-gradient(90deg, transparent, #411410 12% 88%, transparent);
+  pointer-events: none;
+}
+.big .fury-label { top: calc(100% + 3px); bottom: auto; }
+[data-fury="0"] .fury-label { color: #ffda84; text-shadow: 0 0 5px #ff5e3b; }
+.enemy-unit[data-fury] .enemy-sp .be-body { animation-duration: 1.65s; }
+.enemy-unit[data-fury] .be-stare path:first-child { fill: #ff3c20; }
+.enemy-unit[data-fury] .guard-ground { color: #ff5226; }
+.fury-halo { opacity: .44; }
+[data-fury="0"] .fury-halo { opacity: .9; }
+.enemy-unit:has(.dying) .fury-halo { display: none; }
+.sc-banner.fury-title { color: #ff9a5c; font-size: 37px; text-shadow: 0 0 16px #b5220d, 0 2px 6px black; }

@@ -54,3 +54,17 @@ export function signature(p: Guardian, style: string) {
   if (style === 'burn') return repeat(8, (i) => at(0, 0, at(0, -19, fire, 1.25, 36), 1, i * 45))
   return at(0, 0, sweep, 1, 65) + at(0, 0, plume(p), 0.8, 65)
 }
+
+// Разорванная печать второй фазы, свободная середина оставляет силуэт читаемым.
+export const furyHalo =
+  '<circle r="49" fill="none" stroke="#ff5436" stroke-dasharray="17 6 1 4" stroke-width=".8"/>' +
+  repeat(10, (i) =>
+    at(
+      0,
+      0,
+      fill('M-8 -42 -3 -48 1 -61 4 -48 9 -41 0 -45Z', '#e43324') +
+        fill('M-3 -46 1 -57 2 -49 5 -45 0 -48Z', '#ffc16d'),
+      1,
+      i * 36,
+    ),
+  )

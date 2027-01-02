@@ -44,6 +44,7 @@ const foe = z.looseObject({
   advOn: int,
   ocBonus: int,
   songUsed: z.boolean(),
+  furyCd: z.int().min(0).max(2).optional(),
   breathCd: int,
   gazeCd: int,
   regenHit: z.boolean(),

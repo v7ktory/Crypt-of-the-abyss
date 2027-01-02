@@ -29,6 +29,7 @@ import {
   spawnEnemy,
 } from './dungeon'
 import { makeMerchant } from './merchant'
+import { awaken } from './fury'
 import { beginCombat } from './combat'
 
 // ─── вход в комнату ───
@@ -101,6 +102,7 @@ export function enterRoom(state: GameState): GameEvent[] {
     if (state.fleeStash && state.fleeStash.room === state.room) {
       // возвращение в зал, из которого отступили: те же твари, раны не зажили
       state.enemies = state.fleeStash.enemies
+      if (state.enemies[0]) awaken(state, state.enemies[0])
       state.fleeStash = null
       state.roomCursed = state.enemies.some((x) => x.curse) // проклятая комната возвращается проклятой
       lg(state, 'Твари из этого зала ждут вас снова — их раны не зажили.', 'sys')

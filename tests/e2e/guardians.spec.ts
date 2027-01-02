@@ -120,3 +120,39 @@ test('resuming a guardian fight skips the entrance and plays the final collapse'
   await expect(page.locator('.guard-seal')).toHaveCount(0)
   expect((await frames.evaluate((stop) => stop())).bounds).toHaveLength(1)
 })
+
+test('ярость можно пропустить, ответный приём и его перезарядка сохраняются', async ({ page }) => {
+  test.setTimeout(120000)
+  await load(page, {
+    ...fighter,
+    seed: 1,
+    room: 9,
+    roomType: 'boss',
+    hp: 100,
+    maxHp: 100,
+    turnQueue: fighter.turnQueue.slice(0, 2),
+    enemies: [
+      { ...fighter.enemies[0], id: 'ogre', boss: true, name: 'Торвальд', ac: 5, hp: 105, maxHp: 200 },
+    ],
+  })
+  const frames = await recordFrames(page)
+  const ogre = page.locator('.enemy-unit.boss')
+  await expect(ogre).not.toHaveAttribute('data-fury')
+  const skipped = await skipWhenShown(page, '[data-guard-fx="fury"]')
+  await page.click('#btn-attack')
+  await skipped(65000)
+  await expect(ogre).toHaveAttribute('data-fury', '2', { timeout: 30000 })
+  await expect(page.locator('#btn-attack')).toBeEnabled()
+  await expect(page.locator('.e-hptxt')).toHaveText('98 / 200')
+  await expect(page.locator('#log')).toContainText('Раскол земли')
+  await expect(page.locator('[data-guard-fx], .fury-title')).toHaveCount(0)
+  expect((await frames.evaluate((stop) => stop())).bounds).toHaveLength(1)
+  await expect(page.locator('#root')).not.toHaveAttribute('data-saving')
+  await page.reload()
+  await page.locator('.slot-row.filled .slot-choice').click()
+  await expect(ogre).toHaveAttribute('data-fury', '2')
+  await expect(ogre.locator('.fury-halo')).toHaveCount(1)
+  await expect(page.locator('.fury-title, [data-guard-fx]')).toHaveCount(0)
+  await ogre.locator('.e-info').click()
+  await expect(page.locator('.pp-item').filter({ hasText: 'Раскол земли' })).toContainText('до приёма · 2')
+})

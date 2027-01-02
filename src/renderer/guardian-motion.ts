@@ -1,5 +1,5 @@
 import { guardianFor, type Guardian } from './bestiary/guardians'
-import { fragments, ground, medallion, plume, wheel } from './bestiary/guardian-art'
+import { fragments, furyHalo, ground, medallion, plume, wheel } from './bestiary/guardian-art'
 import { at } from './bestiary/ink'
 
 const ns = 'http://www.w3.org/2000/svg'
@@ -195,4 +195,64 @@ export function breakGuardian(sprite: SVGSVGElement | null, speed: number) {
     { opacity: 0, transform: rising ? 'translateY(-36px) scale(.12)' : 'translateY(37px) scale(.18)' },
   ])
   return { ms, end: p.end, tone: p.tone }
+}
+
+export function showFury(sprite: SVGSVGElement | null, cooldown: number, speed = 0) {
+  const unit = sprite?.closest<HTMLElement>('.enemy-unit')
+  const seal = unit?.querySelector('.guard-seal')
+  if (!sprite || !unit || !seal) return 0
+  unit.dataset.fury = String(cooldown)
+  let label = unit.querySelector('.fury-label')
+  if (!label) {
+    label = document.createElement('span')
+    label.className = 'fury-label'
+    unit.querySelector('.e-card')?.append(label)
+  }
+  label.textContent = cooldown
+    ? 'До приёма ярости · ' + cooldown + (cooldown === 1 ? ' ход' : ' хода')
+    : 'Ярость · приём готов'
+  if (seal.querySelector('.fury-halo')) return 0
+  const halo = document.createElementNS(ns, 'g')
+  halo.setAttribute('transform', 'translate(50 79)')
+  halo.classList.add('fury-halo')
+  halo.innerHTML = furyHalo
+  seal.append(halo)
+  const scene = sceneOf(sprite, speed)
+  if (!scene) return 0
+  const ms = 980
+  scene.effect('fury', furyHalo, 79, ms, [
+    { opacity: 0, transform: 'rotate(-45deg) scale(1.46)' },
+    { opacity: 1, transform: 'rotate(-18deg) scale(.7)', offset: 0.37 },
+    { opacity: 1, transform: 'rotate(0) scale(1.16)', offset: 0.53 },
+    { opacity: 0, transform: 'rotate(24deg) scale(1.73)' },
+  ])
+  scene.effect('eruption', plume(scene.profile), 134, ms, [
+    { opacity: 0, transform: 'scale(.4,.1)' },
+    { opacity: 0, transform: 'scale(.5,.2)', offset: 0.34 },
+    { opacity: 1, transform: 'scale(1.1,2.4)', offset: 0.58 },
+    { opacity: 0, transform: 'translateY(-46px) scale(1.55,1.3)' },
+  ])
+  for (const [part, angle] of [
+    ['be-body', -9],
+    ['dd-head', 24],
+    ['dd-arm-l', -44],
+    ['dd-arm-r', 38],
+    ['be-jaw', -31],
+    ['dd-wing-r', 42],
+    ['dd-wing-l', -42],
+  ] as const) {
+    sprite
+      .querySelector('.' + part)
+      ?.animate(
+        [
+          { offset: 0, easing: 'ease-in' },
+          { transform: `translateY(4px) rotate(${-angle * 0.35}deg)`, offset: 0.32, easing: 'ease-out' },
+          { transform: `rotate(${angle}deg)`, offset: 0.5 },
+          { transform: `rotate(${angle * 0.84}deg)`, offset: 0.68, easing: 'ease-in-out' },
+          { offset: 1 },
+        ],
+        ms / speed,
+      )
+  }
+  return ms
 }

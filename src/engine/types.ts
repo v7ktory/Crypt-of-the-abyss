@@ -140,6 +140,7 @@ export type Enemy = {
   disadNext: number
   advOn: number
   songUsed: boolean
+  furyCd?: number
   breathCd: number
   gazeCd: number
   regenHit: boolean
@@ -176,7 +177,15 @@ export type GameEvent =
       first?: boolean
       weapon?: string
     })
-  | (Attack & { t: 'eatk'; uid: number; name: string; attack: string; cw: number; deflected?: boolean })
+  | (Attack & {
+      t: 'eatk'
+      uid: number
+      name: string
+      attack: string
+      furyIndex?: number
+      cw: number
+      deflected?: boolean
+    })
   | {
       t: 'dmg' | 'heal'
       target: 'hero' | number
@@ -193,6 +202,7 @@ export type GameEvent =
   | { t: 'gold'; amt: number; note?: string }
   | { t: 'levelup'; level: number; gains: string[] }
   | { t: 'err'; msg: string }
+  | { t: 'fury'; uid: number; move: string }
   | { t: 'boss9slain'; name: string }
   | { t: 'skip'; name: string }
   | { t: 'bossTaunt'; uid: number; name: string; text: string }

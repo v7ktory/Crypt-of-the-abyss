@@ -6,6 +6,7 @@ import { soloDmgFor, soloDmg, isClassEnemy, rollAbyssSpell } from './dungeon'
 import { currentTurn, advanceTurn } from './combat'
 import { heroSaveRoll, applyHeroCC, CC_ONLY_SPECIALS } from './savingThrows'
 import { applyDamageToHero } from './damage'
+import { furyMove } from './fury'
 import { enemyAttackOnce } from './enemyAttack'
 
 function saveAgainst(
@@ -64,8 +65,13 @@ export function enemyTurn(state: GameState): GameEvent[] {
   const sp = base.special || []
   evs.push({ t: 'enemyAct', uid: e.uid, name: e.name })
 
+  // Обездвиживание не расходует готовый приём. После него два действия
+  // идут по обычным правилам (включая дыхание, магию и перезарядку).
+  const move = e.furyCd === 0 ? furyMove(state, e) : undefined
+  if (move) e.furyCd = 2
+  else if (e.furyCd) e.furyCd--
   let acted = false
-  if (e.caster && e.spell) {
+  if (!move && e.caster && e.spell) {
     acted = true
     lg(state, e.name + ' плетёт заклинание Бездны — «' + e.spell.name + '»!', 'bad')
     castAbyssSpell(state, e, evs, e.spell)
@@ -77,7 +83,7 @@ export function enemyTurn(state: GameState): GameEvent[] {
     }
   }
   for (const s of sp) {
-    if (acted) break // кастер уже потратил ход (v-k) — карточные спецприёмы не срабатывают
+    if (acted || move) break // кастер уже потратил ход (v-k) — карточные спецприёмы не срабатывают
     // обездвиживание уже сработало в этом бою (ccLock) — CC-спецы бессмысленны, пропускаем
     if (CC_ONLY_SPECIALS[s.type] && state.fx.ccLock) continue
     if (s.type === 'song' && !e.songUsed && rfloat(state) < 0.6) {
@@ -180,11 +186,11 @@ export function enemyTurn(state: GameState): GameEvent[] {
   }
   if (!acted) {
     const atkList = base.attacks
-    const atk = atkList[ri(state, 0, atkList.length - 1)]
+    const atk = atkList[move?.index ?? ri(state, 0, atkList.length - 1)]
     const count = atk.count || 1
     for (let i = 0; i < count; i++) {
       if (state.phase !== 'combat' || !e.alive) break
-      enemyAttackOnce(state, e, atk, evs)
+      enemyAttackOnce(state, e, atk, evs, i === 0 ? move : undefined)
     }
     if (
       state.phase === 'combat' &&

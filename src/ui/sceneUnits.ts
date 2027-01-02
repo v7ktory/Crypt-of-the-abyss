@@ -4,7 +4,8 @@ import { floorData } from '../engine/dungeon'
 import type { GameState } from '../engine/types'
 import { syncConditions } from '../renderer/conditions'
 import { heroConditions, enemyConditions } from './conditions'
-import { mountGuardian } from '../renderer/guardian-motion'
+import { furyMove } from '../engine/fury'
+import { mountGuardian, showFury } from '../renderer/guardian-motion'
 import { Sprites } from '../renderer/sprites'
 import { closePopup, togglePopup } from './Popup'
 import { enemyRows } from './enemyInfo'
@@ -51,6 +52,7 @@ export function sceneUnits(state: () => GameState, busy: () => boolean, onTarget
     for (const enemy of onStage) {
       const sprite = document.querySelector<SVGSVGElement>(`#sc-enemies [data-uid="${enemy.uid}"] .enemy-sp`)
       syncConditions(sprite, enemyConditions(enemy))
+      if (enemy.furyCd !== undefined && furyMove(state(), enemy)) showFury(sprite, enemy.furyCd)
     }
   }
 
@@ -108,7 +110,7 @@ export function sceneUnits(state: () => GameState, busy: () => boolean, onTarget
       const info = d.querySelector<HTMLButtonElement>('.e-info')!
       info.onclick = (ev) => {
         ev.stopPropagation()
-        togglePopup(info, 'enemy', enemyRows(e))
+        togglePopup(info, 'enemy', enemyRows(e, furyMove(S, e)))
       }
       d.onclick = () => {
         if (busy()) return

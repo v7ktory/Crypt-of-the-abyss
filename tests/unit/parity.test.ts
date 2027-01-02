@@ -1,9 +1,12 @@
 import { parseRun } from '../../src/persistence/schema'
-import { it, expect } from 'vitest'
+import { it, expect, vi } from 'vitest'
 import { createHash } from 'node:crypto'
 import { Engine } from '../../src/engine/rules'
 import { replay } from '../fixtures/trace'
 import traces from '../fixtures/legacy.json'
+// В b23cf0b нет второй фазы. Здесь сверяем все старые ходы с исходным набором
+// атак. Те же походы с реальным каталогом проверяет fury.test.ts.
+vi.mock('../../src/content/fury', () => ({ FURY: {} }))
 for (const { cls, seed, gender, room, steps } of traces) {
   it(`b23cf0b ${cls}/${gender} seed ${seed} after room ${room}`, () => {
     const results = replay(Engine, cls, seed, room, gender)
