@@ -1,5 +1,5 @@
 import { payableGoldBet } from '../engine/altar'
-import { canVisitTavern, hasFountain, VAULT_CHESTS } from '../engine/roomRules'
+import { discoveryIn, canVisitTavern, hasFountain, VAULT_CHESTS } from '../engine/roomRules'
 import type { GameState } from '../engine/types'
 import { wagerSlots } from './popupView'
 
@@ -20,6 +20,8 @@ export const roomNames: Record<string, string> = {
 }
 
 export type RoomAction =
+  | 'search'
+  | 'salvage'
   | 'advance'
   | 'openChest'
   | 'openVaultChest'
@@ -133,6 +135,21 @@ export function roomView(s: GameState, exitOpen = false, opened: boolean[] = [])
       break
     }
   }
+  const find = discoveryIn(s)
+  if (find && !find.spent) {
+    const { trap } = find
+    button('search', find.action + (trap ? ' · ловушка' : ''))
+    if (trap) button('salvage', 'Снять позолоту · +' + trap.salvage + ' зол.')
+    hint = trap
+      ? 'Игла · ЛОВ против СЛ ' +
+        trap.dc +
+        '. При провале до ' +
+        trap.damage +
+        ' урона. Снять позолоту безопасно.'
+      : find.kind === 'cache'
+        ? 'Из-под треснувшей плиты пробивается свет.'
+        : 'Внутри что-то звенит.'
+  }
   if (merchant) prop('merchant', 'торговец', 'shop', 'trader-sp')
   if (hasFountain(s)) {
     prop(
@@ -146,5 +163,5 @@ export function roomView(s: GameState, exitOpen = false, opened: boolean[] = [])
   if (merchant) button('shop', '🛒 Торговец')
   if (canVisitTavern(s)) button('tavern', '🍺 В таверну')
   const hideDoor = ['three_doors', 'sectioncombat', 'miniboss', 'keychest', 'slot'].includes(type ?? '')
-  return { buttons, props, altar, hint, hideDoor }
+  return { buttons, props, altar, hint, hideDoor, find }
 }

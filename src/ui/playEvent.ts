@@ -1,3 +1,4 @@
+import { revealDiscovery } from '../renderer/discovery-motion'
 import type { GameEvent, GameState } from '../engine/types'
 import { Engine } from '../engine/rules'
 import { THREE_DOORS, ENEMIES } from '../engine/data'
@@ -96,6 +97,10 @@ export function eventPlayer(host: Host) {
         await playRest(host, { kind: 'camp', hero, skipLabel: 'Пропустить' }, speed)
         break
       }
+      case 'discovery':
+        await revealDiscovery(ev, speed)
+        renderProp()
+        break
       case 'treasure':
         await revealChest(ev.anchor, ev.item, ev.title, speed)
         break

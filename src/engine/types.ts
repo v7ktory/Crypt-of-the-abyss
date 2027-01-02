@@ -80,6 +80,7 @@ export interface GameState {
   merchant: { stock: Offer[] } | null
   held: Offer | null
   soldBack: { item: Item; price: number }[]
+  searchedRooms?: Record<number, 'open' | 'salvage'>
   chestOpened: boolean
   fountainUsed: boolean
   roomCleared: boolean
@@ -199,6 +200,7 @@ export type GameEvent =
       note?: string
     }
   | { t: 'loot'; item: Item; from: string }
+  | { t: 'discovery'; kind: 'barrel' | 'cache' | 'tomb'; mode: 'open' | 'salvage'; failed: boolean }
   | { t: 'gold'; amt: number; note?: string }
   | { t: 'levelup'; level: number; gains: string[] }
   | { t: 'err'; msg: string }

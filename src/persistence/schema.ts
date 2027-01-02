@@ -75,6 +75,7 @@ const schema = z
     ericStolen: int,
     recoverLeft: int,
     lastRestRoom: int,
+    searchedRooms: z.record(z.string().regex(/^[1-9]\d*$/), z.enum(['open', 'salvage'])).optional(),
     chestOpened: z.boolean(),
     fountainUsed: z.boolean(),
     roomCleared: z.boolean(),

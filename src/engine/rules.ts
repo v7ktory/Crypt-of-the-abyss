@@ -78,6 +78,7 @@ import {
   merchantSell,
   merchantBack,
 } from './merchant'
+import { searchRoom } from './discoveries'
 import { santaGift, useFountain, longRest, shortRest } from './rest'
 import { enterRoom } from './roomEntry'
 import { advance, passThreeDoors } from './exploration'
@@ -116,6 +117,7 @@ export const Engine = {
   aliveEnemies,
   shortRest,
   longRest,
+  searchRoom,
   useFountain,
   openChest,
   openVaultChest,

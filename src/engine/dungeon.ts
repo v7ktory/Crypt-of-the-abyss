@@ -1,3 +1,4 @@
+import { roomInFloor } from './roomRules'
 import { CLASS_MONSTERS } from '../content/enemies'
 import type { GameState, Monster, Enemy } from './types'
 import {
@@ -144,9 +145,7 @@ export function curseBuffEnemy(state: GameState, e: Enemy) {
   e.hp += extra
 }
 
-export function roomInFloor(n: number) {
-  return ((n - 1) % ROOMS_PER_FLOOR) + 1
-}
+export { roomInFloor }
 export function roomDef(state: GameState, n: number): { type: string; cursed?: boolean } {
   const inFloor = roomInFloor(n)
   if (inFloor === ROOM_BOSS_IN_FLOOR) return { type: 'boss' }

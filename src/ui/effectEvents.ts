@@ -1,3 +1,4 @@
+import { reflectSpell } from '../renderer/hall'
 import { ABIL_SHORT, ENEMIES, SPELLS } from '../engine/data'
 import { enemyType } from '../engine/dungeon'
 import type { GameEvent, GameState } from '../engine/types'
@@ -119,6 +120,7 @@ export async function playEffect(ev: EffectEvent, S: GameState, effects: Effects
       break
     }
     case 'spellDmg': {
+      if (ev.first !== false) reflectSpell(ev.dtype, speed)
       // заклинания на спасбросок: детонация по цели. По всем врагам —
       // Огненный шар (снаряд + вспышка + тряска), Дребезги (ударная волна от
       // героя), Огненные ладони (огонь на каждом); одиночные — рябь/волна шёпота

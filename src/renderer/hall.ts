@@ -57,3 +57,33 @@ export function displayHall(host: HTMLElement, depth: number, room: number, sect
     }
   }
 }
+
+// Короткий отсвет магии на полу и стенах не требует перерисовки карты теней.
+const reflections: Record<string, string> = {
+  fire: '#ff7625',
+  cold: '#74daff',
+  thunder: '#c5d6ff',
+  lightning: '#847aff',
+  psychic: '#da72ff',
+  poison: '#9de54f',
+  acid: '#c5e953',
+  necrotic: '#8755f4',
+  radiant: '#ffe6a1',
+}
+export function reflectSpell(element: string | undefined, speed: number) {
+  const wall = document.querySelector<HTMLElement>('#scene .hall-reflection')
+  if (!speed || !wall) return
+  wall.style.color = reflections[element ?? ''] ?? '#c794ff'
+  const duration = 740 / speed
+  wall.animate(
+    [{ opacity: 0 }, { opacity: 0.44, offset: 0.14 }, { opacity: 0.17, offset: 0.43 }, { opacity: 0 }],
+    { duration, id: 'hall-reflection' },
+  )
+  for (const flame of document.querySelectorAll('#scene .crypt-fire,#sc-torches .dd-flame')) {
+    const peak = element === 'fire' ? '1.22 1.65' : element === 'cold' ? '.76 .38' : '1.4 .68'
+    flame.animate(
+      [{ scale: '1' }, { scale: peak, offset: 0.19 }, { scale: '.86 1.13', offset: 0.65 }, { scale: '1' }],
+      { duration, easing: 'ease-out' },
+    )
+  }
+}

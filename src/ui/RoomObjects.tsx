@@ -1,3 +1,4 @@
+import { Discovery } from './Discovery'
 import { create } from 'zustand'
 import { Sprites } from '../renderer/sprites'
 import type { ActivateRoom, RoomObject, roomView } from './roomView'
@@ -55,6 +56,7 @@ export function RoomObjects() {
   const scene = useObjects((s) => s.scene)
   if (!scene) return null
   const { view, activate, result } = scene
+  if (view.find) return <Discovery find={view.find} activate={activate} />
   if (view.altar) {
     const { action, label } = view.altar
     return (

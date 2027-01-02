@@ -1,3 +1,5 @@
+import { reflectSpell } from '../renderer/hall'
+import { SPELLS } from '../content/spells'
 import { ENEMIES } from '../content/bestiary'
 import { defenseFor, defenseLabel, type AttackEvent } from './combatReactions'
 import { defend } from '../renderer/reaction-motion'
@@ -126,6 +128,7 @@ export async function playAttack(ev: AttackEvent, S: GameState, effects: Effects
   }
   contact()
   if (spell) {
+    if (ev.first !== false) reflectSpell(ev.sid ? SPELLS[ev.sid]?.dmg?.t : undefined, effects.tempo())
     const p = unitMid(to)
     await Fx.burst(
       p.x,

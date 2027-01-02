@@ -26,6 +26,7 @@ const actions = {
   sectionExit: Engine.sectionExit,
   slotSpinGold: Engine.slotSpinGold,
   slotSpinItem: Engine.slotSpinItem,
+  searchRoom: Engine.searchRoom,
   useFountain: Engine.useFountain,
   tavernEnter: Engine.tavernEnter,
   toCity: Engine.toCity,

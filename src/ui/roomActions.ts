@@ -65,6 +65,9 @@ export function roomActions(host: RoomHost): ActivateRoom {
         if (!rows.length) return host.toast('Нечем ставиться.')
         return togglePopup(anchor, 'slotbet', rows)
       }
+      case 'search':
+      case 'salvage':
+        return run({ type: 'searchRoom', args: [action === 'search' ? 'open' : 'salvage'] })
       case 'useFountain':
         return run({ type: action, args: [] }, redraw, (events) =>
           events.some((e) => e.t === 'longrest') ? [{ t: 'spring' }, ...events] : events,
