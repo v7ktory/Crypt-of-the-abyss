@@ -81,6 +81,7 @@ function Game() {
             <div className="sc-floor"></div>
             <div id="sc-decor"></div>
             <div id="sc-torches"></div>
+            <div className="hall-air" aria-hidden="true"></div>
             <div id="sc-prop">
               <RoomObjects />
             </div>

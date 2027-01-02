@@ -12,6 +12,8 @@ import {
   WebGLRenderer,
   PCFSoftShadowMap,
 } from 'three'
+import { hallAt } from './hall'
+import { hallGeometry } from './hallGeometry'
 import { cryptGeometry, fires } from './cryptGeometry'
 
 export function createCrypt(host: HTMLElement) {
@@ -25,6 +27,8 @@ export function createCrypt(host: HTMLElement) {
   renderer.shadowMap.autoUpdate = false
   renderer.shadowMap.needsUpdate = true
   const room = cryptGeometry()
+  let details: ReturnType<typeof hallGeometry> | undefined
+  let drawnDepth = 0
   const scene = new Scene()
   scene.background = new Color('#11162a')
   scene.fog = new FogExp2('#16162c', 0.024)
@@ -80,8 +84,28 @@ export function createCrypt(host: HTMLElement) {
     const tint = host.style.getPropertyValue('--tint') || '#2a2015'
     const accent = host.style.getPropertyValue('--accent') || '#c98f3c'
     const cursed = host.classList.contains('cursed')
-    const key = [w, h, scale, tint, accent, cursed].join('/')
+    const depth = Number(host.dataset.depth) || 1
+    const hTheme = hallAt(depth)
+    const key = [w, h, scale, tint, accent, cursed, depth].join('/')
     if (key === last) return
+    if (depth !== drawnDepth) {
+      const panels = host.querySelectorAll<HTMLCanvasElement>('.hall-niche')
+      if (panels.length !== 2) return
+      const next = hallGeometry(hTheme, depth, panels)
+      if (details) {
+        scene.remove(details.group)
+        details.dispose()
+      }
+      details = next
+      scene.add(details.group)
+      room.stone.color.set('#ffffff').lerp(new Color(hTheme.rock), 0.4)
+      room.metal.color.set('#ffffff').lerp(new Color(hTheme.trim), 0.29)
+      scene.background = new Color('#090714').lerp(new Color(hTheme.gate), 0.032)
+      scene.fog!.color.set('#141221').lerp(new Color(hTheme.rock), 0.18)
+      renderer.shadowMap.needsUpdate = true
+      drawnDepth = depth
+      layer.dataset.depth = String(depth)
+    }
     camera.aspect = w / h
     camera.updateProjectionMatrix()
     camera.updateMatrixWorld()
@@ -89,13 +113,12 @@ export function createCrypt(host: HTMLElement) {
     const width = Math.round(w * scale)
     const height = Math.round(h * scale)
     if (canvas.width !== width || canvas.height !== height) renderer.setSize(width, height, false)
-    ambient.color.set('#b7cfff').lerp(new Color(tint), 0.24)
-    const highlights = new Color(accent)
-    deep.color.set(cursed ? '#ff3035' : '#44abff')
-    gate.color.set(cursed ? '#ff3e1a' : '#6acfff')
-    shaft.color.set(cursed ? '#fe7568' : '#a3d8ff')
+    ambient.color.set(hTheme.sky).lerp(new Color(tint), 0.24)
+    deep.color.set(cursed ? '#ff3035' : hTheme.gate)
+    gate.color.set(cursed ? '#ff3e1a' : hTheme.gate)
+    shaft.color.set(cursed ? '#fe7568' : hTheme.sky)
     for (const { flame, glow, light, x } of lamps) {
-      light.color.set(cursed ? '#ff3725' : '#ff922f').lerp(highlights, 0.32)
+      light.color.set(cursed ? '#ff3725' : hTheme.torch)
       glow.style.background = 'radial-gradient(closest-side,' + light.color.getStyle() + ', transparent)'
       const p = new Vector3(x, 3.9, -3.18).project(camera)
       flame.style.left = (p.x + 1) * 50 + '%'
@@ -115,7 +138,7 @@ export function createCrypt(host: HTMLElement) {
     frame = requestAnimationFrame(draw)
   }
   const theme = new MutationObserver(schedule)
-  theme.observe(host, { attributes: true, attributeFilter: ['class', 'style'] })
+  theme.observe(host, { attributes: true, attributeFilter: ['class', 'style', 'data-depth'] })
   canvas.addEventListener('webglcontextlost', (event) => {
     event.preventDefault()
     shadows.enable(false)
@@ -148,6 +171,7 @@ export function createCrypt(host: HTMLElement) {
       shaft.shadow.dispose()
       gate.shadow.dispose()
       volume.dispose()
+      details?.dispose()
       room.dispose()
       renderer.dispose()
     },

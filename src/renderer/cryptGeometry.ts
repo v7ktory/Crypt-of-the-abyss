@@ -5,30 +5,23 @@ import {
   Color,
   ConeGeometry,
   CylinderGeometry,
-  DoubleSide,
   Float32BufferAttribute,
   Group,
   Mesh,
   MeshStandardMaterial,
-  PlaneGeometry,
   RepeatWrapping,
   TorusGeometry,
 } from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
-// Geometry is built once. A local sequence gives stone and damage variation
-// without advancing the run's loot or combat generator.
-function sequence() {
-  let state = 183
-  return () => (state = (Math.imul(1664525, state) + 1013904223) >>> 0) / 4294967296
-}
+import { sceneryRandom } from './sceneryRandom'
 
 function stoneTexture() {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 256
   const ctx = canvas.getContext('2d')!
-  const random = sequence()
+  const random = sceneryRandom(183)
   ctx.fillStyle = '#bbbbbb'
   ctx.fillRect(0, 0, 256, 256)
   for (const size of [32, 16, 8, 4, 2, 1]) {
@@ -51,7 +44,7 @@ function stoneTexture() {
 export const fires = [-11, -3.65, 3.65, 11]
 export function cryptGeometry() {
   const group = new Group()
-  const random = sequence()
+  const random = sceneryRandom(183)
   const map = stoneTexture()
   const stone = new MeshStandardMaterial({
     map,
@@ -61,7 +54,6 @@ export function cryptGeometry() {
     vertexColors: true,
   })
   const metal = new MeshStandardMaterial({ metalness: 0.46, roughness: 0.49, vertexColors: true })
-  const cloth = new MeshStandardMaterial({ side: DoubleSide, vertexColors: true, roughness: 1 })
   const batches = new Map<MeshStandardMaterial, BufferGeometry[]>()
   // Merge the hundreds of individual blocks into one draw call per material.
   function add(
@@ -175,19 +167,14 @@ export function cryptGeometry() {
       )
   }
   for (const side of [-1, 1]) {
-    const x = side * 5.58
-    block(x, 6.8, -4.51, 2.4, 0.1, 0.13, brass, 0.025, metal)
-    const banner = new PlaneGeometry(1.77, 4.45, 20, 10)
-    const vertices = banner.attributes.position
-    for (let j = 0; j < vertices.count; j++) {
-      const dx = vertices.getX(j)
-      vertices.setZ(j, Math.cos(11 * dx) * 0.085)
-      if (vertices.getY(j) < -2) vertices.setY(j, -2.61 + Math.abs(dx) * 0.58 + random() * 0.17)
+    const x = side * 5.68
+    block(x, 1.66, -4.76, 2.77, 0.25, 0.68, trim)
+    block(x, 1.48, -4.84, 2.49, 0.18, 0.55, granite)
+    for (const edge of [-1, 1]) {
+      block(x + edge * 1.22, 4.14, -4.88, 0.17, 4.88, 0.35, trim)
+      for (const y of [1.92, 6.51]) block(x + edge * 1.22, y, -4.79, 0.29, 0.21, 0.42, brass, 0.02, metal)
     }
-    banner.computeVertexNormals()
-    add(banner, x, 4.55, -4.56, '#9b2936', cloth)
-    add(new TorusGeometry(0.39, 0.036, 5, 12), x, 5.05, -4.42, brass, metal)
-    add(new ConeGeometry(0.19, 1.16, 4), x, 5.21, -4.4, brass, metal)
+    add(new TorusGeometry(0.165, 0.042, 6, 14), side * 1.17, 4.57, -4.13, brass, metal)
     for (let j = 0; j < 20; j++) {
       const link = new TorusGeometry(0.097, 0.024, 4, 9).scale(1, 1.54, 1)
       if (j % 2) link.rotateY(0.99)
@@ -232,6 +219,8 @@ export function cryptGeometry() {
   }
   return {
     group,
+    stone,
+    metal,
     dispose() {
       map.dispose()
       for (const mesh of group.children)

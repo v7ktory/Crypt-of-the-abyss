@@ -17,6 +17,7 @@ export default defineConfig(({ mode }) => {
               manualChunks(id) {
                 if (id.includes('/src/engine/') || id.includes('/src/content/')) return 'rules'
                 if (/renderer\/(heroes|enemies|materials|sprites|townsfolk|tavern)\.js/.test(id)) return 'art'
+                if (id.includes('/node_modules/three/build/')) return 'three'
                 if (id.includes('/node_modules/gsap/')) return 'gsap'
               },
             },

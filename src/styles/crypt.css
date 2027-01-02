@@ -17,7 +17,7 @@
   z-index: 1;
   transform: translate(-50%, -100%);
   aspect-ratio: 0.6;
-  background: linear-gradient(to top, #fffed6, #ffbf35 46%, #ff631c 85%);
+  background: linear-gradient(to top, #fffcdf, var(--lamp) 65%, transparent 113%);
   clip-path: polygon(25% 100%, 9% 75%, 17% 36%, 35% 58%, 55% 0, 68% 42%, 83% 30%, 92% 70%, 78% 100%);
   transform-origin: 50% 100%;
   animation: crypt-flame 0.65s ease-in-out infinite alternate;
@@ -85,5 +85,176 @@
   30%,
   100% {
     opacity: 0.31;
+  }
+}
+
+/* Ниши лёгкой сцены те же, что и на стенах объёмного зала. */
+#scene #sc-decor .hall-niche {
+  position: absolute;
+  inset: auto;
+  top: 10%;
+  height: 56%;
+  width: auto;
+  z-index: 1;
+  opacity: 0.8;
+  filter: drop-shadow(0 6px 12px #000a);
+}
+#scene #sc-decor .hall-niche.west {
+  left: 18%;
+}
+#scene #sc-decor .hall-niche.east {
+  right: 18%;
+}
+#scene:not(.has-crypt) .sc-wall {
+  background:
+    radial-gradient(ellipse at 50% 64%, color-mix(in srgb, var(--beam) 29%, transparent), transparent 49%),
+    linear-gradient(#07060b, var(--tint) 62%, #08070a);
+}
+#scene.cursed {
+  --beam: #ed3021 !important;
+  --lamp: #ff622f !important;
+}
+.hall-air {
+  container-type: size;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  overflow: hidden;
+  color: var(--beam);
+  background: radial-gradient(
+    ellipse 32% 20% at 50% 74%,
+    color-mix(in srgb, currentColor 10%, transparent),
+    transparent
+  );
+}
+.hall-air i {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.28;
+  animation: rise-mote linear infinite;
+}
+[data-air='dust'] .hall-air {
+  color: #ffe1a8;
+}
+[data-air='spores'] .hall-air i {
+  box-shadow: 0 0 5px 1px currentColor;
+}
+[data-air='embers'] .hall-air i {
+  color: var(--lamp);
+  aspect-ratio: 0.48;
+  box-shadow: 0 0 5px currentColor;
+  animation-timing-function: ease-out;
+}
+[data-air='snow'] .hall-air i,
+[data-air='cinders'] .hall-air i {
+  animation-direction: reverse;
+  color: #cff9ff;
+}
+[data-air='cinders'] .hall-air i {
+  color: var(--lamp);
+  border-radius: 1px;
+}
+@keyframes rise-mote {
+  0% {
+    opacity: 0;
+    transform: translate(0, 27cqh);
+  }
+  24% {
+    opacity: 0.75;
+  }
+  58% {
+    transform: translate(var(--drift), 3cqh);
+    opacity: 0.36;
+  }
+  80% {
+    opacity: 0.65;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, -19cqh);
+  }
+}
+/* Встревоженные мыши пересекают только верхнюю треть зала. */
+.hall-bat {
+  --wait: 0.48s;
+  position: absolute;
+  left: -6%;
+  top: 16%;
+  width: 0.86cqw;
+  height: 1.1cqw;
+  border-radius: 45% 45% 65% 65%;
+  color: #0c0812;
+  background: currentColor;
+  animation: vault-flight 3.9s var(--wait) linear;
+}
+.hall-bat + .hall-bat {
+  --wait: 0.91s;
+  top: 10%;
+  width: 0.67cqw;
+  height: 0.85cqw;
+  transform-origin: center;
+  animation-duration: 3.46s;
+}
+.hall-bat::before,
+.hall-bat::after {
+  content: '';
+  position: absolute;
+  width: 270%;
+  height: 170%;
+  left: 67%;
+  bottom: 30%;
+  transform-origin: left 78%;
+  clip-path: polygon(0 70%, 34% 13%, 100% 0, 86% 27%, 82% 55%, 58% 50%, 44% 69%, 25% 65%, 0 100%);
+  background: currentColor;
+  animation: vault-wing 0.24s var(--wait) ease-in-out 17;
+}
+.hall-bat::before {
+  left: 33%;
+  scale: -1 1;
+}
+@keyframes vault-wing {
+  0%,
+  100% {
+    transform: rotate(12deg) scaleY(0.85);
+  }
+  46% {
+    transform: rotate(32deg) scaleY(-0.74);
+  }
+}
+@keyframes vault-flight {
+  0% {
+    transform: translate(0, -6cqh);
+  }
+  16% {
+    transform: translate(18cqw, 3cqh) rotate(19deg);
+  }
+  24% {
+    transform: translate(26cqw, 4cqh);
+  }
+  44% {
+    transform: translate(50cqw, -4cqh) rotate(-23deg) scale(0.71);
+  }
+  55% {
+    transform: translate(61cqw, -3cqh) rotate(5deg);
+  }
+  78% {
+    transform: translate(87cqw, 8cqh) rotate(17deg) scale(1.16);
+  }
+  100% {
+    transform: translate(112cqw, -9cqh) rotate(-32deg);
+  }
+}
+#scene.no-anim .hall-bat {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  #scene .hall-air i {
+    animation: none;
+  }
+  .hall-bat {
+    display: none;
   }
 }

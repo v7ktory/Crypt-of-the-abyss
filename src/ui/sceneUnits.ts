@@ -2,6 +2,7 @@ import { useSession } from '../app/session'
 import { ENEMIES } from '../content/bestiary'
 import { floorData } from '../engine/dungeon'
 import type { GameState } from '../engine/types'
+import { displayHall } from '../renderer/hall'
 import { syncConditions } from '../renderer/conditions'
 import { heroConditions, enemyConditions } from './conditions'
 import { furyMove } from '../engine/fury'
@@ -23,6 +24,7 @@ export function sceneUnits(state: () => GameState, busy: () => boolean, onTarget
     const S = state()
     const fd = floorData(S.floor)
     const sc = $('#scene')
+    displayHall(sc, S.floor || 1, S.room, S.section?.active ? S.section.idx : 0)
     const cursed = !!S.roomCursed // Кровавое проклятие: мрачная кровавая палитра
     sc.classList.toggle('cursed', cursed)
     if (cursed) {

@@ -292,6 +292,7 @@ export function eventPlayer(host: Host) {
         await sleep(450)
         break
       case 'sectionRoom': {
+        applySceneTheme()
         effects.clearPositions()
         const tname =
           ev.type === 'keychest'
@@ -322,6 +323,7 @@ export function eventPlayer(host: Host) {
         break
       }
       case 'sectionExit':
+        applySceneTheme()
         host.exit(true) // центральная дверь зала становится открытой (визуал, не сейв)
         banner('Выход в зал трёх дверей', 'small', 1500)
         renderProp()

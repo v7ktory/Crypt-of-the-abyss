@@ -1,5 +1,5 @@
 import { gameRect } from '../app/desktop'
-import { Application, Container, Graphics, RendererType } from 'pixi.js'
+import { Application, Container, RendererType } from 'pixi.js'
 import { useEffect } from 'react'
 import { patch, useSession } from '../app/session'
 import { playback } from './playback'
@@ -27,7 +27,6 @@ class Stage {
   private current?: Actor
   private stopped = false
   private hasGPU = false
-  private dust = new Graphics()
   private scene: HTMLElement
   private observer: ResizeObserver
   private models: MutationObserver
@@ -77,12 +76,9 @@ class Stage {
       canvas.setAttribute('aria-hidden', 'true')
       this.scene.append(canvas)
       this.app.stage.addChild(this.camera)
-      this.camera.addChild(this.dust)
-      this.app.ticker.maxFPS = 30
-      this.app.ticker.add(() => {
-        this.current?.draw()
-        this.dust.y = -((performance.now() / 40) % 80)
-      })
+      // Частицы зала остаются за моделями. Pixi рисует только движущегося бойца.
+      this.app.ticker.maxFPS = 60
+      this.app.ticker.add(() => this.current?.draw())
       this.hasGPU = true
       patch({ renderer: this.app.renderer.type === RendererType.WEBGL ? 'WebGL' : 'Canvas' })
     } catch {
@@ -139,17 +135,7 @@ class Stage {
       h,
       Math.min(devicePixelRatio, quality === 'high' ? 2 : 1, 4096 / Math.max(w, h)),
     )
-    this.dust.clear()
-    if (quality === 'high' && !this.scene.classList.contains('no-anim')) {
-      for (let i = 0; i < 60; i++)
-        this.dust
-          .circle((i * 829) % w, (i * 269) % (h + 80), (i % 3) * 0.38 + 0.45)
-          .fill({ color: 0xffce73, alpha: 0.11 + (i % 6) * 0.05 })
-    }
-    if (quality === 'low' || this.scene.classList.contains('no-anim')) {
-      this.app.stop()
-      this.app.render()
-    } else this.app.start()
+    this.app.render()
   }
   private sync() {
     const nodes =
@@ -188,7 +174,7 @@ class Stage {
     this.current?.end()
     if (wasProjected && this.hasGPU && !this.stopped) this.app.render()
     if (this.current) this.crypt?.shadows.place(this.current.svg)
-    if (this.hasGPU) this.app.ticker.maxFPS = 30
+    if (this.hasGPU && !this.stopped) this.app.stop()
     this.current = undefined
     for (const animation of this.scene.getAnimations({ subtree: true }))
       if (!('animationName' in animation)) animation.cancel()
@@ -238,11 +224,11 @@ class Stage {
     )
     const webgl = this.hasGPU && useSession.getState().settings.quality === 'high'
     actor.begin(gameRect(this.scene), webgl)
-    if (this.hasGPU) this.app.ticker.maxFPS = 60
     if (actor.root.visible) {
       // Draw the first pose in the same frame in which the SVG is hidden.
       actor.draw()
       this.app.render()
+      this.app.start()
     }
     if (import.meta.env.DEV || navigator.webdriver) from.dataset.layer = actor.root.visible ? 'pixi' : 'svg'
     await this.travel(actor, dx, speed, false)
@@ -258,7 +244,7 @@ class Stage {
       actor.end()
       if (wasProjected && this.hasGPU) this.app.render()
       this.crypt?.shadows.place(actor.svg)
-      if (this.hasGPU) this.app.ticker.maxFPS = 30
+      if (this.hasGPU && !this.stopped) this.app.stop()
       if (import.meta.env.DEV || navigator.webdriver) actor.svg.dataset.offset = '0'
       this.current = undefined
     }
