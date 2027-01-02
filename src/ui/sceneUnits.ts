@@ -4,6 +4,7 @@ import { floorData } from '../engine/dungeon'
 import type { GameState } from '../engine/types'
 import { syncConditions } from '../renderer/conditions'
 import { heroConditions, enemyConditions } from './conditions'
+import { mountGuardian } from '../renderer/guardian-motion'
 import { Sprites } from '../renderer/sprites'
 import { closePopup, togglePopup } from './Popup'
 import { enemyRows } from './enemyInfo'
@@ -115,6 +116,7 @@ export function sceneUnits(state: () => GameState, busy: () => boolean, onTarget
         renderTargeting()
         onTarget()
       }
+      mountGuardian(d.querySelector<SVGSVGElement>('.enemy-sp')!, e)
       host.appendChild(d)
     })
     refreshEnemyConditions()
@@ -160,6 +162,9 @@ export function sceneUnits(state: () => GameState, busy: () => boolean, onTarget
     refreshEnemyConditions,
     buildSceneStatic,
     renderEnemies,
+    ensureEnemies() {
+      if (onStage !== state().enemies) renderEnemies()
+    },
     selectLivingTarget,
     updateEnemyBars,
     combatView,

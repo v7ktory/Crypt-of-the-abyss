@@ -11,6 +11,14 @@ export type PresentationEvent =
   | Invocation
   | { t: 'camp' | 'spring' }
   | { t: 'treasure'; anchor: SVGElement; item?: Item; title: string }
+
+// В коридоре движок объявляет реплику до входа. На сцене сначала нужен её автор.
+export function presentationOrder(events: PresentationEvent[]) {
+  const i = events.findIndex((e) => e.t === 'sectionRoom' && e.type === 'miniboss')
+  const cue = events[i - 1]
+  if (cue?.t !== 'bossTaunt' && cue?.t !== 'bossVoice') return events
+  return [...events.slice(0, i - 1), events[i], cue, ...events.slice(i + 1)]
+}
 export function treasurePreview(events: GameEvent[]) {
   const items: Item[] = []
   let gold = 0

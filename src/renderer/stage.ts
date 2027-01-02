@@ -193,7 +193,7 @@ class Stage {
     for (const animation of this.scene.getAnimations({ subtree: true }))
       if (!('animationName' in animation)) animation.cancel()
     // WebKit может пропустить cancel, если пропуск нажат до первого кадра.
-    for (const layer of this.scene.querySelectorAll('[data-technique]')) layer.remove()
+    for (const layer of this.scene.querySelectorAll('[data-technique],[data-guard-fx]')) layer.remove()
     this.scene.querySelector('#sc-fx')?.replaceChildren()
     this.scene.querySelector('#sc-banner-host')?.replaceChildren()
   }

@@ -2,6 +2,8 @@ import type { GameEvent, GameState } from '../engine/types'
 import { Engine } from '../engine/rules'
 import { THREE_DOORS, ENEMIES } from '../engine/data'
 import { gameRect } from '../app/desktop'
+import { enterGuardian, guardianOf } from '../renderer/guardian-motion'
+import { medallion } from '../renderer/bestiary/guardian-art'
 import { invoke } from '../renderer/technique-motion'
 import { playback } from '../renderer/playback'
 import { playRest } from '../renderer/rest'
@@ -40,6 +42,22 @@ export function eventPlayer(host: Host) {
   const { effects, units, toast, lootPopup, deathSeq, renderProp, renderInit, updateActions } = host
   const { banner, animClass, floatAt, unitCenter, sleep, resetHero } = effects
   const { refreshHeroSprite, renderEnemies, applySceneTheme } = units
+  function entrance(subtitle: string, speed: number) {
+    const enemy = host.state().enemies[0]
+    if (!enemy || !speed) return 0
+    const model = effects.unitEl(enemy.uid)
+    const p = guardianOf(model)
+    if (!p) return 0
+    const title = banner('', 'boss guard-title')
+    title.style.setProperty('--guard-tone', p.tone)
+    title.innerHTML = `<svg viewBox="-110 -25 220 50" aria-hidden="true">
+      <path fill="currentColor" d="M-110 0 -34 -2 -29 0 -34 2Z M110 0 34 -2 29 0 34 2Z"/>
+      ${medallion(p)}</svg>`
+    const line = document.createElement('small')
+    line.textContent = subtitle
+    title.append(document.createTextNode(enemy.name), line)
+    return enterGuardian(model, speed)
+  }
   return async (ev: PresentationEvent, step?: ComboStep) => {
     const speed = effects.tempo()
     const S = host.state()
@@ -83,16 +101,6 @@ export function eventPlayer(host: Host) {
         break
       case 'room': {
         effects.clearPositions()
-        const tname = ROOM_RU[ev.type] || ''
-        banner(
-          (ev.cursed
-            ? '☠ КОМНАТА ПОРАЖЕНА КРОВАВЫМ ПРОКЛЯТИЕМ'
-            : ev.type === 'boss'
-              ? '⚠ СТРАЖ ЭТАЖА ⚠'
-              : ev.name) +
-            `<small>Этаж ${Engine.floorOf(ev.room)} · комната ${Engine.roomInFloor(ev.room)} · ${tname}</small>`,
-          ev.type === 'boss' || ev.cursed ? 'boss' : '',
-        )
         applySceneTheme()
         if (ev.type === 'three_doors') host.exit(false) // новый зал — центральная дверь снова закрыта
         refreshHeroSprite() // модель с золотым плащом с 16-го этажа
@@ -100,7 +108,23 @@ export function eventPlayer(host: Host) {
         renderProp()
         renderEnemies()
         renderInit()
-        await sleep(700)
+        const room = `Этаж ${Engine.floorOf(ev.room)} · комната ${Engine.roomInFloor(ev.room)}`
+        const ms =
+          ev.type === 'boss' || ev.type === 'secret'
+            ? entrance(room + (ev.type === 'secret' ? ' · Засада' : ' · Страж этажа'), speed)
+            : 0
+        if (!ms) {
+          const label = ev.cursed
+            ? '☠ КОМНАТА ПОРАЖЕНА КРОВАВЫМ ПРОКЛЯТИЕМ'
+            : ev.type === 'boss'
+              ? '⚠ СТРАЖ ЭТАЖА ⚠'
+              : ev.name
+          banner(
+            label + `<small>${room} · ${ROOM_RU[ev.type] || ''}</small>`,
+            ev.type === 'boss' || ev.cursed ? 'boss' : '',
+          )
+        }
+        await sleep(ms || 700)
         break
       }
       case 'bossTaunt':
@@ -132,7 +156,7 @@ export function eventPlayer(host: Host) {
         break
       }
       case 'combatStart':
-        renderEnemies()
+        units.ensureEnemies()
         renderInit()
         await sleep(420)
         break
@@ -277,15 +301,18 @@ export function eventPlayer(host: Host) {
               : ev.type === 'slot'
                 ? '🎰 АЗАРТНЫЙ ЗАЛ 🎰'
                 : 'Тёмный коридор'
-        banner(
-          tname + `<small>${THREE_DOORS.section} ${ev.idx}/${ev.len}</small>`,
-          ev.type === 'miniboss' ? 'boss' : ev.type === 'slot' ? '' : 'small',
-        )
         resetHero()
         renderProp()
         renderEnemies()
         renderInit()
-        await sleep(650)
+        const label = `${THREE_DOORS.section} ${ev.idx}/${ev.len}`
+        const ms = ev.type === 'miniboss' ? entrance('Хранитель · ' + label, speed) : 0
+        if (!ms)
+          banner(
+            tname + `<small>${label}</small>`,
+            ev.type === 'miniboss' ? 'boss' : ev.type === 'slot' ? '' : 'small',
+          )
+        await sleep(ms || 650)
         break
       }
       case 'reels': {

@@ -2,7 +2,7 @@
 // удара до события die или успешного спасброска Стойкости нежити.
 export const staggerMs = 180
 export const fallMs = 630
-export type Fall = 'collapse' | 'heavy' | 'spirit' | 'shadow' | 'embers'
+export type Fall = 'collapse' | 'heavy' | 'spirit' | 'shadow' | 'embers' | 'mist' | 'frost'
 
 export function fallStyle(family: string, shadow: boolean): Fall {
   if (shadow) return 'shadow'
@@ -52,15 +52,15 @@ export function stagger(root: Element | null, speed: number, critical: boolean) 
   held.set(root, tracks)
 }
 
-export function settle(root: Element | null, speed: number, style: Fall | 'rise') {
+export function settle(root: Element | null, speed: number, style: Fall | 'rise', length = fallMs) {
   if (!root) return
   const tracks = held.get(root)
   held.delete(root)
   tracks?.forEach((track) => track.cancel())
   const rise = style === 'rise'
   if (!speed || (rise && !tracks)) return
-  const drift = style === 'spirit' || style === 'shadow'
-  const duration = (rise ? 380 : fallMs) / speed
+  const drift = style === 'spirit' || style === 'shadow' || style === 'mist'
+  const duration = (rise ? 380 : length) / speed
   for (const [part, , stop, fall, float] of joints) {
     const node = root.querySelector('.' + part)
     if (!node) continue
@@ -79,27 +79,46 @@ export function settle(root: Element | null, speed: number, style: Fall | 'rise'
   // Вращение вокруг стоп. После касания пола остаётся короткий отскок.
   const heavy = style === 'heavy'
   const fade = { opacity: 0, offset: 1 }
-  const frames: Keyframe[] = drift
-    ? [
-        { opacity: 1, transform: 'translateY(0) scale(1)' },
-        { opacity: 0.85, transform: 'translateY(-8%) scale(1.04)', offset: 0.38 },
-        {
-          ...fade,
-          transform: style === 'shadow' ? 'translateY(-23%) scale(.12)' : 'translateY(-31%) scale(.94)',
-          filter: 'blur(5px)',
-        },
-      ]
-    : style === 'embers'
+  const frames: Keyframe[] =
+    style === 'frost'
       ? [
           { opacity: 1 },
-          { opacity: 0.78, filter: 'brightness(1.7)', offset: 0.26 },
-          { ...fade, transform: 'translateY(6%)', filter: 'brightness(.35)' },
+          { opacity: 1, transform: 'translateY(3%)', filter: 'saturate(.25) brightness(1.7)', offset: 0.35 },
+          { opacity: 0.8, transform: 'translateY(3%)', filter: 'saturate(0) brightness(3)', offset: 0.42 },
+          { ...fade, transform: 'translateY(8%) scale(1.15,.42)', offset: 0.74 },
+          fade,
         ]
-      : [
-          { opacity: 1, transform: 'rotate(0deg)', easing: 'cubic-bezier(.46,0,.9,.55)' },
-          { opacity: 0.88, transform: heavy ? 'rotate(-34deg)' : 'rotate(-40deg)', offset: 0.55 },
-          { opacity: 0.61, transform: heavy ? 'rotate(-31deg)' : 'rotate(-35deg)', offset: 0.69 },
-          { ...fade, transform: heavy ? 'rotate(-35deg)' : 'rotate(-42deg)', filter: 'brightness(.38)' },
-        ]
+      : style === 'mist'
+        ? [
+            { opacity: 1 },
+            { opacity: 0.78, transform: 'translateY(-3%) scale(.91,1.05)', offset: 0.36 },
+            { ...fade, transform: 'translateY(-11%) scale(1.64,.52)', filter: 'blur(8px)' },
+          ]
+        : drift
+          ? [
+              { opacity: 1, transform: 'translateY(0) scale(1)' },
+              { opacity: 0.85, transform: 'translateY(-8%) scale(1.04)', offset: 0.38 },
+              {
+                ...fade,
+                transform: style === 'shadow' ? 'translateY(-23%) scale(.12)' : 'translateY(-31%) scale(.94)',
+                filter: 'blur(5px)',
+              },
+            ]
+          : style === 'embers'
+            ? [
+                { opacity: 1 },
+                { opacity: 0.78, filter: 'brightness(1.7)', offset: 0.26 },
+                { ...fade, transform: 'translateY(6%)', filter: 'brightness(.35)' },
+              ]
+            : [
+                { opacity: 1, transform: 'rotate(0deg)', easing: 'cubic-bezier(.46,0,.9,.55)' },
+                { opacity: 0.88, transform: heavy ? 'rotate(-34deg)' : 'rotate(-40deg)', offset: 0.55 },
+                { opacity: 0.61, transform: heavy ? 'rotate(-31deg)' : 'rotate(-35deg)', offset: 0.69 },
+                {
+                  ...fade,
+                  transform: heavy ? 'rotate(-35deg)' : 'rotate(-42deg)',
+                  filter: 'brightness(.38)',
+                },
+              ]
   root.animate(frames, { duration, fill: 'forwards' })
 }

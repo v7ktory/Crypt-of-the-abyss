@@ -7,7 +7,7 @@ import { playback } from '../renderer/playback'
 import { useSession } from '../app/session'
 import { closePopup } from './Popup'
 import { heroEventHp, heroView, type HeroView } from './heroView'
-import type { PresentationEvent } from './roomActions'
+import { presentationOrder, type PresentationEvent } from './roomActions'
 
 interface TurnHost {
   state: () => GameState
@@ -31,7 +31,8 @@ export function turnController(host: TurnHost) {
     displayedHp = events.some((e) => heroEventHp(e) !== undefined) ? before : undefined
     return events
   }
-  async function playAll(events: PresentationEvent[]) {
+  async function playAll(queue: PresentationEvent[]) {
+    const events = presentationOrder(queue)
     if (!events.length) {
       host.refresh()
       return

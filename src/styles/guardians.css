@@ -1,0 +1,30 @@
+.guard-seal {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.guard-ground { opacity: .64; animation: guard-pulse 3.2s ease-in-out infinite alternate; }
+.mini .guard-ground { opacity: .45; }
+@keyframes guard-pulse { to { opacity: .32; } }
+.enemy-sp[data-guardian] { transform-origin: 50% 96.4%; }
+.enemy-sp[data-guardian] .be-body {
+  transform: rotate(var(--guard-chest));
+  animation: guard-breathe 4.4s ease-in-out infinite alternate;
+}
+.enemy-sp[data-guardian] .dd-head { transform: rotate(var(--guard-head)); }
+.enemy-sp[data-guardian] .dd-arm-l { transform: rotate(var(--guard-arm)); }
+@keyframes guard-breathe {
+  to { transform: translateY(-2px) rotate(calc(var(--guard-chest) - 2deg)) scaleY(1.018); }
+}
+.sc-banner.guard-title {
+  color: var(--guard-tone);
+  font-size: 41px;
+  text-shadow: 0 2px 6px #000, 0 0 18px #130e18;
+}
+.guard-title svg { width: 225px; height: 51px; display:block; margin: 0 auto 6px; stroke-linejoin: round; }
+.guard-title small { font-size: 15px; letter-spacing: .13em; }

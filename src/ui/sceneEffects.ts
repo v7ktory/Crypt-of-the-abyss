@@ -159,6 +159,7 @@ export function sceneEffects(tempo: () => number) {
     d.style.animationDuration = (speed ? base / speed : base) + 's'
     host.appendChild(d)
     setTimeout(() => d.remove(), speed ? Math.max(ms || 2450, base * 1000 + 60) / speed : 350)
+    return d
   }
 
   return {

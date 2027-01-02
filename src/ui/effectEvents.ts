@@ -197,7 +197,7 @@ export async function playEffect(ev: EffectEvent, S: GameState, effects: Effects
     }
     case 'die': {
       const en = S.enemies.find((x) => x.uid === ev.uid)
-      Dir.death(
+      const ms = Dir.death(
         { uid: ev.uid, shadow: !!(en && en.shadow), boss: !!(en && en.boss), id: en ? en.id : null },
         enemyType(en?.id),
       )
@@ -210,7 +210,7 @@ export async function playEffect(ev: EffectEvent, S: GameState, effects: Effects
         card.style.opacity = '0'
       }
 
-      await sleep(fallMs + 40)
+      await sleep((ms ?? fallMs) + 40)
       if (u) u.remove()
       units.selectLivingTarget()
       break

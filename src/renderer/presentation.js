@@ -1,3 +1,5 @@
+import { breakGuardian, chargeGuardian, guardianOf } from './guardian-motion'
+import { signature } from './bestiary/guardian-art'
 import { fallStyle, settle, stagger, fallMs } from './defeat-motion'
 import { recoil } from './reaction-motion'
 import { gameRect, gameMatrix } from '../app/desktop'
@@ -157,6 +159,7 @@ export function createCombatDirector({ scene, unit, point, tempo }) {
     if (!tempo()) return
     const { model, kind } = monster({ uid })
     if (!model) return
+    chargeGuardian(unit(uid), tempo())
     enemyCast(model, type, tempo())
     const source = emitter(model, kind, type, scene)
     const origin = source() || point(uid)
@@ -292,7 +295,8 @@ export function createCombatDirector({ scene, unit, point, tempo }) {
     const target = ev.t === 'atk' ? ev.target : 'hero',
       p = point(target)
     const foe = target === 'hero' ? monster(ev) : null
-    const [color, , , shape] = foe ? [accent(foe.kind)] : forms[cls]
+    const profile = foe && guardianOf(unit(ev.uid))
+    const [color, , , shape] = foe ? [profile?.tone ?? accent(foe.kind)] : forms[cls]
     if (ev.res === 'miss') {
       guard(target, defense, p)
       return
@@ -302,9 +306,15 @@ export function createCombatDirector({ scene, unit, point, tempo }) {
       const cut = layer('v-slash', p, color)
       const angle = reverse ? -58 : ev.strike === 'overhead' ? 78 : ev.strike === 'thrust' ? 32 : 0
       if (ev.strike === 'thrust') cut.style.transform = 'scale(1.22, .58)'
-      cut.innerHTML = foe
-        ? impact(foe.style)
-        : `<svg viewBox="-80 -80 160 160"><path d="${shape}" fill="currentColor"/></svg>`
+      if (profile) {
+        cut.classList.add('guard-strike')
+        cut.style.width = '235px'
+        cut.innerHTML = `<svg viewBox="-80 -80 160 160" fill="currentColor">${signature(profile, foe.style)}</svg>`
+      } else {
+        cut.innerHTML = foe
+          ? impact(foe.style)
+          : `<svg viewBox="-80 -80 160 160"><path d="${shape}" fill="currentColor"/></svg>`
+      }
       animate(
         cut,
         [
@@ -335,15 +345,19 @@ export function createCombatDirector({ scene, unit, point, tempo }) {
     const model = unit(ev.uid)
     if (!model) return
     const p = point(ev.uid)
-    const style = fallStyle(family, ev.shadow || ev.id === 'specter')
-    const spirit = style === 'spirit' || style === 'shadow'
-    const color = spirit ? '#8df9ff' : style === 'embers' ? '#ffa047' : '#dbb07b'
+    const ending = breakGuardian(model, tempo())
+    const duration = ending?.ms ?? fallMs
+    const style = ending
+      ? { stone: 'heavy', ash: 'embers', soul: 'spirit', frost: 'frost', mist: 'mist' }[ending.end]
+      : fallStyle(family, ev.shadow || ev.id === 'specter')
+    const spirit = style === 'spirit' || style === 'shadow' || style === 'mist'
+    const color = ending?.tone ?? (spirit ? '#8df9ff' : style === 'embers' ? '#ffa047' : '#dbb07b')
     const height = model.clientHeight || 180
-    settle(model, tempo(), style)
+    settle(model, tempo(), style, duration)
     scatter(p, color, ev.boss ? 18 : 9, spirit || style === 'embers')
-    if (ev.boss) {
+    if (ev.boss && !ending) {
       const seal = layer('v-critical-ring boss-fall', p, color)
-      animate(seal, [{ scale: .35 }, { opacity: 1, offset: .24 }, { scale: 2, opacity: 0 }], fallMs, true)
+      animate(seal, [{ scale: .35 }, { opacity: 1, offset: .24 }, { scale: 2, opacity: 0 }], duration, true)
     }
     if (spirit || style === 'embers') {
       const trail = layer('v-wisp', p, color)
@@ -351,7 +365,7 @@ export function createCombatDirector({ scene, unit, point, tempo }) {
         {opacity:0, scale:'.4 .3'},
         {opacity:.68, offset:.35},
         {opacity:0, scale:'.78 1.4', transform:'translateY(-42%)'},
-      ], fallMs, true)
+      ], duration, true)
     } else {
       const dust = layer('v-dust', {x:p.x - height*.19, y:p.y + height*.46}, color)
       dust.style.width = Math.round(height * (style === 'heavy' ? 1.38 : 1.05)) + 'px'
@@ -360,8 +374,9 @@ export function createCombatDirector({ scene, unit, point, tempo }) {
         {opacity:0,scale:'.1 .1',offset:.49},
         {opacity:.84,scale:'.62 .72',offset:.61},
         {opacity:0,scale:'1.21 1',transform:'translateY(-36%)'},
-      ], fallMs, true, 'linear')
+      ], duration, true, 'linear')
     }
+    return duration
   }
   return { dice, prepare, strike, damage, death, glow, special }
 }

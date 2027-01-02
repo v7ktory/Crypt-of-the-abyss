@@ -1,3 +1,4 @@
+import { guardianOf } from './guardian-motion'
 import type { ComboStep } from './melee'
 
 // The engine chooses an attack from the monster's ordered list. No localized
@@ -184,13 +185,16 @@ export function enemyAttack(root: Element, kind: Kind, style: Style, speed: numb
   const drop = style === 'dive' ? -38 : style === 'pounce' ? 19 : 0
   const beat = shot ? enemyRelease : enemyContact
   const coil = kind === 'anaconda' || kind === 'ashworm'
-  const wind = reverse ? 6 : heavy ? 18 : shot ? 4 : coil ? 22 : 11
-  const lean = heavy ? -16 : shot ? -5 : coil ? -24 : reach ? -17 : -12
-  if (style === 'lash') move('be-body', [19, 9, -7], [-8, -29, 13], beat, 664)
+  const guard = guardianOf(root.closest('.enemy-sp'))
+  const force = guard ? (step?.hit ? 0.65 : 1) : 0
+  const lift = (guard?.stance[3] ?? 0) * force
+  const wind = (reverse ? 6 : heavy ? 18 : shot ? 4 : coil ? 22 : 11) + 6 * force
+  const lean = (heavy ? -16 : shot ? -5 : coil ? -24 : reach ? -17 : -12) - 3 * force
+  if (style === 'lash') move('be-body', [19 + force * 5, 9, -7 - lift], [-8, -29, 13], beat, 664)
   else
     move(
       'be-body',
-      [wind, heavy ? 11 : 6, drop + (reverse ? 14 : 0)],
+      [wind, heavy ? 11 : 6, drop + lift + (reverse ? 14 : 0)],
       [
         lean - (finisher ? 3 : 0),
         shot ? -5 : reach || leap ? -26 : -15,
