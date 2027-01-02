@@ -5,6 +5,8 @@ import { signed as fmtB } from './heroView'
 import type { Effects } from './sceneEffects'
 import type { Units } from './sceneUnits'
 import { HeroMotion } from '../renderer/hero-motion'
+import { affliction } from './conditions'
+import { showCondition, scorch } from '../renderer/conditions'
 import { invoke } from '../renderer/technique-motion'
 import { defend } from '../renderer/reaction-motion'
 import { settle, staggerMs, fallMs } from '../renderer/defeat-motion'
@@ -50,6 +52,7 @@ export async function playEffect(ev: EffectEvent, S: GameState, effects: Effects
         break
       }
 
+      if (speed && ev.dtype === 'fire' && ev.amt > 0) scorch(unitEl(ev.target), speed)
       const label = (impact === 'resisted' ? 'сопротивление ' : '') + (ev.saved ? '½ ' : '')
       floatAt(ev.target, label + (ev.amt ? '−' + ev.amt : '0'), ev.crit ? 'crit' : 'd-' + dmgCls(ev.dtype))
 
@@ -164,10 +167,13 @@ export async function playEffect(ev: EffectEvent, S: GameState, effects: Effects
       await sleep(ev.sid === 'shield' || ev.sid === 'mirrorimage' ? 360 : Math.max(360, ms))
       break
     }
-    case 'status':
+    case 'status': {
+      const condition = affliction(ev.name)
+      if (speed && condition) showCondition(unitEl(ev.target), condition)
       floatAt(ev.target || 'hero', ev.name + '!', 'note')
       await sleep(330)
       break
+    }
     case 'react':
       floatAt('hero', '✦ ' + ev.name + (ev.amt ? ' ' + ev.amt : ''), 'note')
       if (ev.name === 'Невероятный уклон') defend(unitEl('hero'), 'dodge', speed, true)

@@ -65,7 +65,7 @@ function statuses(s: GameState) {
   const good = (text: string) => list.push({ text, tone: 'good' })
   const bad = (text: string) => list.push({ text, tone: 'bad' })
   if (fx.bless > 0) good('Благословение')
-  if (fx.concSpell) good('Конц.: ' + (SPELLS[fx.concSpell]?.name ?? ''))
+  if (fx.concSpell) good('Конц. · ' + (SPELLS[fx.concSpell]?.name ?? '') + ' · ' + fx.concLeft + ' р.')
   if (fx.favor > 0) good('Благодать +1d4')
   if (fx.acSof > 0) good('Щит веры +2 КД')
   if (fx.shieldBuff) good('Щит +2 КД')
@@ -79,8 +79,8 @@ function statuses(s: GameState) {
   if (s.cast2Offered && s.cast2On !== false) good('⚡ 2-е заклинание · −1 очко')
   if (fx.paralysis > 0) bad('Паралич')
   if (fx.charm > 0) bad('Очарован')
-  if (fx.poison > 0) bad('Яд −2 к атаке')
-  if (fx.curse > 0) bad('Проклятие −2 к спасам')
+  if (fx.poison > 0) bad('Яд −2 к атаке · ' + fx.poison + ' р.')
+  if (fx.curse > 0) bad('Проклятие −2 к атакам и спасброскам · ' + fx.curse + ' р.')
   if (s.bonusUsed && s.phase === 'combat') list.push({ text: 'бонус истрат.', tone: 'neutral' })
   return list
 }

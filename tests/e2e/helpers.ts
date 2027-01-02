@@ -47,5 +47,6 @@ export async function skipWhenShown(page: Page, selector: string) {
     })
     return () => clicked
   }, selector)
-  return () => expect.poll(() => skip.evaluate((clicked) => clicked())).toBe(true)
+  return (timeout?: number) =>
+    expect.poll(() => skip.evaluate((clicked) => clicked()), { timeout }).toBe(true)
 }

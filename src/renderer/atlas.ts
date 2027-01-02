@@ -61,6 +61,7 @@ export class Actor {
   private gone = false
   private projected = false
   private startX = 0
+  private conditions?: SVGSVGElement | null
   constructor(public svg: SVGSVGElement) {
     this.parts = layers(svg)
     this.root.addChild(this.motion)
@@ -84,6 +85,7 @@ export class Actor {
     const rect = gameRect(this.svg)
     this.root.position.set(rect.left + rect.width / 2 - scene.left, rect.bottom - scene.top)
     this.startX = rect.left
+    this.conditions = this.svg.parentElement?.querySelector<SVGSVGElement>('.condition-layer')
     // Idle and very small decorations stay live vectors. The GPU takes over
     // an entire action only when the complete atlas is ready before windup.
     this.projected = !!this.texture && webgl
@@ -91,6 +93,7 @@ export class Actor {
     if (this.projected) this.svg.style.opacity = '0'
   }
   draw() {
+    if (this.conditions) this.conditions.style.translate = this.motion.x + 'px 0'
     if (!this.projected) {
       this.svg.style.setProperty('--travel', this.motion.x + 'px')
       return
@@ -110,6 +113,8 @@ export class Actor {
   end() {
     this.root.visible = false
     this.motion.x = 0
+    this.conditions?.style.removeProperty('translate')
+    this.conditions = null
     this.svg.style.removeProperty('--travel')
     this.svg.style.removeProperty('opacity')
   }

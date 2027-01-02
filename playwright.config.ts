@@ -34,9 +34,13 @@ export default defineConfig({
     },
     {
       name: 'webkit',
+      // Два одновременных прогона на программном WebGL задерживают кадры
+      // даже у соседних тестов. Chromium и Firefox могут идти параллельно.
+      workers: 1,
       testIgnore: '**/extended.spec.ts',
       use: {
         ...devices['Desktop Safari'],
+        trace: { mode: 'retain-on-failure', screenshots: false },
         viewport: { width: 1920, height: 1080 },
         launchOptions: { executablePath: process.env.WEBKIT_BIN },
       },

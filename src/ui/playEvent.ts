@@ -139,7 +139,15 @@ export function eventPlayer(host: Host) {
       case 'turn':
         renderInit()
         updateActions()
-        await sleep(190)
+        if (
+          speed &&
+          typeof ev.uid === 'number' &&
+          S.enemies.some((e) => e.uid === ev.uid && e.alive && e.paralyzed)
+        ) {
+          units.refreshEnemyConditions()
+          floatAt(ev.uid, 'Скован · пропуск хода', 'note')
+          await sleep(540)
+        } else await sleep(190)
         break
       case 'round':
         banner('Раунд ' + ev.n, 'small', 1400)

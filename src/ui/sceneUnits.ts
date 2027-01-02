@@ -2,6 +2,8 @@ import { useSession } from '../app/session'
 import { ENEMIES } from '../content/bestiary'
 import { floorData } from '../engine/dungeon'
 import type { GameState } from '../engine/types'
+import { syncConditions } from '../renderer/conditions'
+import { heroConditions, enemyConditions } from './conditions'
 import { Sprites } from '../renderer/sprites'
 import { closePopup, togglePopup } from './Popup'
 import { enemyRows } from './enemyInfo'
@@ -37,10 +39,18 @@ export function sceneUnits(state: () => GameState, busy: () => boolean, onTarget
     const { gear, key } = heroAppearance(S)
     const want = [key, gear.weapon, gear.armor, gear.shield].join(':')
     host.classList.toggle('ha-veiled', !!(S.fx.hidden || S.fx.invis))
-    host.classList.toggle('ha-poisoned', S.fx.poison > 0)
-    if (want === heroSpKey && host.querySelector('.hero-sp')) return
-    heroSpKey = want
-    host.innerHTML = Sprites.svg(key, 'hero-sp', gear)
+    if (want !== heroSpKey || !host.querySelector('.hero-sp')) {
+      heroSpKey = want
+      host.innerHTML = Sprites.svg(key, 'hero-sp', gear)
+    }
+    syncConditions(host.querySelector('.hero-sp'), heroConditions(S.fx))
+  }
+
+  function refreshEnemyConditions() {
+    for (const enemy of onStage) {
+      const sprite = document.querySelector<SVGSVGElement>(`#sc-enemies [data-uid="${enemy.uid}"] .enemy-sp`)
+      syncConditions(sprite, enemyConditions(enemy))
+    }
   }
 
   function buildSceneStatic() {
@@ -107,6 +117,7 @@ export function sceneUnits(state: () => GameState, busy: () => boolean, onTarget
       }
       host.appendChild(d)
     })
+    refreshEnemyConditions()
     selectLivingTarget()
   }
   function selectLivingTarget() {
@@ -146,6 +157,7 @@ export function sceneUnits(state: () => GameState, busy: () => boolean, onTarget
   return {
     applySceneTheme,
     refreshHeroSprite,
+    refreshEnemyConditions,
     buildSceneStatic,
     renderEnemies,
     selectLivingTarget,

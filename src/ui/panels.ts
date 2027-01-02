@@ -57,6 +57,7 @@ export function panels({ state, units, controller, combatHandlers, activateRoom,
     const S = state()
 
     units.refreshHeroSprite() // v=20261215ab: модель «Пламенного клинка» (смена при активации/гашении; ключ не сменился = no-op)
+    units.refreshEnemyConditions()
     const cls = CLASSES[S.cls]
     const fd = Engine.floorData(S.floor)
     // верхняя панель

@@ -74,6 +74,7 @@ export function bindInputs(
     const speed = tempo()
     document.documentElement.dataset.motion = speed ? 'on' : 'off'
     $('#scene').classList.toggle('no-anim', !speed)
+    $('#scene').style.setProperty('--condition-speed', String(speed || 1))
     $('#btn-speed').textContent = speed === 1 ? '1×' : speed === 2.2 ? '2.2×' : 'Миг'
     stage.stop()
     stage.visibility()

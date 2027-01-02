@@ -164,7 +164,7 @@ test('ancient dragon breath follows the moving mouth and clears after combat pla
     observer.observe(host, { childList: true })
   })
   await page.click('#btn-attack')
-  await expect(fx).toHaveAttribute('data-cast', 'yes')
+  await expect(fx).toHaveAttribute('data-cast', 'yes', { timeout: 45000 })
   await expect(fx).toHaveAttribute('data-follow', 'yes')
   await expect(page.locator('#btn-attack')).toBeEnabled({ timeout: 20000 })
   await expect(page.locator('.v-breath')).toHaveCount(0)

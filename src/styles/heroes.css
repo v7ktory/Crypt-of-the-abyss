@@ -101,7 +101,6 @@
   transition: border-color .15s, transform .2s ease-out;
 }
 #sc-hero.ha-veiled .ha-model { opacity: .48; }
-#sc-hero.ha-poisoned .ha-model { filter: drop-shadow(0 0 6px #9dcc31); }
 #hero-panel { --dim: #bfaa8b; --faint: #ad9473; }
 #hero-portrait {
   float: left;
