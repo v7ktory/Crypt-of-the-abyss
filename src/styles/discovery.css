@@ -1,0 +1,153 @@
+#sc-prop:has(.discovery) {
+  left: 62%;
+  bottom: 14.5%;
+}
+.discovery {
+  position: relative;
+  isolation: isolate;
+  color: #ffcd69;
+}
+.discovery[data-find='cache'] {
+  color: #64f3cc;
+}
+.discovery[data-find='tomb'] {
+  color: #ff7745;
+}
+.find-target {
+  border: none;
+  background: none;
+  display: block;
+  padding: 0;
+  cursor: pointer;
+  outline-offset: 6px;
+  color: inherit;
+}
+.find-target svg {
+  display: block;
+  width: 288px;
+  overflow: visible;
+  filter: drop-shadow(3px 6px 6px #000b);
+}
+.find-target:enabled:is(:hover, :focus-visible) svg {
+  filter: brightness(1.2) drop-shadow(0 0 10px currentColor);
+}
+.find-target:disabled {
+  cursor: default;
+}
+.find-label {
+  position: absolute;
+  left: 50%;
+  top: 99%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 6px 19px;
+  font: bold 17px/1.26 var(--serif);
+  color: #ffe6ae;
+  background: linear-gradient(#2c211bfd, #0e0b0ff5);
+  border: 1px solid #a87e47;
+  border-radius: 4px;
+  box-shadow: 0 3px 12px #0008;
+  text-align: center;
+}
+.find-label small {
+  display: block;
+  color: #ffca71;
+  font: 14px/1.4 var(--serif);
+}
+.find-label strong {
+  color: #ff9c7c;
+}
+.find-rune {
+  filter: drop-shadow(0 0 5px currentColor);
+}
+.discovery:not([data-spent]) .find-rune {
+  animation: rune-pulse 1.8s ease-in-out infinite alternate;
+}
+@keyframes rune-pulse {
+  to {
+    filter: brightness(1.6) drop-shadow(0 0 9px currentColor);
+  }
+}
+.discovery[data-spent] {
+  filter: saturate(0.55) brightness(0.77);
+}
+.discovery[data-spent] .find-label {
+  font-size: 15px;
+}
+.remains,
+[data-spent] :is(.staves, .hoops, .gilding, .find-rune) {
+  opacity: 0;
+}
+[data-spent] .remains {
+  opacity: 1;
+}
+[data-spent='open'] .lid {
+  transform: translate(78px, -21px) rotate(5deg);
+  transform-origin: center;
+}
+.find-burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.find-burst i {
+  position: absolute;
+  left: 50%;
+  top: 67%;
+  width: 11px;
+  height: 7px;
+  opacity: 0;
+  border-radius: 50%;
+  background: #ffcf56;
+  border: 1px solid #fff9b4;
+  box-shadow: 0 0 7px #ff9a19;
+}
+[data-find='barrel'] .find-burst i:nth-child(even) {
+  background: #9e5e2e;
+  border-color: #48211b;
+  width: 27px;
+  border-radius: 0;
+  box-shadow: none;
+}
+[data-failed] .find-burst i:nth-child(even) {
+  background: #94ff4d;
+  box-shadow: 0 0 9px #88ff1b;
+}
+.discovery :is(.lid, .hoops, .staves > g, .gilding) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.discovery[data-revealing] .find-label {
+  opacity: 0;
+}
+.discovery[data-failed] .lid {
+  filter: drop-shadow(0 0 15px #8ee737);
+}
+.hall-reflection {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse at 50% 77%, currentColor, transparent 58%),
+    linear-gradient(90deg, currentColor, transparent 29%, transparent 71%, currentColor);
+  mix-blend-mode: screen;
+}
+.tomb-needle {
+  position: absolute;
+  width: 110px;
+  height: 6px;
+  opacity: 0;
+  transform-origin: left center;
+  background: linear-gradient(to right, #f7ffe6, #c0ef52 22%, #87ee3a66 44%, transparent);
+  filter: drop-shadow(0 0 5px #8be24c);
+}
+.tomb-needle::before {
+  content: '';
+  position: absolute;
+  inset: -4px 78% -4px 0;
+  background: #e9ffb5;
+  clip-path: polygon(0 50%, 100% 0, 74% 50%, 100% 100%);
+}

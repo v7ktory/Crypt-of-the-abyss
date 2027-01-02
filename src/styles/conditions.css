@@ -1,0 +1,33 @@
+/* Слой не занимает места в строю. Положение по горизонтали задаёт Actor. */
+.enemy-unit .e-sprite { position: relative; }
+.condition-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.dd-sp.dying + .condition-layer,
+.dd-sp.fleeing + .condition-layer { visibility: hidden; }
+.cond-bubble { animation: cond-rise calc(3s / var(--condition-speed, 1)) ease-out infinite; }
+.cond-heart { animation: cond-rise calc(2s / var(--condition-speed, 1)) ease-out infinite; }
+.cond-pulse { animation: cond-pulse calc(2.8s / var(--condition-speed, 1)) ease-in-out infinite alternate; }
+.cond-glint { animation: cond-pulse calc(1.15s / var(--condition-speed, 1)) ease-in-out infinite alternate; }
+.cond-flame { animation: cond-flame calc(.65s / var(--condition-speed, 1)) ease-in-out infinite alternate; }
+@keyframes cond-rise {
+  0% { opacity: 0; transform: translateY(3px) scale(.5); }
+  23% { opacity: 1; }
+  64% { opacity: .8; transform: translate(3px, -15px); }
+  100% { opacity: 0; transform: translate(-2px, -30px) scale(.6); }
+}
+@keyframes cond-pulse { from { opacity: .57; } to { opacity: 1; } }
+@keyframes cond-flame {
+  from { transform: skewX(-5deg) scale(.9,.74); }
+  to { transform: skewX(6deg) scale(1,1.08); }
+}
+/* Сковываем движения в покое, оставляя видимой реакцию на удар. */
+:is(#sc-hero, .e-sprite):has(> .condition-layer [data-condition='paralysis']),
+:is(#sc-hero, .e-sprite):has(> .condition-layer [data-condition='paralysis']) .dd-sp * {
+  animation-play-state: paused;
+}
